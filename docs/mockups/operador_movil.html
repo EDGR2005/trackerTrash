@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="styles.css">
+<style>
+body{width:390px;height:780px;overflow:hidden;background:#fafcfb}
+.topbar{height:52px;padding:0 16px;font-size:16px}
+.wrap{padding:16px;display:flex;flex-direction:column;gap:12px}
+.big{padding:18px;font-size:18px}
+.state{background:var(--soft);border-left:5px solid var(--accent);border-radius:6px;padding:14px}
+.state b{font-size:20px;color:var(--primary)}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mini{height:150px;border-radius:10px;border:1px solid var(--line)}
+.mini svg{width:100%;height:100%}
+.gps{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+</style></head><body>
+<div class="topbar">👤 Operador · Unidad 03 <span class="sp"></span><small>Pedro R.</small></div>
+<div class="wrap">
+ <div class="card"><div class="row"><span>Ruta asignada</span><b>Centro-Norte</b></div>
+ <div class="row" style="border:0"><span>Turno</span><b>7:00 – 14:00</b></div></div>
+ <div class="state"><span class="badge">Recorrido activo</span><br><b>Avance: 8 de 14 zonas</b><br>
+  <div style="height:8px;background:#cfe3d6;border-radius:4px;margin-top:8px"><div style="width:57%;height:8px;background:var(--accent);border-radius:4px"></div></div></div>
+ <div class="mini map"><svg viewBox="0 0 360 150" preserveAspectRatio="none"><rect width="360" height="150" fill="#e9efe9"/><g stroke="#fff" stroke-width="10"><path d="M0 50H360M0 110H360M90 0V150M250 0V150"/></g><path d="M20 110 L90 110 L90 50 L250 50" stroke="#2E8B57" stroke-width="5" fill="none" stroke-dasharray="10 6"/><circle cx="90" cy="68" r="9" fill="#1B5E3F" stroke="#fff" stroke-width="3"/></svg></div>
+ <div class="gps"><span class="dot"></span> GPS activo · último envío hace 5 s · conexión 4G</div>
+ <div class="btn big">⏸ Pausar recorrido</div>
+ <div class="btn alt big">⚠ Reportar incidencia</div>
+ <div class="btn bad big">■ Finalizar recorrido</div>
+</div>
+</body></html>

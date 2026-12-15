@@ -1,0 +1,289 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+\definecolor{primary}{HTML}{1B5E3F}
+\definecolor{accent}{HTML}{2E8B57}
+\definecolor{softbg}{HTML}{EEF6F1}
+\definecolor{graytxt}{HTML}{555555}
+
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamercolor{structure}{fg=primary}
+\setbeamercolor{frametitle}{fg=white,bg=primary}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=accent}
+\setbeamercolor{enumerate item}{fg=primary}
+\setbeamercolor{normal text}{fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[circle]
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[primary] (current page.north west) rectangle ([yshift=-1.25cm]current page.north east);
+    \fill[accent]  ([yshift=-1.25cm]current page.north west) rectangle ([yshift=-1.32cm]current page.north east);
+    \node[anchor=west,white,font=\Large\bfseries] at ([xshift=1cm,yshift=-0.62cm]current page.north west) {\insertframetitle};
+  \end{tikzpicture}\vspace{0.9cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \hfill\footnotesize\color{graytxt}Seguimiento del camión de basura\quad\insertframenumber\,/\,\inserttotalframenumber\hspace{0.6cm}\vspace{0.3cm}%
+}
+
+\newcommand{\caja}[1]{%
+  \begin{tikzpicture}\node[fill=softbg,draw=accent,line width=0pt,rounded corners=3pt,inner sep=8pt,text width=0.93\linewidth,align=left] {#1};\end{tikzpicture}}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{document}
+
+% ---------- Portada ----------
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[primary] (current page.north west) rectangle (current page.south east);
+  \fill[accent] ([yshift=-5.6cm]current page.north west) rectangle ([yshift=-5.7cm]current page.north east);
+  \node[anchor=west,white,font=\small\bfseries] at ([xshift=1.4cm,yshift=-1.5cm]current page.north west) {PROPUESTA DE PROYECTO};
+  \node[anchor=west,white,font=\fontsize{24}{29}\selectfont\bfseries,text width=0.85\paperwidth,align=left] at ([xshift=1.4cm,yshift=-3.3cm]current page.north west) {Plataforma web para el seguimiento del camión de basura};
+  \node[anchor=west,white,font=\large,text width=0.75\paperwidth,align=left] at ([xshift=1.4cm,yshift=-6.7cm]current page.north west) {Información de rutas y ubicación aproximada en tiempo real para ayudar a la ciudadanía a sacar sus residuos en el momento adecuado.};
+  \node[anchor=west,white!80,font=\small] at ([xshift=1.4cm,yshift=1.1cm]current page.south west) {Diciembre de 2026};
+\end{tikzpicture}
+\end{frame}
+
+% ---------- Problema ----------
+\begin{frame}{El problema}
+\begin{itemize}
+  \item Los horarios de recolección cambian por tráfico, clima, incidencias, cambios de ruta o falta de unidades.
+  \item La población no sabe si el camión ya pasó ni cuánto falta.
+  \item Resultado: basura sacada demasiado pronto o demasiado tarde, y bolsas abandonadas en la vía pública.
+  \item La administración no cuenta con datos para detectar retrasos y planear mejor.
+\end{itemize}
+\vspace{0.6em}
+\caja{\textbf{Oportunidad:} una herramienta de consulta sencilla que centralice la información del servicio.}
+\end{frame}
+
+% ---------- Solución ----------
+\begin{frame}{La propuesta}
+Una página web adaptable a celulares, tabletas y computadoras, con dos vistas:
+\vspace{0.6em}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\caja{\textbf{Mapa público}\\[2pt] Ubicación de la unidad, ruta, horario estimado y estado del servicio para la ciudadanía.}
+\column{0.48\textwidth}
+\caja{\textbf{Panel privado}\\[2pt] Gestión de unidades, recorridos, horarios e incidencias por personal autorizado.}
+\end{columns}
+\vspace{0.8em}
+El seguimiento depende de que cada camión comparta su ubicación desde un teléfono de trabajo o un GPS.
+\end{frame}
+
+% ---------- Objetivos ----------
+\begin{frame}{Objetivos}
+\textbf{Objetivo general.} Crear una plataforma que permita consultar el recorrido y el estado del servicio de recolección.
+\vspace{0.5em}
+\begin{itemize}
+  \item Mostrar en un mapa la ubicación reportada de cada unidad activa.
+  \item Consultar rutas, colonias atendidas y horarios estimados.
+  \item Indicar si el camión está en camino, próximo, atendiendo la zona o ya pasó.
+  \item Permitir al personal iniciar y finalizar recorridos y reportar incidencias.
+  \item Mantener visible la hora de la última actualización.
+\end{itemize}
+\end{frame}
+
+% ---------- Funcionamiento ----------
+\begin{frame}{\textquestiondown{}Cómo funciona?}
+\begin{enumerate}
+  \item El operador inicia sesión desde un celular asignado al camión y activa el recorrido.
+  \item El dispositivo envía su ubicación GPS al servidor periódicamente.
+  \item El servidor relaciona la unidad con su ruta y calcula una llegada estimada.
+  \item El ciudadano elige su colonia o consulta el mapa y ve el estado del camión.
+  \item Al terminar, el operador cierra el recorrido y queda el historial para reportes.
+\end{enumerate}
+\vspace{0.5em}
+\caja{La estimación es aproximada, no una promesa de horario. Mejorará con datos históricos.}
+\end{frame}
+
+% ---------- Mockups ----------
+\begin{frame}{Esqueleto: vista ciudadana (escritorio)}
+\centering
+\includegraphics[height=0.72\textheight]{mockups/capturas/publico_escritorio.png}\\[2pt]
+{\footnotesize\color{graytxt}Mapa, búsqueda por colonia, tiempo estimado, última actualización y estado de otras unidades.}
+\end{frame}
+
+\begin{frame}{Esqueleto: vista ciudadana y operador (celular)}
+\centering
+\includegraphics[height=0.68\textheight]{mockups/capturas/publico_movil.png}\hspace{1.5cm}
+\includegraphics[height=0.68\textheight]{mockups/capturas/operador_movil.png}\\[2pt]
+{\footnotesize\color{graytxt}Izquierda: consulta del ciudadano. Derecha: control del recorrido por el operador.}
+\end{frame}
+
+\begin{frame}{Esqueleto: panel administrativo}
+\centering
+\includegraphics[height=0.72\textheight]{mockups/capturas/admin_panel.png}\\[2pt]
+{\footnotesize\color{graytxt}Recorridos activos, estado de la señal, asignación de rutas y alta de unidades.}
+\end{frame}
+
+% ---------- Educación ambiental ----------
+\begin{frame}{Esqueleto: guía de separación y tips ambientales}
+\centering
+\includegraphics[height=0.62\textheight]{mockups/capturas/eco_escritorio.png}\\[4pt]
+{\footnotesize\color{graytxt}Categorías de residuos con ejemplos, tip del día, consejos y puntos de acopio. Contenido editable desde el panel.}
+\end{frame}
+
+\begin{frame}{Esqueleto: educación ambiental en celular}
+\centering
+\includegraphics[height=0.68\textheight]{mockups/capturas/eco_separacion_movil.png}\hspace{1.5cm}
+\includegraphics[height=0.68\textheight]{mockups/capturas/eco_tips_movil.png}\\[2pt]
+{\footnotesize\color{graytxt}Izquierda: cómo separar y qué se recolecta hoy. Derecha: tips por tema.}
+\end{frame}
+
+% ---------- Funcionalidades ----------
+\begin{frame}{Funcionalidades y prioridad}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.8cm}Xp{1.6cm}@{}}
+\toprule
+Módulo & Funcionalidades & Prioridad\\
+\midrule
+Consulta ciudadana & Mapa, búsqueda por colonia o calle, estado, última actualización, horario estimado. & MVP\\
+Operador & Sesión, selección de ruta, iniciar/pausar/finalizar, incidencias. & MVP\\
+Administración & Unidades, rutas, zonas, horarios, usuarios, asignaciones. & MVP\\
+Notificaciones & Aviso de camión próximo o cambios en el servicio. & Fase 2\\
+Reportes & Puntualidad, cobertura e incidencias por zona. & Fase 2\\
+Educación ambiental & Guía de separación, tips y puntos de acopio. & MVP\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+% ---------- Arquitectura ----------
+\begin{frame}{Arquitectura sugerida}
+Aplicación web progresiva (PWA): funciona desde el navegador, sin instalar nada.
+\vspace{0.5em}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{itemize}
+  \item \textbf{Frontend:} React, mapa con Leaflet y OpenStreetMap.
+  \item \textbf{Operador:} interfaz web móvil con permiso de ubicación.
+  \item \textbf{Backend:} API REST.
+  \item \textbf{Base de datos:} PostgreSQL.
+  \item \textbf{Mapa en vivo:} WebSockets o consultas periódicas.
+\end{itemize}
+\column{0.42\textwidth}
+\begin{tikzpicture}[node distance=0.55cm,every node/.style={draw=accent,fill=softbg,rounded corners=3pt,align=center,font=\footnotesize,minimum width=4.2cm,minimum height=0.8cm}]
+  \node (a) {Celular del operador};
+  \node (b) [below=of a] {API segura};
+  \node (c) [below=of b] {Base de datos};
+  \node (d) [below=of c] {Mapa público y panel};
+  \draw[->,thick,accent] (a)--(b); \draw[->,thick,accent] (b)--(c); \draw[->,thick,accent] (c)--(d);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ---------- MVP ----------
+\begin{frame}{Alcance del MVP (piloto controlado)}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\textbf{Incluye}
+\begin{itemize}
+  \item Página pública con mapa y búsqueda por zona.
+  \item Registro de unidades y rutas principales.
+  \item Acceso de operador con envío de GPS.
+  \item Panel básico de asignación y recorridos activos.
+  \item Última actualización y estados claros sin señal.
+  \item Pruebas con una o dos unidades.
+\end{itemize}
+\column{0.40\textwidth}
+\textbf{Segunda etapa}
+\begin{itemize}
+  \item Notificaciones automáticas.
+  \item Estadísticas avanzadas.
+  \item Optimización de rutas.
+  \item Integración municipal.
+  \item Predicción con históricos.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ---------- Plan ----------
+\begin{frame}{Plan de implementación}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3cm}Xp{3.6cm}@{}}
+\toprule
+Etapa & Actividades & Entregable\\
+\midrule
+1. Levantamiento & Reunión con servicios públicos; rutas, unidades, horarios y conectividad. & Requerimientos validados\\
+2. Diseño & Mapa, experiencia móvil, panel y modelo de datos. & Prototipo de pantallas\\
+3. Desarrollo & API, base de datos, vista pública y módulo de operador. & MVP funcional\\
+4. Piloto & Pruebas con unidades reales, GPS, señal y estimaciones. & Informe y ajustes\\
+5. Puesta en marcha & Capacitación, publicación, monitoreo y soporte. & Plataforma operativa\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+% ---------- Recursos ----------
+\begin{frame}{Recursos y condiciones}
+\begin{itemize}
+  \item Un smartphone con GPS y datos móviles por unidad del piloto, o un rastreador GPS compatible.
+  \item Personal responsable de asignar rutas y mantener los datos al día.
+  \item Cobertura de datos; sin ella, el dispositivo guarda posiciones y las envía al reconectar.
+  \item Alojamiento, dominio, base de datos y mapas. Revisar límites y costos del proveedor de mapas.
+  \item Definir quién consulta la información operativa y cuánto se conserva el historial.
+\end{itemize}
+\end{frame}
+
+% ---------- Seguridad ----------
+\begin{frame}{Seguridad, privacidad y confiabilidad}
+\begin{itemize}
+  \item HTTPS, contraseñas protegidas, roles de acceso y registro de actividad administrativa.
+  \item La ubicación se asocia a la unidad y al recorrido; no se publican datos del operador.
+  \item El mapa público muestra solo lo necesario para la ciudadanía.
+  \item Si una unidad no transmite, se indica y se muestra la hora de la última señal.
+  \item El GPS puede tener errores y la estimación puede cambiar por tráfico o desvíos.
+\end{itemize}
+\end{frame}
+
+% ---------- Indicadores ----------
+\begin{frame}{Indicadores para evaluar el piloto}
+\begin{itemize}
+  \item Porcentaje de recorridos que transmiten ubicación correctamente.
+  \item Diferencia entre hora estimada y hora real de paso por zona.
+  \item Número de consultas ciudadanas y zonas más consultadas.
+  \item Incidencias de conectividad y tiempo sin señal.
+  \item Opinión de habitantes y personal operativo.
+\end{itemize}
+\end{frame}
+
+% ---------- Por definir ----------
+\begin{frame}{Información por definir}
+Antes de cotizar y calendarizar es necesario confirmar:
+\begin{itemize}
+  \item Número de camiones, rutas y colonias.
+  \item Si existen horarios definidos.
+  \item Disponibilidad de celulares o GPS y calidad de la señal móvil.
+  \item Responsable municipal del sistema.
+  \item Si se publica la ubicación exacta o solo el avance aproximado por zona.
+\end{itemize}
+\end{frame}
+
+% ---------- Cierre ----------
+\begin{frame}{Resultado esperado y siguiente paso}
+\begin{itemize}
+  \item \textbf{Ciudadanía:} saber si el camión se aproxima, atiende su zona o ya pasó.
+  \item \textbf{Municipio:} mayor visibilidad operativa y datos para planear el servicio.
+\end{itemize}
+\vspace{0.8em}
+\caja{\textbf{Recomendación:} comenzar con un piloto de alcance reducido, medirlo en condiciones reales y ampliar la cobertura gradualmente.}
+\vfill
+{\footnotesize\color{graytxt}Propuesta conceptual sujeta a levantamiento de requerimientos. Tiempos, costos y alcance final se definen con la institución solicitante.}
+\end{frame}
+
+\end{document}

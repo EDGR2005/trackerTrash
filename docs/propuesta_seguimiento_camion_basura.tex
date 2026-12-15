@@ -1,0 +1,242 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage[margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{setspace}
+\usepackage[colorlinks=true,linkcolor=primary,urlcolor=primary]{hyperref}
+
+% ---------- Colores ----------
+\definecolor{primary}{HTML}{1B5E3F}
+\definecolor{accent}{HTML}{2E8B57}
+\definecolor{softbg}{HTML}{EEF6F1}
+\definecolor{graytxt}{HTML}{555555}
+
+% ---------- Tipografía y párrafos ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.12}
+
+% ---------- Secciones ----------
+\titleformat{\section}
+  {\Large\bfseries\color{primary}}
+  {\thesection.}{0.6em}{}
+  [\vspace{-0.4em}{\color{accent}\titlerule[1pt]}]
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+
+% ---------- Listas ----------
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.2em,topsep=0.2em,label=\textcolor{accent}{\textbullet}}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.3em,topsep=0.2em,label=\textcolor{primary}{\bfseries\arabic*)}}
+
+% ---------- Encabezado y pie ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\small\color{graytxt}Propuesta \textperiodcentered{} Seguimiento del servicio de recolección}
+\fancyhead[R]{\small\color{graytxt}Diciembre de 2026}
+\fancyfoot[C]{\small\color{graytxt}Página \thepage\ de \pageref{LastPage}}
+\usepackage{lastpage}
+
+% ---------- Cajas ----------
+\newtcolorbox{nota}{
+  colback=softbg, colframe=accent, boxrule=0pt, leftrule=3pt,
+  arc=0pt, left=8pt, right=8pt, top=5pt, bottom=5pt
+}
+
+% ---------- Tablas ----------
+\renewcommand{\arraystretch}{1.35}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\thead}[1]{\bfseries\color{white}#1}
+
+\begin{document}
+
+% ======================= PORTADA =======================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[primary] (current page.north west) rectangle
+    ([yshift=-12cm]current page.north east);
+  \fill[accent] ([yshift=-12cm]current page.north west) rectangle
+    ([yshift=-12.3cm]current page.north east);
+\end{tikzpicture}
+
+\vspace*{1.5cm}
+{\color{white}\small\bfseries\scshape Propuesta de proyecto\par}
+\vspace{0.8cm}
+{\color{white}\raggedright\fontsize{28}{34}\selectfont\bfseries Plataforma web para el seguimiento del camión de basura\par}
+\vspace{0.6cm}
+{\color{white}\raggedright\large Información de rutas y ubicación aproximada en tiempo real para ayudar a la ciudadanía a sacar sus residuos en el momento adecuado.\par}
+
+\vspace{3cm}
+\begin{tcolorbox}[colback=softbg,colframe=softbg,arc=3pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+\setlength{\parskip}{0pt}
+\begin{tabularx}{\linewidth}{@{}L{3cm}Y@{}}
+\textbf{\color{primary}Propósito} & Mejorar la comunicación entre el servicio de recolección y la población.\\[0.6em]
+\textbf{\color{primary}Usuarios} & Habitantes, personal operativo y administración municipal.\\
+\end{tabularx}
+\end{tcolorbox}
+
+\vfill
+{\centering\small\color{graytxt} Documento de propuesta inicial \textperiodcentered{} Diciembre de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ======================= CONTENIDO =======================
+\section{Resumen ejecutivo}
+Se propone desarrollar una página web ---adaptable a celulares, tabletas y computadoras--- donde cualquier persona pueda consultar por dónde circula el camión recolector, qué zonas atenderá y cuándo se estima que pasará por su colonia o calle. El objetivo es que los habitantes tengan información útil para decidir cuándo sacar sus residuos, reducir bolsas abandonadas en la vía pública y facilitar la coordinación del servicio.
+
+La plataforma tendrá dos vistas principales: un mapa público para la ciudadanía y un panel privado para que el personal autorizado gestione unidades, recorridos, horarios e incidencias.
+
+\begin{nota}
+El seguimiento en vivo dependerá de que cada camión comparta su ubicación mediante un teléfono de trabajo o un dispositivo GPS. Si no hay señal o el equipo deja de reportar, el sistema deberá mostrar la última actualización y evitar presentar una ubicación antigua como si fuera actual.
+\end{nota}
+
+\section{Problema y oportunidad}
+En muchas localidades, los horarios de recolección pueden variar por tráfico, clima, incidencias, cambios de ruta o disponibilidad de unidades. Cuando la población no sabe si el camión ya pasó o cuánto falta, puede sacar la basura demasiado temprano o demasiado tarde.
+
+Una herramienta de consulta sencilla puede centralizar la información del servicio, hacer más predecible la recolección y ofrecer a la administración datos para detectar retrasos y mejorar la planeación.
+
+\section{Objetivos}
+\textbf{\color{primary}Objetivo general.} Crear una plataforma digital que permita consultar el recorrido y el estado del servicio de recolección de residuos.
+
+\textbf{\color{primary}Objetivos específicos:}
+\begin{itemize}
+  \item Mostrar en un mapa la ubicación reportada de cada unidad activa.
+  \item Consultar rutas, colonias atendidas y horarios estimados.
+  \item Indicar si el camión está en camino, próximo, atendiendo la zona o si ya pasó.
+  \item Permitir al personal autorizado iniciar y finalizar recorridos y reportar incidencias.
+  \item Mantener visible la hora de la última actualización de ubicación.
+\end{itemize}
+
+\section{Funcionamiento propuesto}
+\begin{enumerate}
+  \item El operador inicia sesión desde un celular asignado al camión y activa el recorrido correspondiente.
+  \item El dispositivo envía periódicamente su ubicación GPS al servidor, siempre que tenga conexión.
+  \item El servidor relaciona la unidad con su ruta y calcula una estimación de llegada usando la ubicación, el trayecto y datos operativos disponibles.
+  \item El ciudadano entra a la página, selecciona su colonia o consulta el mapa y revisa el estado del camión.
+  \item Al terminar, el operador cierra el recorrido. La plataforma conserva el historial necesario para reportes.
+\end{enumerate}
+
+\begin{nota}
+La estimación de llegada será aproximada, no una promesa de horario. En una primera versión puede basarse en el progreso de la ruta y tiempos promedio; posteriormente podrá mejorar con datos históricos.
+\end{nota}
+
+\section{Funcionalidades}
+\rowcolors{2}{softbg}{white}
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}Y L{1.8cm}@{}}
+\rowcolor{primary}
+\thead{Módulo} & \thead{Funcionalidades propuestas} & \thead{Prioridad}\\
+Consulta ciudadana & Mapa, ubicación de unidades, búsqueda por colonia/calle, estado del recorrido, última actualización y horario estimado. & MVP\\
+Operador & Inicio de sesión, selección de ruta, iniciar/pausar/finalizar recorrido y reporte de incidencias. & MVP\\
+Administración & Alta de unidades, rutas, zonas, horarios, usuarios y asignación de recorridos. & MVP\\
+Notificaciones & Avisos cuando el camión esté próximo o cuando exista un cambio relevante en el servicio. & Fase 2\\
+Reportes & Historial de recorridos, puntualidad, cobertura e incidencias por zona. & Fase 2\\
+Educación ambiental & Guía de separación de residuos, tips ambientales y puntos de acopio, consultables desde la misma página. & MVP\\
+\end{tabularx}
+\rowcolors{1}{}{}
+
+\section{Guía de separación y tips ambientales}
+Además del seguimiento del camión, la página incluirá una sección informativa para que la ciudadanía aprenda a separar sus residuos y adopte hábitos más sostenibles.
+
+\begin{itemize}
+  \item \textbf{Guía de separación:} categorías con ejemplos claros (orgánica, reciclable, no reciclable y especial o peligrosa).
+  \item \textbf{Calendario por colonia:} qué tipo de residuo se recolecta cada día, si el municipio maneja recolección diferenciada.
+  \item \textbf{Tips ambientales:} consejos breves por tema (hogar, agua, compras, composta) y un tip del día.
+  \item \textbf{Puntos de acopio:} dónde llevar pilas, aceite, medicinas y electrónicos.
+\end{itemize}
+
+El contenido será editable desde el panel administrativo, de modo que el personal pueda actualizarlo sin intervención técnica. Las categorías y reglas deberán ajustarse al reglamento y a la forma de recolección vigentes en el municipio.
+
+\section{Arquitectura tecnológica sugerida}
+La solución puede construirse como una aplicación web progresiva (PWA), para que funcione desde el navegador del celular sin exigir la instalación de una aplicación desde una tienda.
+
+\begin{itemize}
+  \item \textbf{Frontend público y administrativo:} React con diseño adaptable y mapa interactivo (por ejemplo, Leaflet con OpenStreetMap).
+  \item \textbf{Aplicación del operador:} interfaz web móvil que solicita permiso de ubicación y envía coordenadas durante el recorrido.
+  \item \textbf{Backend / API:} servicio REST para autenticación, rutas, unidades, recorridos, incidencias y recepción de posiciones GPS.
+  \item \textbf{Base de datos:} PostgreSQL para usuarios, unidades, rutas, zonas, recorridos y registros de ubicación.
+  \item \textbf{Actualización del mapa:} WebSockets o consultas periódicas para refrescar la ubicación sin recargar la página.
+\end{itemize}
+
+\begin{nota}
+\textbf{Flujo técnico:} dispositivo del operador $\rightarrow$ API segura $\rightarrow$ base de datos / servicio de ubicación $\rightarrow$ mapa público y panel administrativo.
+\end{nota}
+
+La tecnología definitiva deberá ajustarse a la infraestructura disponible del municipio, la cantidad de unidades y las políticas de protección de datos.
+
+\section{Alcance del MVP}
+Se recomienda iniciar con una prueba piloto controlada antes de cubrir todo el municipio. El MVP incluiría:
+\begin{itemize}
+  \item Una página pública con mapa y búsqueda por zona.
+  \item Registro de unidades y rutas principales.
+  \item Acceso de operador desde celular y envío de ubicación GPS.
+  \item Panel administrativo básico para asignar rutas y consultar recorridos activos.
+  \item Indicador de última actualización y estados claros cuando no exista señal.
+  \item Pruebas en campo con una o dos unidades, según disponibilidad.
+\end{itemize}
+Quedarían para una segunda etapa las notificaciones automáticas, estadísticas avanzadas, optimización de rutas, integración con sistemas municipales y predicción de llegada basada en históricos.
+
+\section{Plan de implementación}
+\rowcolors{2}{softbg}{white}
+\begin{tabularx}{\linewidth}{@{}L{3cm}Y L{3.4cm}@{}}
+\rowcolor{primary}
+\thead{Etapa} & \thead{Actividades} & \thead{Entregable}\\
+1. Levantamiento & Reunión con servicios públicos; identificar rutas, unidades, horarios, responsables y conectividad. & Requerimientos y alcance validado\\
+2. Diseño & Diseño de mapa, experiencia móvil, panel y modelo de datos. & Prototipo de pantallas\\
+3. Desarrollo & Construcción de API, base de datos, vista pública y módulo de operador. & Versión funcional del MVP\\
+4. Piloto & Pruebas con unidades reales, validación de GPS, señal y estimaciones. & Informe de resultados y ajustes\\
+5. Puesta en marcha & Capacitación, publicación, monitoreo y soporte inicial. & Plataforma operativa\\
+\end{tabularx}
+\rowcolors{1}{}{}
+
+\section{Recursos y condiciones necesarias}
+\begin{itemize}
+  \item Un teléfono inteligente con GPS y conexión móvil por cada unidad que participe en el piloto, o un rastreador GPS compatible.
+  \item Personal responsable de asignar rutas y mantener actualizados los datos del servicio.
+  \item Cobertura de datos móviles en las zonas de operación; donde no exista, el dispositivo deberá almacenar temporalmente posiciones y enviarlas al recuperar conexión.
+  \item Servicio de alojamiento, dominio, base de datos y mapas. El uso de proveedores de mapas puede tener límites o costos según el volumen; se deberá revisar antes de producción.
+  \item Definir quién podrá consultar información operativa y cuánto tiempo se conservará el historial.
+\end{itemize}
+
+\section{Seguridad, privacidad y confiabilidad}
+El sistema debe utilizar conexiones HTTPS, contraseñas protegidas, roles de acceso y registros de actividad administrativa. La ubicación se asociará a la unidad y al recorrido, evitando publicar datos personales del operador. El mapa público mostrará únicamente información necesaria para la ciudadanía.
+
+También se deberá informar claramente cuándo una unidad no está transmitiendo, mostrar la hora de la última señal y evitar mostrar como vigente una posición desactualizada. La ubicación GPS puede tener errores y la estimación de llegada puede cambiar por tráfico, desvíos o incidencias.
+
+\section{Indicadores para evaluar el piloto}
+\begin{itemize}
+  \item Porcentaje de recorridos que transmiten ubicación correctamente.
+  \item Diferencia entre hora estimada y hora real de paso por zona.
+  \item Número de consultas ciudadanas y zonas más consultadas.
+  \item Incidencias de conectividad y tiempo sin señal.
+  \item Opinión de habitantes y personal operativo.
+\end{itemize}
+
+\section{Información por definir para cerrar la propuesta}
+Antes de cotizar y calendarizar el desarrollo será necesario confirmar: número de camiones, rutas y colonias; si existen horarios definidos; disponibilidad de celulares o GPS; calidad de señal móvil; responsable municipal del sistema; y si se desea publicar la ubicación exacta o solo el avance aproximado por zona.
+
+\section{Resultado esperado}
+Una herramienta accesible desde cualquier navegador que permita a la población saber si el camión se aproxima, está atendiendo su zona o ya pasó. Para el municipio, ofrecerá mayor visibilidad operativa y una base de información que podrá utilizarse para mejorar la planeación del servicio.
+
+La recomendación es comenzar con un piloto de alcance reducido, medir su funcionamiento en condiciones reales y ampliar gradualmente la cobertura.
+
+\vfill
+{\small\color{graytxt}\itshape Propuesta conceptual sujeta a levantamiento de requerimientos. Los tiempos, costos, infraestructura y alcance final deberán definirse con la institución solicitante.\par}
+
+\end{document}

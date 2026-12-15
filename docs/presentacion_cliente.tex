@@ -1,0 +1,201 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+\definecolor{primary}{HTML}{1B5E3F}
+\definecolor{accent}{HTML}{2E8B57}
+\definecolor{softbg}{HTML}{EEF6F1}
+\definecolor{graytxt}{HTML}{555555}
+
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamercolor{structure}{fg=primary}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{enumerate item}{fg=primary}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[circle]
+\setbeamerfont{itemize/enumerate body}{size=\large}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[primary] (current page.north west) rectangle ([yshift=-1.25cm]current page.north east);
+    \fill[accent]  ([yshift=-1.25cm]current page.north west) rectangle ([yshift=-1.32cm]current page.north east);
+    \node[anchor=west,white,font=\Large\bfseries] at ([xshift=1cm,yshift=-0.62cm]current page.north west) {\insertframetitle};
+  \end{tikzpicture}\vspace{0.9cm}%
+}
+\setbeamertemplate{footline}{%
+  \hfill\footnotesize\color{graytxt}\insertframenumber\,/\,\inserttotalframenumber\hspace{0.6cm}\vspace{0.3cm}%
+}
+
+\newcommand{\caja}[1]{%
+  \begin{tikzpicture}\node[fill=softbg,draw=accent,line width=0pt,rounded corners=3pt,inner sep=9pt,text width=0.93\linewidth,align=left] {#1};\end{tikzpicture}}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+
+\begin{document}
+
+% ---------- Portada ----------
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[primary] (current page.north west) rectangle (current page.south east);
+  \fill[accent] ([yshift=-5.6cm]current page.north west) rectangle ([yshift=-5.7cm]current page.north east);
+  \node[anchor=west,white,font=\small\bfseries] at ([xshift=1.4cm,yshift=-1.5cm]current page.north west) {PROPUESTA PARA EL MUNICIPIO};
+  \node[anchor=west,white,font=\fontsize{24}{29}\selectfont\bfseries,text width=0.85\paperwidth,align=left] at ([xshift=1.4cm,yshift=-3.3cm]current page.north west) {\textquestiondown{}Ya pasó el camión de la basura?};
+  \node[anchor=west,white,font=\large,text width=0.75\paperwidth,align=left] at ([xshift=1.4cm,yshift=-6.7cm]current page.north west) {Una página web para que todos sepan por dónde va el camión y cuándo llegará a su calle.};
+  \node[anchor=west,white!80,font=\small] at ([xshift=1.4cm,yshift=1.1cm]current page.south west) {Diciembre de 2026};
+\end{tikzpicture}
+\end{frame}
+
+% ---------- Situación ----------
+\begin{frame}{Lo que pasa hoy}
+\begin{itemize}
+  \item El camión no siempre pasa a la misma hora: el tráfico, la lluvia o un imprevisto lo cambian.
+  \item Los vecinos no saben si ya pasó o cuánto falta.
+  \item Sacan la basura muy pronto o muy tarde.
+  \item Quedan bolsas en la calle y llegan quejas.
+\end{itemize}
+\end{frame}
+
+% ---------- Idea ----------
+\begin{frame}{Nuestra idea}
+\caja{\large Una página web, que se abre desde cualquier celular, donde el vecino ve \textbf{dónde va el camión} y \textbf{cuánto falta} para que llegue a su colonia.}
+\vspace{1em}
+\begin{itemize}
+  \item No hay que instalar nada.
+  \item No hay que registrarse.
+  \item Es gratis para los vecinos.
+  \item También enseña a separar la basura y a cuidar el ambiente.
+\end{itemize}
+\end{frame}
+
+% ---------- Vista vecino ----------
+\begin{frame}{Así lo vería un vecino}
+\begin{columns}[c]
+\column{0.38\textwidth}
+\centering
+\includegraphics[height=0.72\textheight]{mockups/capturas/publico_movil.png}
+\column{0.58\textwidth}
+\begin{itemize}
+  \item Escribe su colonia o calle.
+  \item Ve el camión en el mapa.
+  \item Lee un aviso claro: \textit{en camino, próximo, en tu zona} o \textit{ya pasó}.
+  \item Sabe cuándo se actualizó la información por última vez.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ---------- Vista chofer ----------
+\begin{frame}{Así lo usaría el chofer}
+\begin{columns}[c]
+\column{0.38\textwidth}
+\centering
+\includegraphics[height=0.72\textheight]{mockups/capturas/operador_movil.png}
+\column{0.58\textwidth}
+\begin{itemize}
+  \item Un celular en el camión comparte su ubicación.
+  \item Tres botones grandes: \textit{pausar}, \textit{reportar un problema} y \textit{terminar}.
+  \item No tiene que hacer nada más mientras maneja.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ---------- Vista administración ----------
+\begin{frame}{Así lo vería el personal del municipio}
+\centering
+\includegraphics[height=0.62\textheight]{mockups/capturas/admin_panel.png}\\[4pt]
+{\normalsize Un tablero para ver todos los camiones, asignar rutas y revisar problemas del día.}
+\end{frame}
+
+% ---------- Educación ambiental ----------
+\begin{frame}{Además, ayuda a cuidar el ambiente}
+\begin{columns}[c]
+\column{0.38\textwidth}
+\centering
+\includegraphics[height=0.72\textheight]{mockups/capturas/eco_separacion_movil.png}
+\column{0.58\textwidth}
+\begin{itemize}
+  \item Una guía sencilla para \textbf{separar la basura}: qué va en cada bolsa.
+  \item Tips para el hogar: composta, ahorro de agua, menos plásticos.
+  \item Dónde llevar pilas, aceite y aparatos viejos.
+  \item El municipio actualiza el contenido fácilmente.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Consejos para la ciudadanía}
+\centering
+\includegraphics[height=0.62\textheight]{mockups/capturas/eco_escritorio.png}\\[4pt]
+{\normalsize Un \textit{tip del día} y consejos fáciles de leer, en la misma página donde ven el camión.}
+\end{frame}
+
+% ---------- Beneficios ----------
+\begin{frame}{\textquestiondown{}Qué gana el municipio?}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\caja{\textbf{Los vecinos}\\[3pt] Saben cuándo sacar la basura y cómo separarla. Menos bolsas en la calle.}
+\column{0.48\textwidth}
+\caja{\textbf{El municipio}\\[3pt] Ve dónde está cada camión y detecta retrasos. Menos quejas.}
+\end{columns}
+\vspace{1em}
+\caja{\textbf{Imagen pública:} un servicio más cercano y transparente.}
+\end{frame}
+
+% ---------- Cómo sería el piloto ----------
+\begin{frame}{Proponemos empezar con una prueba pequeña}
+\begin{itemize}
+  \item Una o dos rutas y uno o dos camiones.
+  \item Unas semanas de prueba real.
+  \item Medimos si funciona y escuchamos a vecinos y choferes.
+  \item Si funciona, crecemos poco a poco a todo el municipio.
+\end{itemize}
+\vspace{0.6em}
+\caja{Así se reduce el riesgo: se aprende antes de invertir en toda la ciudad.}
+\end{frame}
+
+% ---------- Etapas ----------
+\begin{frame}{Cómo lo haríamos}
+\begin{enumerate}
+  \item \textbf{Conocer el servicio:} rutas, camiones y horarios.
+  \item \textbf{Diseñar:} dibujar las pantallas y mostrarlas para su aprobación.
+  \item \textbf{Construir:} desarrollar la página.
+  \item \textbf{Probar:} piloto con camiones reales.
+  \item \textbf{Lanzar:} capacitar al personal y poner la página en marcha.
+\end{enumerate}
+\end{frame}
+
+% ---------- Qué necesitamos ----------
+\begin{frame}{Lo que necesitamos del municipio}
+\begin{itemize}
+  \item Un celular con internet por cada camión de la prueba.
+  \item Una persona responsable de mantener rutas y horarios al día.
+  \item Información de las rutas: colonias, horarios y número de camiones.
+  \item Decidir si el mapa muestra la ubicación exacta o solo el avance por zona.
+\end{itemize}
+\end{frame}
+
+% ---------- Honestidad ----------
+\begin{frame}{Lo que debe saber}
+\begin{itemize}
+  \item La hora de llegada es una \textbf{estimación}, no una promesa.
+  \item Si un camión pierde la señal, la página lo avisa y no muestra un lugar viejo como si fuera actual.
+  \item No se publican datos personales de los choferes.
+\end{itemize}
+\vspace{0.5em}
+\caja{Los costos y tiempos se definen después de conocer el servicio actual.}
+\end{frame}
+
+% ---------- Cierre ----------
+\begin{frame}{Siguiente paso}
+\caja{\large Una reunión con el área de servicios públicos para conocer las rutas y definir la prueba piloto.}
+\vspace{1.2em}
+\begin{center}\Large\color{primary}\bfseries \textexclamdown{}Gracias!\end{center}
+\end{frame}
+
+\end{document}

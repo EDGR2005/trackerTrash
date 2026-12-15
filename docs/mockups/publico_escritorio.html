@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="styles.css">
+<style>
+body{width:1280px;height:760px;overflow:hidden}
+.layout{display:flex;height:704px}
+.side{width:360px;padding:18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px;background:#fafcfb}
+.search{border:2px solid var(--accent);border-radius:8px;padding:11px 12px;color:var(--muted);background:#fff}
+.status{background:var(--soft);border-left:5px solid var(--accent);padding:14px;border-radius:6px}
+.status h3{font-size:16px;color:var(--primary);margin-bottom:6px}
+.eta{font-size:30px;font-weight:bold;color:var(--primary)}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.legend{font-size:12px;color:var(--muted)}
+.map{flex:1}
+.pin{position:absolute;left:560px;top:300px;width:46px;height:46px;border-radius:50%;background:var(--primary);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+.tip{position:absolute;left:520px;top:240px;background:#fff;border-radius:8px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:12px}
+.home{position:absolute;left:800px;top:420px;width:20px;height:20px;background:var(--bad);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff}
+</style></head><body>
+<div class="topbar">🚛 Camión Recolector <span class="sp"></span><small>Servicio de recolección municipal</small></div>
+<div class="layout">
+ <div class="side">
+  <div class="search">🔍 Buscar colonia o calle…  <b style="color:var(--ink)">Col. Centro</b></div>
+  <div class="status">
+   <span class="badge">En camino</span>
+   <h3 style="margin-top:8px">Unidad 03 · Ruta Centro-Norte</h3>
+   <div class="eta">~ 12 min</div>
+   <div style="font-size:12px;color:var(--muted)">Llegada estimada a tu zona (aproximada)</div>
+  </div>
+  <div class="card">
+   <div class="row"><span>Última actualización</span><b>hace 20 s</b></div>
+   <div class="row"><span>Horario estimado</span><b>8:30 – 9:00</b></div>
+   <div class="row"><span>Estado de la señal</span><b style="color:var(--accent)">● Activa</b></div>
+   <div class="row" style="border:0"><span>Zonas restantes</span><b>4</b></div>
+  </div>
+  <div class="card"><b>Otras unidades</b>
+   <div class="row"><span>Unidad 01 · Ruta Sur</span><span class="badge gray">Ya pasó</span></div>
+   <div class="row" style="border:0"><span>Unidad 02 · Ruta Oriente</span><span class="badge warn">Sin señal 15 min</span></div>
+  </div>
+  <div class="legend">La ubicación es aproximada y puede variar por tráfico o incidencias.</div>
+ </div>
+ <div class="map">
+  <svg viewBox="0 0 920 704" preserveAspectRatio="none">
+   <rect width="920" height="704" fill="#e9efe9"/>
+   <g stroke="#fff" stroke-width="14"><path d="M0 120H920M0 330H920M0 560H920M140 0V704M420 0V704M700 0V704"/></g>
+   <g stroke="#fff" stroke-width="6"><path d="M0 230H920M0 450H920M280 0V704M560 0V704M820 0V704"/></g>
+   <rect x="440" y="350" width="120" height="90" fill="#c8e0cd"/>
+   <path d="M140 560 L140 330 L420 330 L420 120 L700 120" stroke="#2E8B57" stroke-width="7" fill="none" stroke-dasharray="14 8"/>
+   <path d="M700 120 L700 330 L820 330" stroke="#2E8B57" stroke-width="7" fill="none" opacity=".35"/>
+  </svg>
+  <div class="tip">Unidad 03 · 8:21</div><div class="pin">🚛</div><div class="home"></div>
+ </div>
+</div>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="styles.css">
+<style>
+body{width:390px;height:780px;overflow:hidden;background:#fafcfb}
+.topbar{height:52px;padding:0 16px;font-size:16px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.tabs div{flex:1;text-align:center;padding:11px 0;font-size:13px;color:var(--muted)}
+.tabs .on{color:var(--primary);font-weight:bold;border-bottom:3px solid var(--accent)}
+.wrap{padding:14px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:17px;color:var(--primary)}
+.hero{background:var(--primary);color:#fff;border-radius:12px;padding:16px}
+.hero small{opacity:.8;font-size:11px;letter-spacing:1px}
+.hero p{font-size:16px;font-weight:bold;margin-top:6px;line-height:1.35}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:5px 11px;border-radius:14px;background:var(--soft);color:var(--primary)}
+.chip.on{background:var(--accent);color:#fff;font-weight:bold}
+.tip{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.tip .ico{font-size:26px}.tip b{font-size:13px}.tip p{font-size:12px;color:var(--muted);margin-top:2px}
+</style></head><body>
+<div class="topbar">♻ Camión Recolector</div>
+<div class="tabs"><div>🗺 Mapa</div><div>♻ Separar</div><div class="on">💡 Tips</div></div>
+<div class="wrap">
+ <div class="hero"><small>TIP DEL DÍA</small><p>Enjuaga tus envases antes de reciclarlos: un solo envase sucio puede echar a perder todo el lote.</p></div>
+ <div class="chips"><span class="chip on">Todos</span><span class="chip">Hogar</span><span class="chip">Agua</span><span class="chip">Compras</span><span class="chip">Composta</span></div>
+ <div class="tip"><div class="ico">🌱</div><div><b>Haz composta en casa</b><p>Convierte restos de comida en abono para tus plantas.</p></div></div>
+ <div class="tip"><div class="ico">🛍</div><div><b>Lleva tu propia bolsa</b><p>Evita bolsas de un solo uso al hacer tus compras.</p></div></div>
+ <div class="tip"><div class="ico">💧</div><div><b>No tires aceite al drenaje</b><p>Guárdalo en una botella y llévalo a un centro de acopio.</p></div></div>
+ <div class="tip"><div class="ico">🔌</div><div><b>Electrónicos viejos</b><p>No van en la basura común. Consulta puntos de acopio.</p></div></div>
+</div>
+</body></html>
