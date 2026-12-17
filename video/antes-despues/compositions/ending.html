@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; }
+    .abs { position: absolute; }
+    #en-flood { left: 0; top: 0; width: 1920px; height: 1080px; background: #1B5E3F; clip-path: circle(0px at 565px 540px); }
+    #en-line { left: 160px; top: 300px; width: 1600px; font-size: 128px; font-weight: 900; letter-spacing: -0.025em; line-height: 1.02; color: #fff; }
+    #en-line .w { display: inline-block; }
+    #en-line .acc { color: #9BE0B6; }
+    #en-mark { left: 160px; top: 640px; font-size: 64px; font-weight: 900; color: #fff; letter-spacing: -0.01em; }
+    #en-mark .l { display: inline-block; white-space: pre; }
+    #en-bar { left: 160px; top: 610px; width: 120px; height: 10px; background: #2E8B57; transform-origin: 0% 50%; }
+    #en-line .w, #en-mark .l, #en-sub { opacity: 0; }
+    #en-sub { left: 160px; top: 740px; font-size: 34px; color: #CFE6D8; }
+  </style>
+  <div id="root" data-composition-id="ending" data-width="1920" data-height="1080">
+    <div id="en-flood" class="abs"></div>
+    <div id="en-line" class="abs"><span class="w">Ya</span> <span class="w">no</span> <span class="w">hay</span> <span class="w">que</span> <span class="w acc">adivinar.</span></div>
+    <div id="en-bar" class="abs"></div>
+    <div id="en-mark" class="abs"><span class="l">♻</span><span class="l"> </span><span class="l">C</span><span class="l">a</span><span class="l">m</span><span class="l">i</span><span class="l">ó</span><span class="l">n</span><span class="l"> </span><span class="l">R</span><span class="l">e</span><span class="l">c</span><span class="l">o</span><span class="l">l</span><span class="l">e</span><span class="l">c</span><span class="l">t</span><span class="l">o</span><span class="l">r</span></div>
+    <div id="en-sub" class="abs">Propuesta de plataforma web para el municipio</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const q = (s) => document.querySelectorAll("#root " + s);
+    tl.set("#en-bar", { scaleX: 0 }, 0);
+    tl.to("#en-flood", { clipPath: "circle(2300px at 565px 540px)", duration: 0.6, ease: "power2.inOut" }, 0);
+    q("#en-line .w").forEach((w, i) => {
+      tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, 0.7 + i * 0.08);
+    });
+    tl.to("#en-bar", { scaleX: 1, duration: 0.5, ease: "expo.out" }, 2.4);
+    q("#en-mark .l").forEach((l, i) => {
+      tl.fromTo(l, { opacity: 0.0 }, { opacity: 1, duration: 0.05 }, 2.6 + i * 0.045);
+    });
+    tl.to("#en-sub", { opacity: 1, duration: 0.4 }, 3.6);
+    window.__timelines["ending"] = tl;
+  </script>
+</template>

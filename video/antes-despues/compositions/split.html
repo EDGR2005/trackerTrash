@@ -1,0 +1,206 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; background: #DDEFE4; }
+    .abs { position: absolute; }
+
+    /* ---------- mundo derecho (1920 de ancho, recortado a la mitad) ---------- */
+    #sp-right { left: 0; top: 0; width: 1920px; height: 1080px; clip-path: inset(0px 0px 0px 960px); }
+    .r-sky { left: 0; top: 0; width: 1920px; height: 760px; background: #DDEFE4; }
+    .r-walk { left: 0; top: 760px; width: 1920px; height: 100px; background: #CFC6B4; }
+    .r-road { left: 0; top: 860px; width: 1920px; height: 220px; background: #6F7370; }
+    .r-lane { left: 0; top: 962px; width: 1920px; height: 0; border-top: 10px dashed #E9E4D6; }
+    .house { width: 440px; height: 460px; top: 300px; background: #F3E3C7; box-shadow: 8px 8px 0 rgba(0,0,0,.18); }
+    .house .roof { position: absolute; left: -30px; top: -60px; width: 500px; height: 60px; background: #B5543C; }
+    .house .door { position: absolute; left: 180px; top: 260px; width: 100px; height: 200px; background: #1B5E3F; }
+    .house .win  { position: absolute; left: 50px; top: 100px; width: 100px; height: 90px; background: #9FC9E0; border: 8px solid #fff; }
+    .house .win2 { left: 290px; }
+    .tree { width: 140px; height: 140px; border-radius: 50%; background: #5BA36B; top: 520px; }
+    .trunk { width: 26px; height: 120px; background: #7A5A3C; top: 640px; }
+
+    #sp-phone { left: 1580px; top: 210px; width: 280px; height: 560px; border-radius: 34px; background: #111; padding: 12px; box-shadow: 8px 8px 0 rgba(0,0,0,.18); }
+    #sp-phone img { width: 256px; height: 536px; object-fit: cover; border-radius: 24px; display: block; }
+    #sp-notif { left: 1440px; top: 250px; width: 440px; padding: 18px 22px; background: #fff; border-left: 10px solid #2E8B57; border-radius: 14px; box-shadow: 8px 8px 0 rgba(0,0,0,.18); font-size: 30px; font-weight: 700; color: #1D2B24; line-height: 1.25; }
+    #sp-notif small { display: block; font-size: 28px; font-weight: 400; color: #556; margin-bottom: 4px; }
+    #sp-clean { left: 1340px; top: 700px; padding: 10px 20px; background: #2E8B57; color: #fff; font-size: 34px; font-weight: 700; border-radius: 10px; }
+    #sp-title { left: 110px; top: 110px; width: 1440px; white-space: nowrap; font-size: 78px; font-weight: 900; letter-spacing: -0.02em; color: #1D2B24; line-height: 1.05; }
+    #sp-title .w { display: inline-block; opacity: 0; }
+    #sp-title .acc { color: #2E8B57; }
+
+    /* ---------- mundo izquierdo (960 de ancho) ---------- */
+    #sp-left { left: 0; top: 0; width: 960px; height: 1080px; overflow: hidden; background: #C9CCCA; }
+    .l-walk { left: 0; top: 760px; width: 960px; height: 100px; background: #8E9290; }
+    .l-road { left: 0; top: 860px; width: 960px; height: 220px; background: #5E615F; }
+    .l-lane { left: 0; top: 962px; width: 960px; height: 0; border-top: 10px dashed #9A9D9B; }
+    #sp-left .house { background: #A7ABA9; }
+    #sp-left .house .roof { background: #6E716F; }
+    #sp-left .house .door { background: #555A57; }
+    #sp-left .house .win { background: #B8BDBB; border-color: #D6D8D7; }
+    #sp-divider { left: 954px; top: 0; width: 12px; height: 1080px; background: #fff; }
+
+    .bubble { padding: 16px 24px; background: #fff; border-radius: 22px 22px 22px 6px; font-size: 30px; font-weight: 700; color: #3A3F3C; box-shadow: 6px 6px 0 rgba(0,0,0,.15); white-space: nowrap; }
+    .bubble.me { background: #DCF8C6; border-radius: 22px 22px 6px 22px; }
+
+    /* ---------- objetos ---------- */
+    .bag { width: 80px; height: 92px; }
+    .bag .b { position: absolute; left: 0; bottom: 0; width: 80px; height: 80px; background: #2B2F2D; border-radius: 42% 42% 46% 46%; }
+    .bag .k { position: absolute; left: 28px; top: 0; width: 24px; height: 20px; background: #2B2F2D; border-radius: 6px 6px 2px 2px; }
+    .person { width: 80px; height: 190px; }
+    .person .h { position: absolute; left: 15px; top: 0; width: 50px; height: 50px; border-radius: 50%; background: #E0B48F; }
+    .person .bd { position: absolute; left: 0; top: 56px; width: 80px; height: 134px; border-radius: 30px 30px 8px 8px; }
+    .litter { width: 22px; height: 14px; }
+    .truck { width: 520px; height: 260px; }
+
+    .label { top: 56px; font-size: 40px; font-weight: 900; letter-spacing: -0.01em; }
+    #sp-clock { left: 820px; top: 40px; width: 280px; height: 96px; background: #fff; border-radius: 16px; box-shadow: 6px 6px 0 rgba(0,0,0,.18); }
+    #sp-lperson, #sp-rperson, #sp-late, #sp-latebag, #sp-rbag, #sp-notif, #sp-clean, .bubble, #sp-lbag1, #sp-lbag2, #sp-lbag3, .litter { opacity: 0; }
+    #sp-clock span { position: absolute; left: 0; top: 0; width: 280px; line-height: 96px; text-align: center; font-size: 60px; font-weight: 900; color: #1D2B24; opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="split" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+
+    <!-- ======== DERECHA ======== -->
+    <div id="sp-right" class="abs">
+      <div class="abs r-sky"></div>
+      <div class="abs r-walk"></div>
+      <div class="abs r-road"></div>
+      <div class="abs r-lane"></div>
+      <!-- casas de la parte que se revela al colapsar -->
+      <div class="abs house" style="left:140px"><div class="roof"></div><div class="win"></div><div class="win win2"></div><div class="door"></div></div>
+      <div class="abs trunk" style="left:687px"></div><div class="abs tree" style="left:630px"></div>
+      <!-- casa principal derecha -->
+      <div class="abs house" style="left:1060px"><div class="roof"></div><div class="win"></div><div class="win win2"></div><div class="door"></div></div>
+
+      <div id="sp-rperson" class="abs person" style="left:1270px;top:570px"><div class="h"></div><div class="bd" style="background:#2F6FB5"></div></div>
+      <div id="sp-rbag" class="abs bag" style="left:1390px;top:678px"><div class="k"></div><div class="b"></div></div>
+
+      <div id="sp-phone" class="abs"><img src="assets/publico_movil.png" alt=""></div>
+      <div id="sp-notif" class="abs"><small>Camión Recolector · ahora</small>🚛 El camión está a 10 min de tu calle</div>
+      <div id="sp-clean" class="abs">✓ Banqueta limpia</div>
+
+      <div id="sp-rtruck" class="abs truck" style="left:0;top:740px">
+        <svg width="520" height="260" viewBox="0 0 520 260"><rect x="0" y="30" width="360" height="170" rx="14" fill="#1B5E3F"/><rect x="20" y="52" width="320" height="18" fill="#2E8B57"/><text x="28" y="146" font-family="Inter" font-weight="900" font-size="34" fill="#fff">♻ RECOLECCIÓN</text><path d="M360 80 H450 L510 140 V200 H360 Z" fill="#2E8B57"/><rect x="390" y="96" width="62" height="44" fill="#CFE8F5"/><circle cx="90" cy="210" r="38" fill="#222"/><circle cx="90" cy="210" r="15" fill="#999"/><circle cx="420" cy="210" r="38" fill="#222"/><circle cx="420" cy="210" r="15" fill="#999"/></svg>
+      </div>
+
+      <div class="abs label" style="left:1150px;color:#1B5E3F" id="sp-rlabel">Con la plataforma</div>
+      <div id="sp-title" class="abs"><span class="w">Saber</span> <span class="w">cuándo</span> <span class="w acc">pasa.</span> <span class="w">Sin</span> <span class="w">adivinar.</span></div>
+    </div>
+
+    <!-- ======== IZQUIERDA ======== -->
+    <div id="sp-left" class="abs">
+      <div class="abs l-walk"></div>
+      <div class="abs l-road"></div>
+      <div class="abs l-lane"></div>
+      <div class="abs house" style="left:100px"><div class="roof"></div><div class="win"></div><div class="win win2"></div><div class="door"></div></div>
+
+      <div id="sp-lperson" class="abs person" style="left:310px;top:570px"><div class="h"></div><div class="bd" style="background:#6B6F6D"></div></div>
+      <div id="sp-lbag1" class="abs bag" style="left:430px;top:678px"><div class="k"></div><div class="b"></div></div>
+      <div id="sp-lbag2" class="abs bag" style="left:530px;top:678px"><div class="k"></div><div class="b"></div></div>
+      <div id="sp-lbag3" class="abs bag" style="left:620px;top:678px"><div class="k"></div><div class="b"></div></div>
+      <div id="sp-lit1" class="abs litter" style="left:470px;top:780px;background:#D8C15A"></div>
+      <div id="sp-lit2" class="abs litter" style="left:560px;top:800px;background:#C26A4A"></div>
+      <div id="sp-lit3" class="abs litter" style="left:640px;top:776px;background:#E8E8E8"></div>
+      <div id="sp-lit4" class="abs litter" style="left:720px;top:806px;background:#8DB36B"></div>
+
+      <div id="sp-late" class="abs person" style="left:310px;top:570px"><div class="h"></div><div class="bd" style="background:#7D6A5A"></div></div>
+      <div id="sp-latebag" class="abs bag" style="left:390px;top:678px"><div class="k"></div><div class="b"></div></div>
+
+      <div id="sp-b1" class="abs bubble" style="left:560px;top:230px">¿Ya pasó el camión?</div>
+      <div id="sp-b2" class="abs bubble me" style="left:620px;top:320px">No sé 🤷</div>
+      <div id="sp-b3" class="abs bubble" style="left:560px;top:410px">Ayer pasó a las 7</div>
+      <div id="sp-b4" class="abs bubble me" style="left:560px;top:500px">Yo ya saqué la mía</div>
+      <div id="sp-b5" class="abs bubble" style="left:470px;top:560px;background:#F6D7D2;color:#8B2A1E">¡Ya pasó! 😩</div>
+
+      <div id="sp-ltruck" class="abs truck" style="left:0;top:740px">
+        <svg width="520" height="260" viewBox="0 0 520 260"><rect x="0" y="30" width="360" height="170" rx="14" fill="#4E5350"/><rect x="20" y="52" width="320" height="18" fill="#6A6F6C"/><text x="28" y="146" font-family="Inter" font-weight="900" font-size="34" fill="#D6D8D7">♻ RECOLECCIÓN</text><path d="M360 80 H450 L510 140 V200 H360 Z" fill="#6A6F6C"/><rect x="390" y="96" width="62" height="44" fill="#C9CCCA"/><circle cx="90" cy="210" r="38" fill="#222"/><circle cx="90" cy="210" r="15" fill="#888"/><circle cx="420" cy="210" r="38" fill="#222"/><circle cx="420" cy="210" r="15" fill="#888"/></svg>
+      </div>
+
+      <div class="abs label" style="left:100px;color:#3A3F3C">Hoy: sin información</div>
+      <div id="sp-divider" class="abs"></div>
+    </div>
+
+    <!-- reloj compartido -->
+    <div id="sp-clock" class="abs">
+      <span>6:00</span><span>6:10</span><span>6:20</span><span>6:40</span><span>7:00</span><span>7:15</span><span>7:30</span><span>7:50</span><span>8:05</span><span>8:20</span><span>8:33</span><span>8:38</span><span>8:42</span><span>8:45</span><span>8:47</span><span>8:50</span><span>8:52</span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const q = (s) => document.querySelectorAll("#root " + s);
+
+    // ---------- estado inicial ----------
+    tl.set(".bubble", { scale: 0.6, transformOrigin: "0% 100%" }, 0);
+    tl.set(".bag", { scale: 0.4, transformOrigin: "50% 100%" }, 0);
+    tl.set(".litter", { scale: 0 }, 0);
+    tl.set("#sp-ltruck", { x: -600 }, 0);
+    tl.set("#sp-rtruck", { x: 380 }, 0);
+    tl.set("#sp-notif", { y: -30 }, 0);
+    tl.set("#sp-phone", { x: 0, y: 0, scale: 1, transformOrigin: "50% 50%" }, 0);
+
+    // ---------- reloj ----------
+    const times = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13.2, 14.5, 15.5, 16.5];
+    const spans = q("#sp-clock span");
+    spans.forEach((s, i) => {
+      tl.set(s, { opacity: 1 }, times[i]);
+      if (i + 1 < spans.length) tl.set(s, { opacity: 0 }, times[i + 1]);
+    });
+
+    // ---------- izquierda: la bolsa sale demasiado pronto ----------
+    tl.to("#sp-lperson", { opacity: 1, duration: 0.25 }, 0.3);
+    tl.to("#sp-lperson", { x: 100, duration: 0.6, ease: "power2.inOut" }, 0.5);
+    tl.to("#sp-lbag1", { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 1.0);
+    tl.to("#sp-lperson", { x: 0, duration: 0.5, ease: "power2.inOut" }, 1.5);
+    tl.to("#sp-lperson", { opacity: 0, duration: 0.2 }, 1.95);
+
+    tl.to("#sp-lbag2", { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 3.4);
+    tl.to("#sp-lbag3", { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 5.4);
+
+    ["#sp-b1", "#sp-b2", "#sp-b3", "#sp-b4"].forEach((b, i) => {
+      tl.to(b, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, 2.2 + i * 1.6);
+    });
+
+    // tres horas en la banqueta: una bolsa se rompe
+    tl.to("#sp-lbag1", { rotation: -14, duration: 0.4, ease: "power2.out" }, 8.6);
+    tl.to(".litter", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)", stagger: 0.08 }, 8.8);
+
+    // el camión pasa
+    tl.to(["#sp-b1", "#sp-b2", "#sp-b3", "#sp-b4"], { opacity: 0, duration: 0.25 }, 11.6);
+    tl.to("#sp-ltruck", { x: 300, duration: 1.0, ease: "power2.out" }, 12.2);
+    tl.to(["#sp-lbag1", "#sp-lbag2", "#sp-lbag3"], { y: -60, scale: 0.3, opacity: 0, duration: 0.35, ease: "power3.in", stagger: 0.12 }, 13.4);
+    tl.to("#sp-ltruck", { x: 1000, duration: 1.0, ease: "power2.in" }, 14.2);
+    // llega tarde
+    tl.to(["#sp-late", "#sp-latebag"], { opacity: 1, duration: 0.25 }, 15.3);
+    tl.to("#sp-latebag", { scale: 1, duration: 0.3, ease: "back.out(1.4)" }, 15.3);
+    tl.to("#sp-b5", { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, 15.6);
+
+    // ---------- derecha: el aviso llega a tiempo ----------
+    tl.to("#sp-notif", { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 10.0);
+    tl.to("#sp-rperson", { opacity: 1, duration: 0.25 }, 10.9);
+    tl.to("#sp-rperson", { x: 100, duration: 0.6, ease: "power2.inOut" }, 11.1);
+    tl.to("#sp-rbag", { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 11.6);
+    tl.to("#sp-rperson", { x: 0, duration: 0.5, ease: "power2.inOut" }, 12.0);
+    tl.to("#sp-rperson", { opacity: 0, duration: 0.2 }, 12.45);
+    tl.to("#sp-notif", { opacity: 0, duration: 0.25 }, 12.6);
+
+    tl.to("#sp-rtruck", { x: 1220, duration: 1.0, ease: "power2.out" }, 12.2);
+    tl.to("#sp-rbag", { y: -60, scale: 0.3, opacity: 0, duration: 0.35, ease: "power3.in" }, 13.5);
+    tl.to("#sp-rtruck", { x: 1960, duration: 1.0, ease: "power2.in" }, 14.2);
+    tl.to("#sp-clean", { opacity: 1, duration: 0.4, ease: "expo.out" }, 15.4);
+
+    // ---------- colapso: la izquierda sale, la derecha ocupa todo ----------
+    tl.to("#sp-left", { x: -980, duration: 0.8, ease: "power3.in" }, 17.2);
+    tl.to("#sp-right", { clipPath: "inset(0px 0px 0px 0px)", duration: 0.8, ease: "power3.in" }, 17.2);
+    tl.to("#sp-clock", { opacity: 0, duration: 0.25 }, 17.0);
+    tl.to(["#sp-rlabel", "#sp-clean"], { opacity: 0, duration: 0.25 }, 17.0);
+
+    q("#sp-title .w").forEach((w, i) => {
+      tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, 18.3 + i * 0.07);
+    });
+
+    // ---------- el teléfono se lleva al siguiente mundo ----------
+    tl.to("#sp-title", { opacity: 0, filter: "blur(8px)", duration: 0.2 }, 20.25);
+    tl.to("#sp-phone", { x: -1155, y: 50, scale: 1.68, duration: 0.6, ease: "power3.in" }, 20.4);
+
+    window.__timelines["split"] = tl;
+  </script>
+</template>

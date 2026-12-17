@@ -1,0 +1,8 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# HyperFrames
+video/**/.hyperframes/
+node_modules/

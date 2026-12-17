@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, sans-serif; background: #EEF6F1; }
+    .abs { position: absolute; }
+    #pr-phone { left: 330px; top: 70px; width: 470px; height: 940px; border-radius: 56px; background: #111; padding: 20px; box-shadow: 12px 12px 0 rgba(27,94,63,.16); }
+    #pr-screen { position: relative; width: 430px; height: 900px; border-radius: 40px; overflow: hidden; background: #fff; }
+    #pr-screen img { position: absolute; left: 0; top: 0; width: 430px; height: 900px; object-fit: cover; object-position: top; }
+    #pr-notif { left: 250px; top: 150px; width: 640px; padding: 22px 28px; background: #fff; border-left: 12px solid #2E8B57; border-radius: 18px; box-shadow: 10px 10px 0 rgba(0,0,0,.14); font-size: 36px; font-weight: 700; color: #1D2B24; line-height: 1.25; }
+    #pr-notif small { display: block; font-size: 28px; font-weight: 400; color: #556; margin-bottom: 6px; }
+    .beat { left: 980px; top: 330px; width: 840px; }
+    .beat h2 { font-size: 88px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; color: #1D2B24; }
+    .beat h2 .acc { color: #2E8B57; }
+    .beat p { margin-top: 28px; font-size: 40px; font-weight: 400; color: #3E5248; line-height: 1.3; }
+    .beat .w { display: inline-block; }
+    #pr-img2, #pr-img3, #pr-notif, .beat, .step { opacity: 0; }
+    .step { left: 980px; top: 230px; font-size: 34px; font-weight: 700; color: #1B5E3F; }
+  </style>
+
+  <div id="root" data-composition-id="product" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <div id="pr-phone" class="abs">
+      <div id="pr-screen">
+        <img id="pr-img1" src="assets/operador_movil.png" alt="">
+        <img id="pr-img2" src="assets/publico_movil.png" alt="">
+        <img id="pr-img3" src="assets/eco_separacion_movil.png" alt="">
+      </div>
+    </div>
+    <div id="pr-notif" class="abs"><small>Camión Recolector · ahora</small>🚛 El camión está a 10 min de tu calle</div>
+
+    <div id="pr-s1" class="abs step">El chofer</div>
+    <div id="pr-t1" class="abs beat"><h2><span class="w">Comparte</span> <span class="w">su</span> <span class="w acc">ubicación</span></h2><p>Un celular en el camión y tres botones grandes.</p></div>
+
+    <div id="pr-s2" class="abs step">El vecino</div>
+    <div id="pr-t2" class="abs beat"><h2><span class="w">Ve</span> <span class="w acc">dónde</span> <span class="w acc">va</span> <span class="w">el</span> <span class="w">camión</span></h2><p>Desde el navegador. Sin instalar nada.</p></div>
+
+    <div id="pr-s3" class="abs step">El aviso</div>
+    <div id="pr-t3" class="abs beat"><h2><span class="w">Le</span> <span class="w">avisa</span> <span class="w">cuando</span> <span class="w">está</span> <span class="w acc">cerca</span></h2><p>Saca la bolsa justo a tiempo.</p></div>
+
+    <div id="pr-s4" class="abs step">Y además</div>
+    <div id="pr-t4" class="abs beat"><h2><span class="w">Le</span> <span class="w">enseña</span> <span class="w">a</span> <span class="w acc">separar</span></h2><p>Guía de residuos y tips ambientales.</p></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const q = (s) => document.querySelectorAll("#root " + s);
+
+    // llega desde la escena anterior, un poco grande, y se asienta
+    tl.fromTo("#pr-phone", { scale: 1.05, filter: "blur(6px)" }, { scale: 1, filter: "blur(0px)", duration: 0.7, ease: "expo.out" }, 0);
+
+    function beat(n, t) {
+      tl.to("#pr-s" + n, { opacity: 1, duration: 0.2 }, t);
+      tl.set("#pr-t" + n, { opacity: 1 }, t);
+      q("#pr-t" + n + " .w").forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" }, t + 0.1 + i * 0.07);
+      });
+      tl.fromTo("#pr-t" + n + " p", { opacity: 0 }, { opacity: 1, duration: 0.3 }, t + 0.6);
+    }
+    function out(n, t) {
+      tl.to(["#pr-t" + n, "#pr-s" + n], { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, t);
+      tl.set(["#pr-t" + n, "#pr-s" + n], { filter: "blur(0px)" }, t + 0.2);
+    }
+    function swap(fromId, toId, t) {
+      tl.to(fromId, { opacity: 0, filter: "blur(8px)", duration: 0.18 }, t);
+      tl.fromTo(toId, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18 }, t + 0.05);
+    }
+
+    beat(1, 0.5);
+    out(1, 3.8);  swap("#pr-img1", "#pr-img2", 3.85);
+    beat(2, 4.1);
+    out(2, 7.6);
+    tl.fromTo("#pr-notif", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 7.7);
+    beat(3, 8.0);
+    out(3, 11.6); tl.to("#pr-notif", { opacity: 0, duration: 0.2 }, 11.6); swap("#pr-img2", "#pr-img3", 11.65);
+    beat(4, 11.9);
+
+    window.__timelines["product"] = tl;
+  </script>
+</template>

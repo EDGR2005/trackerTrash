@@ -205,9 +205,20 @@ Quedarían para una segunda etapa las notificaciones automáticas, estadísticas
 \end{tabularx}
 \rowcolors{1}{}{}
 
+\section{Equipo de rastreo}
+El seguimiento se hará con un teléfono Android propiedad del municipio asignado a cada camión, no con teléfonos personales de los operadores ni con rastreadores especializados.
+
+\begin{itemize}
+  \item \textbf{Soporte y cargador:} el teléfono va fijo en un soporte dentro de la cabina y conectado al cargador de 12 V del camión, porque el GPS y la pantalla encendida consumen mucha batería.
+  \item \textbf{Pantalla encendida:} durante el recorrido, la página del operador mantiene la pantalla activa para que el envío de ubicación no se interrumpa.
+  \item \textbf{Plan de datos:} el consumo es bajo (unos pocos MB al día con un envío cada 5 a 10 segundos). El municipio contrata y paga el plan; se debe confirmar la cobertura en cada ruta.
+  \item \textbf{Respaldo:} si en el piloto se pierden posiciones con la pantalla bloqueada, se instalará una aplicación gratuita de rastreo (por ejemplo, Traccar Client) que sigue enviando en segundo plano.
+  \item \textbf{Privacidad:} el teléfono es del municipio y solo transmite mientras el recorrido está activo. No se rastrea a la persona fuera del turno.
+\end{itemize}
+
 \section{Recursos y condiciones necesarias}
 \begin{itemize}
-  \item Un teléfono inteligente con GPS y conexión móvil por cada unidad que participe en el piloto, o un rastreador GPS compatible.
+  \item Un teléfono Android del municipio, con GPS y plan de datos, por cada unidad que participe en el piloto (ver la sección \emph{Equipo de rastreo}).
   \item Personal responsable de asignar rutas y mantener actualizados los datos del servicio.
   \item Cobertura de datos móviles en las zonas de operación; donde no exista, el dispositivo deberá almacenar temporalmente posiciones y enviarlas al recuperar conexión.
   \item Servicio de alojamiento, dominio, base de datos y mapas. El uso de proveedores de mapas puede tener límites o costos según el volumen; se deberá revisar antes de producción.
