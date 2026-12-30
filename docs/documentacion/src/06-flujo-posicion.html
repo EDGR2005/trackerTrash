@@ -1,0 +1,50 @@
+<section>
+<h2 id="flujo">6. Flujo de una posición</h2>
+<p>El recorrido más importante del sistema: cómo una posición del teléfono del operador llega al mapa del ciudadano.</p>
+<svg class="diagram" viewBox="0 0 900 460" role="img" aria-label="Diagrama de secuencia del envío de posiciones">
+<defs><marker id="sq" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker></defs>
+<g font-size="12.5" font-weight="700" text-anchor="middle" fill="#fff">
+  <rect x="20" y="10" width="140" height="34" rx="6" fill="#1B5E3F"/><text x="90" y="32">Teléfono</text>
+  <rect x="220" y="10" width="140" height="34" rx="6" fill="#1B5E3F"/><text x="290" y="32">Vista (API)</text>
+  <rect x="420" y="10" width="140" height="34" rx="6" fill="#1B5E3F"/><text x="490" y="32">Servicio</text>
+  <rect x="620" y="10" width="120" height="34" rx="6" fill="#1B5E3F"/><text x="680" y="32">PostgreSQL</text>
+  <rect x="780" y="10" width="110" height="34" rx="6" fill="#1B5E3F"/><text x="835" y="32">Eventos</text>
+</g>
+<g stroke="#b9c9c0" stroke-dasharray="4 4"><path d="M90 44 V450"/><path d="M290 44 V450"/><path d="M490 44 V450"/><path d="M680 44 V450"/><path d="M835 44 V450"/></g>
+<g stroke="#1B5E3F" stroke-width="1.7" fill="none" marker-end="url(#sq)">
+  <path d="M90 84 L288 84"/>
+  <path d="M292 112 h44 v22 h-44"/>
+  <path d="M290 172 L488 172"/>
+  <path d="M492 204 h44 v22 h-44"/>
+  <path d="M490 266 L678 266"/>
+  <path d="M490 340 L833 340"/>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.7" fill="none" stroke-dasharray="5 4" marker-end="url(#sq)">
+  <path d="M678 302 L492 302"/>
+  <path d="M488 380 L292 380"/>
+  <path d="M288 420 L92 420"/>
+</g>
+<g font-size="12" fill="#1d2b24">
+  <text x="100" y="76">1 · POST /operator/trips/{id}/positions</text>
+  <text x="344" y="128">2 · valida el lote</text>
+  <text x="300" y="164">3 · ingest_positions()</text>
+  <text x="544" y="220">4 · descarta posiciones imposibles</text>
+  <text x="500" y="258">5 · guarda posiciones, última posición y avance</text>
+  <text x="500" y="294">6 · confirma la transacción</text>
+  <text x="500" y="332">7 · PositionReceived y TripZoneReached</text>
+  <text x="300" y="372">8 · recibidas, aceptadas, rechazadas</text>
+  <text x="100" y="412">9 · 202 Accepted</text>
+</g>
+</svg>
+<ol>
+<li>El teléfono envía un lote de posiciones con su hora de captura.</li>
+<li>La vista valida la forma de los datos: rangos de latitud y longitud, y entre 1 y 500 posiciones.</li>
+<li>El servicio comprueba que el recorrido existe, es del operador y está activo.</li>
+<li>Descarta las posiciones imposibles (sección 5) y las repetidas.</li>
+<li>En <strong>una sola transacción</strong> guarda las posiciones, actualiza <code>last_positions</code> y avanza <code>trip_progress</code>.</li>
+<li>Solo después de confirmar la transacción publica los eventos, para que quien los escuche vea el estado ya guardado.</li>
+<li>El teléfono recibe <code>202</code> con cuántas se recibieron, aceptaron y rechazaron.</li>
+</ol>
+<p><strong>Idempotencia.</strong> Si el teléfono no recibió la respuesta y reenvía el mismo lote, la restricción única <code>position_unique_trip_time</code> evita duplicados.</p>
+<p><strong>Del lado del ciudadano,</strong> <code>GET /public/zones/{id}/status</code> lee el recorrido de hoy que pasa por esa zona, su avance y su última posición, calcula el estado y la estimación, y los devuelve. No modifica nada.</p>
+</section>

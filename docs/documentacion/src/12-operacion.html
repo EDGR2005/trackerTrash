@@ -1,0 +1,138 @@
+<section>
+<h2 id="operacion">12. Operación</h2>
+
+<h3 id="op-requisitos">Requisitos</h3>
+<ul>
+<li>Python 3.11 o superior.</li>
+<li>Node.js 22 y npm, para la interfaz web (probado con Node 22).</li>
+<li>Docker con Compose, para la base de datos de desarrollo. En producción, un PostgreSQL 16.</li>
+<li>Herramientas cliente de PostgreSQL (<code>createdb</code>, <code>dropdb</code>, <code>pg_dump</code>) para exportar el esquema.</li>
+</ul>
+
+<h3 id="op-inicio">Puesta en marcha en desarrollo</h3>
+<pre><code># 1. Base de datos (PostgreSQL 16 en el puerto 5433)
+docker compose up -d db
+
+# 2. Entorno de Python
+cd apps/api
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# 3. Configuración: copia la plantilla en la raíz y ajusta lo necesario
+cp -n ../../.env.example ../../.env   # -n: no sobrescribe un .env existente
+
+# 4. Base de datos y datos de demostración
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo        # imprime las contraseñas generadas
+
+# 5. Servidor
+.venv/bin/python manage.py runserver</code></pre>
+<p>El backend carga solo las variables del proyecto (<code>DJANGO_*</code>, <code>DATABASE_*</code>, <code>TIME_ZONE</code>, <code>STALE_*</code>, etc.) desde el <code>.env</code> de la raíz. Otras variables que haya en ese archivo se ignoran. Con el servidor en marcha: panel en <a href="http://127.0.0.1:8000/admin/">/admin/</a>, documentación de la API en <a href="http://127.0.0.1:8000/api/docs/">/api/docs/</a>.</p>
+<p><strong>Ver el sistema funcionar.</strong> Con el servidor en marcha, en otra terminal:</p>
+<pre><code>.venv/bin/python manage.py simulate_trip --reset --interval 1</code></pre>
+<p>Inicia el recorrido de <code>operador1</code> y mueve la unidad zona por zona, imprimiendo el estado de la última zona (en camino, próximo, en la zona, ya pasó) y la estimación. Mientras corre, <code>GET /api/public/zones/6/status</code> y <code>/api/public/units/active</code> muestran lo mismo que verá la interfaz.</p>
+
+<h3 id="op-interfaz">Interfaz web</h3>
+<pre><code>cd apps/web
+npm install
+npm run dev        # http://localhost:5173</code></pre>
+<p>El servidor de desarrollo reenvía <code>/api</code>, <code>/admin</code> y <code>/static</code> a la API en el puerto 8000, así que la interfaz y la API comparten origen y no hace falta CORS. Con el servidor de la API en marcha, abre <a href="http://localhost:5173/">http://localhost:5173</a>. El operador de demostración es <code>operador1</code>; las contraseñas las imprime <code>seed_demo</code>.</p>
+<table>
+<thead><tr><th>Comando (en <code>apps/web</code>)</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>npm run dev</code></td><td>Servidor de desarrollo con recarga automática.</td></tr>
+<tr><td><code>npm run typecheck</code></td><td>Revisa los tipos de TypeScript.</td></tr>
+<tr><td><code>npm run build</code></td><td>Revisa los tipos y genera la versión de producción en <code>dist/</code>, con el service worker.</td></tr>
+<tr><td><code>npm run preview</code></td><td>Sirve <code>dist/</code> para probar la versión de producción (puerto 4173 por defecto).</td></tr>
+<tr><td><code>npm run gen:api</code></td><td>Regenera los tipos desde el esquema OpenAPI. Hazlo cada vez que cambie la API.</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Variable (en <code>apps/web/.env</code>)</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>VITE_MAP_CENTER</code></td><td>Centro de México</td><td>Dónde se centra el mapa cuando todavía no hay zona ni camión, como <code>lat,lng</code>.</td></tr>
+<tr><td><code>VITE_API_TARGET</code></td><td><code>http://127.0.0.1:8000</code></td><td>A dónde reenvía el proxy de desarrollo.</td></tr>
+</tbody>
+</table>
+<p><strong>En producción</strong> el servidor web debe servir <code>dist/</code> y reenviar a <code>gunicorn</code> las rutas <code>/api/</code>, <code>/admin/</code> y <code>/static/</code>, desde el mismo dominio y con HTTPS. Cualquier otra ruta devuelve <code>index.html</code>, porque la navegación la resuelve la aplicación. El archivo <code>sw.js</code> no debe guardarse en caché para que las actualizaciones lleguen. Este reparto no se probó en un servidor real.</p>
+
+<h3 id="op-cuentas">Gestión de cuentas</h3>
+<p>Todo se hace desde el panel de Django (<code>/admin/</code>) con una cuenta de administrador.</p>
+<table>
+<thead><tr><th>Tarea</th><th>Cómo</th></tr></thead>
+<tbody>
+<tr><td>Crear una cuenta</td><td>Usuarios, &laquo;Añadir&raquo;: nombre de usuario, una contraseña inicial y el rol. La persona deberá cambiarla en su primer acceso. Entrega la contraseña en persona.</td></tr>
+<tr><td>Restablecer una contraseña</td><td>En la lista de usuarios, selecciona la cuenta y la acción &laquo;Restablecer contraseña (temporal)&raquo;. El panel muestra la contraseña una sola vez; no se guarda en claro. Cierra las sesiones de la persona y levanta el bloqueo.</td></tr>
+<tr><td>Desbloquear una cuenta</td><td>La acción &laquo;Desbloquear cuentas&raquo;, o vaciar el campo &laquo;Bloqueada hasta&raquo; en su ficha.</td></tr>
+<tr><td>Dar de baja</td><td>Desmarca &laquo;Activo&raquo; en su ficha. No se borra, porque sus recorridos deben conservarse.</td></tr>
+<tr><td>Crear un administrador</td><td>Rol &laquo;Administrador&raquo; (queda con acceso completo al panel), o <code>manage.py createsuperuser</code> desde el servidor.</td></tr>
+<tr><td>Administrador que olvidó su contraseña</td><td>Otro administrador la restablece, o <code>manage.py changepassword &lt;usuario&gt;</code>, el comando estándar de Django (no se probó en este proyecto).</td></tr>
+</tbody>
+</table>
+<p>Las cuentas de <code>seed_demo</code> no obligan a cambiar la contraseña, para poder probar la API directamente. Es solo para desarrollo.</p>
+
+<h3 id="op-trazado">Dibujar el trazado de una ruta</h3>
+<ol>
+<li>Entrar como administrador y abrir <code>/tablero/rutas</code>, y luego la ruta.</li>
+<li>Hacer clic en el mapa siguiendo las calles, o importar un GeoJSON hecho en otra herramienta (por ejemplo geojson.io o QGIS) con una sola línea.</li>
+<li>Pulsar &laquo;Guardar trazado&raquo;. La ciudadanía lo ve en unos minutos (caché de 5 minutos).</li>
+</ol>
+<h3 id="op-variables">Variables de entorno</h3>
+<table>
+<thead><tr><th>Variable</th><th>Obligatoria</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>DJANGO_DEBUG</code></td><td>No</td><td><code>false</code></td><td><code>true</code> solo en desarrollo: habilita las herramientas de desarrollo, la documentación de la API y una base SQLite si falta <code>DATABASE_URL</code>.</td></tr>
+<tr><td><code>DJANGO_SECRET_KEY</code></td><td>En producción</td><td></td><td>Al menos 32 caracteres y distinta del valor de ejemplo.</td></tr>
+<tr><td><code>DJANGO_ALLOWED_HOSTS</code></td><td>En producción</td><td><code>localhost,127.0.0.1</code></td><td>Dominios que atiende la aplicación, separados por comas.</td></tr>
+<tr><td><code>DJANGO_BEHIND_PROXY</code></td><td>No</td><td><code>false</code></td><td>Confiar en <code>X-Forwarded-Proto</code> del proxy que termina TLS.</td></tr>
+<tr><td><code>DJANGO_SSL_REDIRECT</code></td><td>No</td><td><code>true</code> en producción</td><td>Redirigir HTTP a HTTPS.</td></tr>
+<tr><td><code>DJANGO_HSTS_SECONDS</code></td><td>No</td><td><code>31536000</code></td><td>Duración de HSTS.</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td>En producción</td><td>SQLite (solo desarrollo)</td><td>Por ejemplo <code>postgres://usuario:clave@host:5432/base</code>.</td></tr>
+<tr><td><code>TIME_ZONE</code></td><td>No</td><td><code>America/Mexico_City</code></td><td>Zona horaria del municipio. Define qué es &laquo;hoy&raquo;.</td></tr>
+<tr><td><code>TOKEN_TTL_HOURS</code></td><td>No</td><td><code>12</code></td><td>Vigencia de una sesión.</td></tr>
+<tr><td><code>STALE_AFTER_SECONDS</code></td><td>No</td><td><code>90</code></td><td>Sin señal más de este tiempo: la posición ya no es vigente.</td></tr>
+<tr><td><code>APPROACHING_WITHIN_ZONES</code></td><td>No</td><td><code>2</code></td><td>Cuántas zonas antes se considera &laquo;próximo&raquo;.</td></tr>
+<tr><td><code>POSITION_MAX_AGE_SECONDS</code></td><td>No</td><td><code>86400</code></td><td>Antigüedad máxima de una posición aceptada.</td></tr>
+<tr><td><code>POSITION_MAX_FUTURE_SECONDS</code></td><td>No</td><td><code>60</code></td><td>Tolerancia para relojes adelantados.</td></tr>
+<tr><td><code>LOGIN_MAX_FAILURES</code></td><td>No</td><td><code>5</code></td><td>Intentos fallidos seguidos que bloquean una cuenta.</td></tr>
+<tr><td><code>LOGIN_LOCKOUT_MINUTES</code></td><td>No</td><td><code>15</code></td><td>Duración del bloqueo.</td></tr>
+<tr><td><code>THROTTLE_ANON</code>, <code>THROTTLE_USER</code>, <code>THROTTLE_LOGIN</code></td><td>No</td><td><code>120/min</code>, <code>600/min</code>, <code>30/min</code></td><td>Límites de peticiones por IP. El último aplica al inicio y al cambio de contraseña.</td></tr>
+<tr><td><code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code></td><td>Fase 2</td><td></td><td>Claves de los avisos web push.</td></tr>
+</tbody>
+</table>
+
+<h3 id="op-comandos">Comandos útiles</h3>
+<table>
+<thead><tr><th>Comando</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>manage.py migrate</code></td><td>Aplica las migraciones.</td></tr>
+<tr><td><code>manage.py makemigrations --check</code></td><td>Falla si un modelo cambió sin migración.</td></tr>
+<tr><td><code>manage.py createsuperuser</code></td><td>Crea un administrador.</td></tr>
+<tr><td><code>manage.py purge_old_positions --days N [--dry-run]</code></td><td>Borra el historial de posiciones más viejo que N días.</td></tr>
+<tr><td><code>manage.py spectacular --file esquema.yml --validate</code></td><td>Genera y valida el esquema OpenAPI.</td></tr>
+<tr><td><code>manage.py check --deploy</code></td><td>Revisa la configuración de producción.</td></tr>
+<tr><td><code>manage.py seed_demo</code></td><td>Datos de demostración (solo con <code>DJANGO_DEBUG=true</code>).</td></tr>
+<tr><td><code>manage.py simulate_trip</code></td><td>Simula un camión (solo con <code>DJANGO_DEBUG=true</code>).</td></tr>
+<tr><td><code>database/export_schema.sh [--check]</code></td><td>Regenera o comprueba el esquema SQL.</td></tr>
+<tr><td><code>apps/api/.venv/bin/python docs/documentacion/build.py</code></td><td>Regenera esta documentación.</td></tr>
+</tbody>
+</table>
+
+<h3 id="op-produccion">Producción</h3>
+<pre><code>export DJANGO_DEBUG=false
+export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+export DJANGO_ALLOWED_HOSTS=ejemplo.mx
+export DJANGO_BEHIND_PROXY=true
+export DATABASE_URL=postgres://usuario:clave@host:5432/trackertrash
+
+python manage.py migrate
+python manage.py collectstatic --noinput
+gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
+<ul>
+<li>Un servidor web (nginx u otro) delante, con TLS, que envíe <code>X-Forwarded-Proto: https</code> y sirva <code>staticfiles/</code>.</li>
+<li>La tarea de conservación con <code>cron</code>. Ver <code>apps/api/jobs/README.md</code>.</li>
+<li>Copia de seguridad diaria de la base de datos, y antes de cada migración en producción.</li>
+<li>Vigilar que alguna unidad activa siga reportando: si ninguna lo hace durante unos minutos, avisar.</li>
+</ul>
+<div class="callout warn"><p>Lo anterior se probó en local (arranque con <code>gunicorn</code> y tres procesos, redirección a HTTPS, esquema oculto, cabeceras de seguridad). <strong>No se ha desplegado en un servidor real.</strong></p></div>
+</section>

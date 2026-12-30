@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camión Recolector: documentación del proyecto</title>
+<style>:root {
+  --primary: #1B5E3F;
+  --accent: #2E8B57;
+  --soft: #EEF6F1;
+  --ink: #1d2b24;
+  --muted: #5d6b64;
+  --line: #dbe5df;
+  --warn: #b26a00;
+  --bad: #b3261e;
+  --code-bg: #f3f6f4;
+  --sidebar-w: 280px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body {
+  margin: 0; color: var(--ink); background: #fff;
+  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+code, pre, kbd { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; font-size: .88em; }
+pre {
+  background: #14231c; color: #e6f2ea; padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+  font-size: .85em; line-height: 1.5; margin: 1em 0;
+}
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+/* ---------- estructura ---------- */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w); overflow-y: auto;
+  background: var(--soft); border-right: 1px solid var(--line); padding: 20px 14px 30px;
+}
+.brand { font-weight: 800; color: var(--primary); font-size: 1.05rem; margin: 0 8px 18px; }
+.brand small { display: block; font-weight: 500; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.brand-mark { color: var(--accent); }
+.sidebar a {
+  display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none;
+  font-size: .9rem; line-height: 1.35; border-left: 3px solid transparent;
+}
+.sidebar a:hover { background: #dfeee5; }
+.sidebar a.active { background: #fff; border-left-color: var(--accent); color: var(--primary); font-weight: 600; }
+main { margin-left: var(--sidebar-w); padding: 0 48px 80px; max-width: calc(var(--sidebar-w) + 1060px); }
+
+/* ---------- cabecera ---------- */
+.doc-header {
+  margin: 0 -48px 28px; padding: 56px 48px 36px; background: var(--primary); color: #fff;
+  border-bottom: 6px solid var(--accent);
+}
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 700; opacity: .85; margin: 0 0 10px; }
+.doc-header h1 { margin: 0 0 12px; font-size: 2.2rem; line-height: 1.15; max-width: 22ch; }
+.lead { font-size: 1.1rem; max-width: 62ch; opacity: .95; margin: 0 0 22px; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 0; }
+.meta dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.meta dd { margin: 0; font-weight: 600; }
+
+/* ---------- texto ---------- */
+section { margin-top: 44px; }
+h2 {
+  font-size: 1.65rem; color: var(--primary); margin: 0 0 14px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+}
+h3 { font-size: 1.2rem; color: var(--primary); margin: 30px 0 8px; }
+h4 { font-size: 1rem; margin: 22px 0 6px; }
+h5 { font-size: .86rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 4px; }
+p { margin: .6em 0; }
+ul, ol { padding-left: 1.4em; }
+li { margin: .25em 0; }
+a { color: var(--primary); }
+.muted { color: var(--muted); font-weight: 400; }
+
+/* ---------- tablas ---------- */
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--primary); color: #fff; font-weight: 600; font-size: .85rem; }
+tbody tr:nth-child(even) { background: #f7faf8; }
+table.compact { font-size: .85rem; }
+table.compact th { background: #3b6b55; }
+td code, th code { font-size: .9em; }
+.table-card { margin: 18px 0 26px; padding: 14px 16px 6px; border: 1px solid var(--line); border-radius: 10px; }
+.table-card h4 { margin-top: 0; }
+
+/* ---------- etiquetas y avisos ---------- */
+.badge {
+  display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700;
+  background: var(--soft); color: var(--primary); border: 1px solid var(--line); vertical-align: middle;
+}
+.st { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; color: #fff; white-space: nowrap; }
+.st-done { background: var(--accent); }
+.st-wip { background: var(--warn); }
+.st-todo { background: #8a968f; }
+.callout { margin: 16px 0; padding: 12px 16px; border-left: 5px solid var(--accent); background: var(--soft); border-radius: 0 8px 8px 0; }
+.callout.warn { border-left-color: var(--warn); background: #fff7e8; }
+.callout.bad { border-left-color: var(--bad); background: #fdecea; }
+.callout p:first-child { margin-top: 0; }
+.callout p:last-child { margin-bottom: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 18px 0; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; }
+.card .num { font-size: 2rem; font-weight: 800; color: var(--primary); line-height: 1; }
+.card .lbl { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+
+/* ---------- diagramas ---------- */
+.diagram { width: 100%; height: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; background: #fbfdfc; padding: 6px; }
+.diagram text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+figure { margin: 18px 0; }
+figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: start; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+
+/* ---------- API ---------- */
+.endpoint { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 6px; margin: 16px 0; }
+.endpoint-head { font-size: 1rem; }
+.verb { display: inline-block; min-width: 54px; text-align: center; padding: 2px 8px; border-radius: 6px; color: #fff; font-weight: 800; font-size: .78rem; }
+.verb-get { background: #2f6fb5; }
+.verb-post { background: var(--accent); }
+.verb-put, .verb-patch { background: var(--warn); }
+.verb-delete { background: var(--bad); }
+.release { border-left: 4px solid var(--accent); padding-left: 16px; margin: 22px 0; }
+.release h3 { margin-top: 0; }
+
+.doc-footer { margin-top: 70px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+
+/* ---------- pantallas pequeñas e impresión ---------- */
+@media (max-width: 960px) {
+  .sidebar { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { margin-left: 0; padding: 0 20px 60px; }
+  .doc-header { margin: 0 -20px 24px; padding: 36px 20px 28px; }
+  .doc-header h1 { font-size: 1.7rem; }
+}
+@media print {
+  .sidebar { display: none; }
+  main { margin: 0; padding: 0; max-width: none; }
+  .doc-header { margin: 0 0 20px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { break-inside: auto; }
+  h2, h3, h4 { break-after: avoid; }
+  .endpoint, .table-card, figure, .callout, .release { break-inside: avoid; }
+  th, .verb, .st, .card .num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<nav class="sidebar" aria-label="Índice">
+  <div class="brand"><span class="brand-mark">♻</span> Camión Recolector<small>Documentación v0.4.2</small></div>
+  <a class="toc-h2" href="#resumen">1. Resumen del proyecto</a>
+<a class="toc-h2" href="#alcance">2. Alcance y estado</a>
+<a class="toc-h2" href="#arquitectura">3. Arquitectura</a>
+<a class="toc-h2" href="#modulos">4. Módulos del backend</a>
+<a class="toc-h2" href="#reglas">5. Reglas de negocio</a>
+<a class="toc-h2" href="#flujo">6. Flujo de una posición</a>
+<a class="toc-h2" href="#datos">7. Modelo de datos</a>
+<a class="toc-h2" href="#api">8. API</a>
+<a class="toc-h2" href="#seguridad">9. Seguridad y privacidad</a>
+<a class="toc-h2" href="#interfaz">10. Interfaz web y pantallas</a>
+<a class="toc-h2" href="#entregables">11. Entregables del proyecto</a>
+<a class="toc-h2" href="#operacion">12. Operación</a>
+<a class="toc-h2" href="#basedatos">13. Base de datos y trazabilidad</a>
+<a class="toc-h2" href="#verificacion">14. Verificación</a>
+<a class="toc-h2" href="#decisiones">15. Decisiones</a>
+<a class="toc-h2" href="#cambios">16. Registro de cambios</a>
+<a class="toc-h2" href="#glosario">17. Glosario</a>
+</nav>
+<main>
+<header class="doc-header">
+  <p class="eyebrow">Documentación del proyecto</p>
+  <h1>Plataforma web para el seguimiento del camión de basura</h1>
+  <p class="lead">Referencia técnica y funcional de todo lo que incluye el proyecto: arquitectura, reglas de negocio, base de datos, API, operación y entregables.</p>
+  <dl class="meta">
+    <div><dt>Versión</dt><dd>0.4.2</dd></div>
+    <div><dt>Generado</dt><dd>2026-12-29</dd></div>
+    <div><dt>Backend</dt><dd>Python 3.12 · Django 5.2.20</dd></div>
+    <div><dt>Base de datos</dt><dd>PostgreSQL 16</dd></div>
+  </dl>
+</header>
+<section>
+<h2 id="resumen">1. Resumen del proyecto</h2>
+<p>Plataforma web para que cualquier persona consulte por dónde circula el camión recolector, si ya pasó por su colonia y cuándo se estima que llegará. Además incluye una guía para separar los residuos y consejos ambientales. El objetivo es que la ciudadanía saque su basura en el momento adecuado, que haya menos bolsas en la vía pública y que el municipio cuente con datos para mejorar el servicio.</p>
+
+<div class="cards">
+  <div class="card"><div class="num">5</div><div class="lbl">módulos del backend</div></div>
+  <div class="card"><div class="num">16</div><div class="lbl">tablas del proyecto</div></div>
+  <div class="card"><div class="num">22</div><div class="lbl">operaciones de la API</div></div>
+  <div class="card"><div class="num">7</div><div class="lbl">mockups de pantallas</div></div>
+</div>
+
+<h3>Quién la usa</h3>
+<table>
+<thead><tr><th>Usuario</th><th>Qué hace</th><th>Cómo accede</th></tr></thead>
+<tbody>
+<tr><td><strong>Ciudadanía</strong></td><td>Busca su colonia, ve el estado del camión y la hora estimada, y consulta la guía de separación y los tips.</td><td>Navegador, sin registro ni instalación.</td></tr>
+<tr><td><strong>Operador</strong></td><td>Inicia, pausa y finaliza su recorrido, reporta incidencias y comparte la ubicación del camión.</td><td>Teléfono Android del municipio fijo en la cabina, con sesión.</td></tr>
+<tr><td><strong>Administración</strong></td><td>Gestiona unidades, rutas, zonas, horarios, usuarios y contenido, y vigila los recorridos del día.</td><td>Computadora, con sesión de administrador.</td></tr>
+</tbody>
+</table>
+
+<h3>Principios del diseño</h3>
+<ul>
+<li><strong>Nunca mostrar una posición vieja como vigente.</strong> Si el camión deja de reportar, el sistema lo indica y enseña la hora de la última señal.</li>
+<li><strong>La hora de llegada es una estimación,</strong> no una promesa de horario.</li>
+<li><strong>Privacidad por diseño.</strong> La ubicación se asocia a la unidad y al recorrido. La API pública nunca expone datos del operador.</li>
+<li><strong>Simple de operar.</strong> Un solo despliegue, una base de datos y dependencias mínimas, porque el municipio tendrá que mantenerlo.</li>
+</ul>
+
+<div class="callout"><p><strong>Cómo leer este documento.</strong> Las secciones 3 a 6 explican cómo está construido el sistema. Las secciones 7 y 8 (modelo de datos y API) se generan desde el código y siempre reflejan lo que existe. La sección 2 dice qué está hecho y qué falta, y la 14 qué se ha verificado.</p></div>
+</section>
+
+<section>
+<h2 id="alcance">2. Alcance y estado</h2>
+<p>El proyecto se organiza en un <strong>MVP</strong> (piloto controlado con una o dos unidades) y una <strong>Fase 2</strong>. Esta tabla refleja el estado real al generar el documento.</p>
+<table>
+<thead><tr><th>Componente</th><th>Fase</th><th>Estado</th><th>Notas</th></tr></thead>
+<tbody>
+<tr><td>Propuesta del proyecto (LaTeX y PDF)</td><td>Entregable</td><td><span class="st st-done">Hecho</span></td><td>Incluye guía ambiental y equipo de rastreo.</td></tr>
+<tr><td>Presentación técnica y presentación para el cliente</td><td>Entregable</td><td><span class="st st-done">Hecho</span></td><td>19 y 14 diapositivas.</td></tr>
+<tr><td>Mockups HTML de las pantallas</td><td>Entregable</td><td><span class="st st-done">Hecho</span></td><td>7 pantallas con capturas.</td></tr>
+<tr><td>Video de funcionamiento</td><td>Entregable</td><td><span class="st st-done">Hecho</span></td><td>44 s, con música y efectos.</td></tr>
+<tr><td>Backend: modelos, migraciones y reglas de negocio</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>5 módulos, 16 tablas.</td></tr>
+<tr><td>API REST</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>22 operaciones. Esquema OpenAPI validado.</td></tr>
+<tr><td>Panel de administración (Django admin)</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Altas y edición de flota, usuarios y contenido.</td></tr>
+<tr><td>Esquema de base de datos con trazabilidad</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Carpeta <code>database/</code>.</td></tr>
+<tr><td>Cuentas y contraseñas: cambio, contraseña temporal con cambio obligatorio, restablecimiento por un administrador, bloqueo por cuenta y sesión guardada como huella</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado a mano. Ver secciones 9 y 14.</td></tr>
+<tr><td>Recuperación de contraseña por correo (administradores)</td><td>MVP</td><td><span class="st st-todo">Pendiente</span></td><td>Depende de tener un servidor de correo (SMTP).</td></tr>
+<tr><td>Conservación del historial de posiciones</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Comando <code>purge_old_positions</code>. El plazo lo define el municipio.</td></tr>
+<tr><td>Datos de demostración y simulador de camión</td><td>Desarrollo</td><td><span class="st st-done">Hecho</span></td><td>Solo con <code>DJANGO_DEBUG=true</code>.</td></tr>
+<tr><td>Interfaz web (PWA): mapa público, guía ambiental, vista del operador y tablero</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificada en un navegador de pruebas. Falta probarla en teléfonos reales. Ver secciones 10 y 14.</td></tr>
+<tr><td>Envío de posiciones desde el teléfono (pantalla encendida y cola sin conexión)</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado con GPS simulado y pérdida de conexión, no con un teléfono real.</td></tr>
+<tr><td>Interfaz y API en el mismo origen (sin CORS)</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>En desarrollo lo hace un proxy; en producción, el servidor web.</td></tr>
+<tr><td>Tipos de TypeScript generados desde el esquema de la API</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td><code>npm run gen:api</code>.</td></tr>
+<tr><td>Trazado de la ruta: dibujado o importado por un administrador y visible en el mapa público</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado en un navegador de pruebas. Los trazados de las capturas son ilustrativos. Ver secciones 5, 10 y 14.</td></tr>
+<tr><td>Cálculo automático de rutas (módulo opcional <code>routing</code>)</td><td>Opcional</td><td><span class="st st-todo">No incluido</span></td><td>Solo diseñado, no construido. Módulo aparte, con costo adicional. Ver sección 4.</td></tr>
+<tr><td>Pruebas automatizadas</td><td>MVP</td><td><span class="st st-todo">Pendiente</span></td><td>Hoy la verificación fue manual. Ver sección 14.</td></tr>
+<tr><td>Despliegue en un servidor</td><td>MVP</td><td><span class="st st-todo">Pendiente</span></td><td>Probado el arranque con <code>gunicorn</code> en modo producción en local.</td></tr>
+<tr><td>Avisos web push por colonia, sin registro</td><td>Fase 2</td><td><span class="st st-todo">Pendiente</span></td><td>Los eventos ya se publican; falta el módulo que los escucha.</td></tr>
+<tr><td>Reportes de puntualidad y cobertura</td><td>Fase 2</td><td><span class="st st-todo">Pendiente</span></td><td></td></tr>
+<tr><td>Estimación con datos históricos</td><td>Fase 2</td><td><span class="st st-todo">Pendiente</span></td><td>El contrato <code>EtaStrategy</code> ya permite añadirla.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2 id="arquitectura">3. Arquitectura</h2>
+<p>Un <strong>monolito modular</strong>: una sola aplicación Django que se despliega como una unidad, dividida internamente en módulos con límites claros. La interfaz web es un cliente aparte que habla con la API por HTTPS.</p>
+
+<svg class="diagram" viewBox="0 0 900 430" role="img" aria-label="Arquitectura general">
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker>
+</defs>
+<g font-size="13" font-weight="600">
+  <rect x="20" y="30" width="220" height="60" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/>
+  <text x="130" y="55" text-anchor="middle" fill="#1d2b24">Operador</text>
+  <text x="130" y="75" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">teléfono Android del municipio</text>
+
+  <rect x="20" y="120" width="220" height="60" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/>
+  <text x="130" y="145" text-anchor="middle" fill="#1d2b24">Ciudadanía</text>
+  <text x="130" y="165" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">navegador, sin registro</text>
+
+  <rect x="20" y="260" width="220" height="60" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/>
+  <text x="130" y="285" text-anchor="middle" fill="#1d2b24">Administración</text>
+  <text x="130" y="305" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">computadora, con sesión</text>
+
+  <rect x="300" y="60" width="200" height="90" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
+  <text x="400" y="95" text-anchor="middle" fill="#1d2b24">Interfaz web (PWA)</text>
+  <text x="400" y="116" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">React + Vite</text>
+
+  <rect x="300" y="260" width="200" height="60" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
+  <text x="400" y="286" text-anchor="middle" fill="#1d2b24">Panel de administración</text>
+  <text x="400" y="304" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">incluido en Django</text>
+
+  <rect x="580" y="30" width="300" height="290" rx="12" fill="#fff" stroke="#1B5E3F" stroke-width="2"/>
+  <text x="730" y="56" text-anchor="middle" fill="#1B5E3F" font-size="14">API Django (monolito modular)</text>
+  <g font-weight="500" font-size="12.5" fill="#1d2b24">
+    <rect x="600" y="72" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="93" text-anchor="middle">Acceso</text>
+    <rect x="600" y="112" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="133" text-anchor="middle">Flota</text>
+    <rect x="600" y="152" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="173" text-anchor="middle">Recorridos</text>
+    <rect x="600" y="192" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="213" text-anchor="middle">Seguimiento</text>
+    <rect x="600" y="232" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="253" text-anchor="middle">Contenido ambiental</text>
+  </g>
+  <text x="730" y="298" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">Django REST Framework · gunicorn</text>
+
+  <rect x="630" y="360" width="200" height="56" rx="10" fill="#1B5E3F"/>
+  <text x="730" y="394" text-anchor="middle" fill="#fff">PostgreSQL 16</text>
+
+  <rect x="300" y="360" width="200" height="56" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
+  <text x="400" y="384" text-anchor="middle" fill="#1d2b24">Tareas programadas</text>
+  <text x="400" y="402" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">cron o systemd</text>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.8" fill="none" marker-end="url(#arr)">
+  <path d="M240 60 L300 90"/><path d="M240 150 L300 120"/>
+  <path d="M500 105 L580 105"/>
+  <path d="M240 290 L300 290"/>
+  <path d="M500 290 L580 270"/>
+  <path d="M730 320 L730 360"/>
+  <path d="M500 388 L630 388"/>
+</g>
+<text x="540" y="96" text-anchor="middle" font-size="11" fill="#1B5E3F">HTTPS · JSON</text>
+<text x="545" y="316" text-anchor="middle" font-size="11" fill="#1B5E3F">mismo proceso</text>
+</svg>
+<p class="muted">Todo lo dibujado existe. Las tareas programadas y la interfaz se describen en las secciones 12 y 10.</p>
+
+<h3>Por qué un monolito modular</h3>
+<ul>
+<li><strong>La carga es pequeña.</strong> Con 50 camiones enviando una posición cada 5 a 10 segundos son unas 5 a 10 escrituras por segundo. Un servidor con PostgreSQL lo maneja.</li>
+<li><strong>Los requisitos van a cambiar</strong> tras el levantamiento y el piloto. Cambiar algo dentro de una aplicación es más barato que coordinar varios servicios.</li>
+<li><strong>El municipio tendrá que mantenerlo.</strong> Menos piezas significan menos fallas y menos costo de operación.</li>
+<li><strong>No cierra ninguna puerta.</strong> Los módulos solo se hablan por su interfaz pública o por eventos, así que uno puede extraerse después sin reescribirlo. El candidato más probable es la recepción de posiciones, si el sistema crece a cientos de camiones.</li>
+</ul>
+
+<h3>Tecnologías</h3>
+<table>
+<thead><tr><th>Capa</th><th>Tecnología</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td>Lenguaje y marco</td><td>Python 3.12 · Django 5.2.20 (versión con soporte a largo plazo)</td><td>Aplicación, ORM, migraciones, panel de administración.</td></tr>
+<tr><td>API</td><td>Django REST Framework 3.18.3</td><td>Endpoints, serialización, permisos y límites de peticiones.</td></tr>
+<tr><td>Esquema de la API</td><td>drf-spectacular 0.30.0</td><td>Genera y valida el esquema OpenAPI. De ahí saldrán los tipos de la interfaz.</td></tr>
+<tr><td>Base de datos</td><td>PostgreSQL 16</td><td>Datos del sistema. En desarrollo corre en Docker.</td></tr>
+<tr><td>Servidor de aplicación</td><td>gunicorn</td><td>Producción, con varios procesos.</td></tr>
+<tr><td>Interfaz</td><td>React 19.3.1 · TypeScript 5.9.3 · Vite 8.4.4</td><td>Aplicación web progresiva: mapa público, guía ambiental, vista del operador y tablero.</td></tr>
+<tr><td>Interfaz: datos y rutas</td><td>TanStack Query 5.108.8 · React Router 7.18.8</td><td>Consultas con refresco automático y rutas con guardias por rol.</td></tr>
+<tr><td>Interfaz: mapa</td><td>Leaflet 1.9.4 con teselas de OpenStreetMap</td><td>Ubicación del camión y de la zona.</td></tr>
+<tr><td>Interfaz: PWA y tipos</td><td>vite-plugin-pwa 2.0.0 · openapi-typescript 7.13.0</td><td>Manifiesto, service worker y tipos generados desde el esquema de la API.</td></tr>
+<tr><td>Documentos y video</td><td>LaTeX (tectonic), HyperFrames, ElevenLabs</td><td>Propuesta, presentaciones y video con sonido.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2 id="modulos">4. Módulos del backend</h2>
+<p>Cada módulo es una app de Django en <code>apps/api/modules/</code> con su propio <code>README.md</code>.</p>
+<table>
+<thead><tr><th>Módulo</th><th>Responsabilidad</th><th>Tablas</th><th>Depende de</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td><code>access</code><br>Acceso</td><td>Operadores y administradores, sesión con token que vence y se guarda como huella, cambio de contraseña, contraseñas temporales, bloqueo de cuentas y permisos por rol.</td><td><code>users</code>, <code>auth_tokens</code></td><td>Ninguno</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>fleet</code><br>Flota</td><td>Unidades, rutas, trazado de cada ruta, zonas, orden de las zonas en cada ruta, horarios y asignaciones.</td><td><code>units</code>, <code>routes</code>, <code>zones</code>, <code>route_zones</code>, <code>schedules</code>, <code>assignments</code></td><td>Acceso</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>trips</code><br>Recorridos</td><td>Ciclo de vida del recorrido (iniciar, pausar, reanudar, finalizar) e incidencias.</td><td><code>trips</code>, <code>incidents</code></td><td>Flota, Acceso</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>tracking</code><br>Seguimiento</td><td>Recibe posiciones, guarda la última de cada unidad, detecta la zona alcanzada y calcula el estado y la estimación que ve el ciudadano.</td><td><code>positions</code>, <code>last_positions</code>, <code>trip_progress</code></td><td>Recorridos, Flota, Acceso</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>content</code><br>Contenido ambiental</td><td>Guía de separación, tips, tip del día y puntos de acopio, editables desde el panel.</td><td><code>content_categories</code>, <code>content_tips</code>, <code>drop_off_points</code></td><td>Ninguno</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>routing</code><br>Cálculo de rutas</td><td>Calcula el trazado de una ruta por las calles a partir de sus zonas. Opcional y con costo adicional.</td><td>Ninguna propia</td><td>Flota</td><td><span class="st st-todo">No incluido</span></td></tr>
+<tr><td><code>notifications</code><br>Avisos</td><td>Notificaciones web push por colonia, sin registro.</td><td><code>push_subscriptions</code>, <code>pending_notifications</code> (previstas)</td><td>Escucha eventos</td><td><span class="st st-todo">Fase 2</span></td></tr>
+<tr><td><code>reports</code><br>Reportes</td><td>Historial, puntualidad y cobertura. Solo lectura.</td><td>Ninguna propia</td><td>Recorridos, Seguimiento</td><td><span class="st st-todo">Fase 2</span></td></tr>
+</tbody>
+</table>
+
+<svg class="diagram" viewBox="0 0 900 235" role="img" aria-label="Dependencias entre módulos">
+<defs>
+  <marker id="dep" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker>
+  <marker id="depg" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a968f"/></marker>
+</defs>
+<g font-size="13" font-weight="600" text-anchor="middle" fill="#1d2b24">
+  <rect x="20" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="90" y="98">Acceso</text>
+  <rect x="200" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="270" y="98">Flota</text>
+  <rect x="380" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="450" y="98">Recorridos</text>
+  <rect x="560" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="630" y="98">Seguimiento</text>
+  <rect x="740" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="810" y="98">Contenido</text>
+  <rect x="560" y="8" width="140" height="40" rx="8" fill="#fff" stroke="#8a968f" stroke-dasharray="5 4"/><text x="630" y="33" fill="#5d6b64">Avisos (Fase 2)</text>
+  <rect x="380" y="8" width="140" height="40" rx="8" fill="#fff" stroke="#8a968f" stroke-dasharray="5 4"/><text x="450" y="33" fill="#5d6b64">Reportes (Fase 2)</text>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.8" fill="none" marker-end="url(#dep)">
+  <path d="M200 93 L160 93"/><path d="M380 93 L340 93"/><path d="M560 93 L520 93"/>
+  <path d="M450 116 C450 160 90 160 90 116"/>
+  <path d="M630 116 C630 195 270 195 270 116"/>
+  <path d="M600 116 C600 238 90 238 90 116"/>
+</g>
+<g stroke="#8a968f" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#depg)">
+  <path d="M630 48 L630 70"/><path d="M450 48 L450 70"/><path d="M520 40 C560 60 560 60 580 70"/>
+</g>
+<text x="665" y="165" font-size="11" fill="#5d6b64">Avisos escucha eventos de Seguimiento.</text>
+<text x="665" y="181" font-size="11" fill="#5d6b64">Reportes solo lee (líneas punteadas).</text>
+</svg>
+<p class="muted">La flecha va del módulo que depende al módulo del que depende. No hay dependencias circulares.</p>
+
+<h3 id="modulo-routing">Módulo opcional: cálculo automático de rutas</h3>
+<p>El proyecto incluye el <strong>trazado manual</strong>: un administrador dibuja la línea sobre el mapa o la importa como GeoJSON (sección 5). El <strong>cálculo automático</strong> de ese trazado a partir de las zonas es un módulo aparte, <code>routing</code>, que <strong>no está construido</strong>. Esto es solo su diseño.</p>
+<ul>
+<li><strong>Forma.</strong> Una interfaz <code>RoutingProvider</code> con un adaptador por proveedor (OSRM propio, OpenRouteService u otro). Cambiar de proveedor no toca el resto del sistema.</li>
+<li><strong>Cuándo se usa.</strong> Solo cuando un administrador pulsa &laquo;calcular&raquo; en el editor. El resultado se guarda como un trazado normal, que se puede corregir a mano. Las visitas de la ciudadanía no lo consultan.</li>
+<li><strong>Costo.</strong> Crece con las veces que se editan rutas, no con las visitas. Con un proveedor de pago o con un servidor propio hay un costo de uso o de operación que se cobra aparte.</li>
+<li><strong>Condiciones de los proveedores.</strong> Algunos limitan guardar o mostrar los resultados, y los servidores de demostración públicos no son para producción. Hay que revisar las condiciones y los precios vigentes antes de elegir y de cotizar; no se han verificado.</li>
+</ul>
+<h3>Estructura de un módulo</h3>
+<pre><code>modules/&lt;módulo&gt;/
+  models.py        tablas (ORM de Django)
+  services.py      casos de uso que escriben o cambian estado
+  selectors.py     consultas de lectura
+  serializers.py   validación y forma de la entrada y la salida
+  views.py         endpoints HTTP
+  urls.py          rutas
+  public.py        lo único que otros módulos pueden importar
+  domain/          reglas puras, sin Django ni base de datos
+  admin.py         panel de administración
+  management/      tareas en segundo plano
+  migrations/      las genera Django</code></pre>
+<div class="callout"><p><strong>Vocabulario.</strong> En Django, <code>views.py</code> contiene los <em>endpoints</em> de la API (lo que otros marcos llaman controladores). Las <em>pantallas</em> que ve la persona son las vistas de React, en <code>apps/web</code> (sección 10). Son cosas distintas.</p></div>
+
+<h3>Reglas entre módulos</h3>
+<ol>
+<li>Otros módulos importan solo desde <code>public.py</code>. Los tipos puros de <code>domain/</code> (enumeraciones y clases de datos sin Django) también pueden importarse.</li>
+<li>Se permiten claves foráneas hacia modelos de otro módulo, para mantener la integridad de los datos. No se consultan ni se modifican sus tablas directamente: se pide por su servicio o selector.</li>
+<li>El endpoint no tiene lógica de negocio: valida con el serializador y llama al servicio.</li>
+<li>Las reglas importantes viven en <code>domain/</code> como funciones puras, para poder probarlas sin base de datos.</li>
+<li>Las escrituras van en <code>services.py</code> y las lecturas en <code>selectors.py</code>. El ORM de Django ya cumple el papel de repositorio, por eso no se agrega otra capa encima.</li>
+</ol>
+
+<h3>Patrones usados</h3>
+<table>
+<thead><tr><th>Patrón</th><th>Dónde</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td>Máquina de estados</td><td><code>trips/domain/trip_state.py</code></td><td>El recorrido solo avanza por transiciones válidas.</td></tr>
+<tr><td>Estado derivado</td><td><code>tracking/domain/citizen_status.py</code></td><td>Función pura que calcula qué ve el vecino.</td></tr>
+<tr><td>Strategy</td><td><code>tracking/domain/eta.py</code></td><td>Cambiar el método de estimación sin tocar el resto.</td></tr>
+<tr><td>Observer (eventos internos)</td><td><code>shared/events.py</code></td><td>Desacoplar módulos: quien publica no conoce a quien escucha.</td></tr>
+<tr><td>Servicios y selectores</td><td><code>services.py</code>, <code>selectors.py</code></td><td>Separar escrituras de lecturas.</td></tr>
+</tbody>
+</table>
+<p>No se usan event sourcing, CQRS completo ni DDD completo: son demasiado para el tamaño del sistema.</p>
+
+<h3>Estructura del repositorio</h3>
+<pre><code>trackerTrash/
+  apps/
+    api/                    backend (Django)
+      config/               proyecto Django: settings, urls, wsgi y asgi
+      modules/              módulos del negocio (sección 4)
+      shared/               errores y bus de eventos
+      dev_tools/            datos de demostración y simulador (solo desarrollo)
+      jobs/                 documentación de las tareas programadas
+      requirements.txt      dependencias fijas
+    web/                    interfaz web (React + Vite): PWA de ciudadanía, operador y tablero
+  database/                 esquema limpio y su historial (sección 13)
+  docs/
+    documentacion/          esta documentación (index.html) y su generador
+    mockups/                pantallas de ejemplo en HTML y sus capturas
+    *.tex, *.pdf            propuesta y presentaciones
+  packages/contracts/       tipos de la API generados desde OpenAPI
+  video/                    video de funcionamiento (proyecto HyperFrames y MP4)
+  docker-compose.yml        PostgreSQL de desarrollo
+  .env.example              plantilla de variables de entorno</code></pre>
+</section>
+
+<section>
+<h2 id="reglas">5. Reglas de negocio</h2>
+<p>Las reglas centrales son funciones puras en <code>domain/</code>: no tocan la base de datos ni HTTP, y dan siempre el mismo resultado con las mismas entradas.</p>
+
+<h3 id="reglas-recorrido">Estados del recorrido</h3>
+<p>Lado operación. Una transición no permitida se rechaza con un error <code>409</code>.</p>
+<svg class="diagram" viewBox="0 0 760 330" role="img" aria-label="Máquina de estados del recorrido">
+<defs><marker id="st" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker></defs>
+<g font-size="13" font-weight="700" text-anchor="middle" fill="#1d2b24">
+  <rect x="30" y="60" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/><text x="105" y="84">Programado</text><text x="105" y="102" font-weight="400" font-size="11" fill="#5d6b64">scheduled</text>
+  <rect x="300" y="60" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F" stroke-width="2"/><text x="375" y="84">Activo</text><text x="375" y="102" font-weight="400" font-size="11" fill="#5d6b64">active</text>
+  <rect x="570" y="60" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/><text x="645" y="84">Finalizado</text><text x="645" y="102" font-weight="400" font-size="11" fill="#5d6b64">finished</text>
+  <rect x="300" y="220" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/><text x="375" y="244">En pausa</text><text x="375" y="262" font-weight="400" font-size="11" fill="#5d6b64">paused</text>
+  <rect x="30" y="220" width="150" height="54" rx="10" fill="#f4f4f4" stroke="#8a968f"/><text x="105" y="244">Cancelado</text><text x="105" y="262" font-weight="400" font-size="11" fill="#5d6b64">cancelled</text>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.8" fill="none" marker-end="url(#st)">
+  <path d="M180 87 L300 87"/><path d="M450 87 L570 87"/>
+  <path d="M345 114 L345 220"/><path d="M405 220 L405 114"/>
+  <path d="M450 240 L620 114"/><path d="M105 114 L105 220"/>
+</g>
+<g font-size="11.5" fill="#1B5E3F" text-anchor="middle">
+  <text x="240" y="78">iniciar</text><text x="510" y="78">finalizar</text>
+  <text x="318" y="170">pausar</text><text x="436" y="170">reanudar</text>
+  <text x="560" y="190">finalizar</text><text x="80" y="170">cancelar</text>
+</g>
+</svg>
+<p>Además: una unidad no puede tener dos recorridos abiertos a la vez, y solo hay un recorrido por unidad y día. Ambas reglas las impone también la base de datos.</p>
+
+<h3 id="reglas-ciudadano">Estado que ve el ciudadano</h3>
+<p>Se calcula para <strong>la zona del ciudadano</strong>, no para el recorrido en general. Las comprobaciones van en este orden, y el orden importa:</p>
+<table>
+<thead><tr><th>#</th><th>Condición</th><th>Estado</th><th>Texto en pantalla</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Recorrido cancelado o programado</td><td><code>not_started</code></td><td>Aún no inicia el recorrido</td></tr>
+<tr><td>2</td><td>Recorrido finalizado</td><td><code>passed</code></td><td>Ya pasó</td></tr>
+<tr><td>3</td><td>La unidad ya alcanzó una zona posterior a la del ciudadano</td><td><code>passed</code></td><td>Ya pasó</td></tr>
+<tr><td>4</td><td>Recorrido en pausa</td><td><code>paused</code></td><td>Recorrido en pausa</td></tr>
+<tr><td>5</td><td>Sin señal desde hace más de <code>STALE_AFTER_SECONDS</code> (90 s)</td><td><code>no_signal</code></td><td>Sin señal (con la hora de la última)</td></tr>
+<tr><td>6</td><td>La unidad está en la zona</td><td><code>in_zone</code></td><td>Atendiendo tu zona</td></tr>
+<tr><td>7</td><td>Faltan <code>APPROACHING_WITHIN_ZONES</code> (2) zonas o menos</td><td><code>approaching</code></td><td>Próximo</td></tr>
+<tr><td>8</td><td>En cualquier otro caso</td><td><code>on_the_way</code></td><td>En camino</td></tr>
+</tbody>
+</table>
+<div class="callout"><p>El punto 3 va antes que el 5: un camión que ya pasó sigue figurando como &laquo;ya pasó&raquo; aunque deje de transmitir. La falta de señal solo importa mientras el camión aún no llega a la zona.</p></div>
+
+<h3 id="reglas-eta">Estimación de llegada</h3>
+<p>Un contrato (<code>EtaStrategy</code>) con una única operación. La versión del MVP, <code>RouteProgressEta</code>, suma los minutos promedio de las zonas que faltan hasta la del ciudadano, contando desde la siguiente a la última alcanzada. Siempre devuelve el método usado, para medir su error en el piloto. La Fase 2 añadirá una estrategia con datos históricos.</p>
+<p><strong>Ejemplo</strong> con una ruta de 6 zonas de 6 minutos cada una, antes de llegar a la primera: la zona 1 está a 6 min, la zona 4 a 24 min y la zona 6 a 36 min. Cuando la unidad alcanza la zona 3, la zona 4 queda a 6 min y la 6 a 18 min. Estos valores se comprobaron en el sistema (sección 14).</p>
+
+<h3 id="reglas-zona">Detección de la zona alcanzada</h3>
+<ul>
+<li>Cada zona tiene un centro (latitud y longitud) y un radio de llegada (300 m por defecto).</li>
+<li>Una zona se considera alcanzada cuando la posición cae dentro de su radio, medido con la fórmula de Haversine.</li>
+<li>Solo cuentan las zonas posteriores a la última alcanzada: <strong>el avance nunca retrocede.</strong></li>
+<li>Si el punto cae en varias zonas, gana la más cercana a su centro.</li>
+<li>Si un lote llega atrasado y cruza varias zonas, se procesa en orden cronológico y se publica un evento por cada zona.</li>
+<li>El orden de una zona es su <strong>lugar en la lista</strong> de la ruta, no el número que se escribió en <code>stop_order</code>, así los huecos en la numeración no afectan los cálculos.</li>
+</ul>
+
+<h3 id="reglas-posiciones">Validación de posiciones</h3>
+<p>Una posición se descarta, sin romper el lote, si:</p>
+<table>
+<thead><tr><th>Caso</th><th>Dónde se detecta</th></tr></thead>
+<tbody>
+<tr><td>Latitud o longitud fuera de rango, o no es un número</td><td>Serializador (error <code>400</code> si el valor es inválido) y regla de dominio</td></tr>
+<tr><td>Más vieja que <code>POSITION_MAX_AGE_SECONDS</code> (24 h)</td><td>Regla de dominio (cuenta como rechazada)</td></tr>
+<tr><td>Más de <code>POSITION_MAX_FUTURE_SECONDS</code> (60 s) en el futuro, por un reloj mal puesto</td><td>Regla de dominio (cuenta como rechazada)</td></tr>
+<tr><td>Misma hora repetida dentro del lote</td><td>Se cuenta una sola vez; las demás cuentan como rechazadas</td></tr>
+<tr><td>Hora ya guardada de un envío anterior</td><td>Restricción única en la base: no se duplica</td></tr>
+<tr><td>Recorrido que no está activo, o que es de otro operador</td><td>Servicio (error <code>409</code> o <code>403</code>)</td></tr>
+</tbody>
+</table>
+<p>Un lote admite hasta 500 posiciones, para que un teléfono que estuvo sin señal pueda enviar todo junto.</p>
+
+<h3 id="reglas-ultima">Última posición</h3>
+<p>El mapa público lee de la tabla <code>last_positions</code>, con una fila por unidad que se actualiza en cada envío. Son decenas de filas y la consulta es instantánea. Se eligió una tabla y no la memoria del proceso porque en producción la API corre en varios procesos (<code>gunicorn</code>), y cada uno tendría su propia copia y mostraría posiciones distintas. Las respuestas públicas llevan <code>Cache-Control: public, max-age=5</code> para no repetir la consulta por cada visita.</p>
+
+<h3 id="reglas-cuentas">Cuentas y contraseñas</h3>
+<ol>
+<li><strong>Alta.</strong> Solo la crea un administrador desde el panel. No hay registro abierto. La cuenta nace con el cambio de contraseña pendiente.</li>
+<li><strong>Primer acceso.</strong> La persona inicia sesión, recibe un token y la respuesta trae <code>must_change_password: true</code>. Mientras esté pendiente, solo funcionan el cambio de contraseña y cerrar sesión; el resto responde <code>403</code> con <code>code: password_change_required</code>.</li>
+<li><strong>Cambio.</strong> Pide la contraseña actual y una nueva que cumpla la política y sea distinta. Cierra todas las sesiones y entrega una nueva, ya sin el cambio pendiente.</li>
+<li><strong>Bloqueo.</strong> 5 fallos seguidos bloquean la cuenta 15 minutos (<code>429</code>, <code>code: locked</code>). Un acceso correcto, un cambio de contraseña, un restablecimiento o un desbloqueo reinician el contador. Una contraseña actual equivocada al cambiarla también cuenta como fallo.</li>
+<li><strong>Recuperación.</strong> Operador: un administrador restablece su contraseña desde el panel, que genera una temporal, cierra sus sesiones y levanta el bloqueo; la persona debe cambiarla al entrar. Administrador: otro administrador lo restablece, o se usa la línea de comandos del servidor. El enlace por correo queda pendiente hasta tener SMTP.</li>
+<li><strong>Baja.</strong> Se desactiva la cuenta en lugar de borrarla, porque sus recorridos deben conservarse. Una cuenta desactivada no puede iniciar sesión y sus sesiones abiertas dejan de servir.</li>
+</ol>
+
+<h3 id="reglas-trazado">Trazado de la ruta</h3>
+<p>Cada ruta puede tener un trazado: la línea por las calles que sigue el camión. Se guarda en <code>routes.path</code> (JSONB) como GeoJSON <code>LineString</code>, con las coordenadas en el orden <code>[longitud, latitud]</code>. Es opcional: sin trazado, el mapa público no dibuja línea.</p>
+<ul>
+<li>Se acepta un <code>LineString</code>, un <code>Feature</code> o <code>FeatureCollection</code> con una sola línea, o una lista de pares <code>[lng, lat]</code>. Un valor nulo borra el trazado.</li>
+<li>Mínimo 2 puntos y máximo 3000. Se redondea a 6 decimales y se quitan los puntos repetidos seguidos.</li>
+<li>La validación está en la aplicación (<code>modules/fleet/domain/route_path.py</code>), no como restricción de la base de datos.</li>
+<li>Solo un administrador lo edita. Lo lee cualquiera por <code>GET /api/public/routes/{id}/path</code>, con <code>Cache-Control: public, max-age=300</code>: un cambio puede tardar hasta 5 minutos en verse en el mapa público.</li>
+<li>El estado de la zona solo indica <code>route_id</code> y <code>route_name</code>; el trazado va en su propio endpoint para no repetirlo en cada consulta de 10 segundos.</li>
+</ul>
+<h3 id="reglas-tip">Tip del día</h3>
+<p>Cambia cada día y es el mismo para todos. Se calcula con la fecha: el tip activo número (<em>día ordinal</em> módulo <em>cantidad de tips</em>). No hace falta tarea programada ni guardar nada.</p>
+</section>
+
+<section>
+<h2 id="flujo">6. Flujo de una posición</h2>
+<p>El recorrido más importante del sistema: cómo una posición del teléfono del operador llega al mapa del ciudadano.</p>
+<svg class="diagram" viewBox="0 0 900 460" role="img" aria-label="Diagrama de secuencia del envío de posiciones">
+<defs><marker id="sq" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker></defs>
+<g font-size="12.5" font-weight="700" text-anchor="middle" fill="#fff">
+  <rect x="20" y="10" width="140" height="34" rx="6" fill="#1B5E3F"/><text x="90" y="32">Teléfono</text>
+  <rect x="220" y="10" width="140" height="34" rx="6" fill="#1B5E3F"/><text x="290" y="32">Vista (API)</text>
+  <rect x="420" y="10" width="140" height="34" rx="6" fill="#1B5E3F"/><text x="490" y="32">Servicio</text>
+  <rect x="620" y="10" width="120" height="34" rx="6" fill="#1B5E3F"/><text x="680" y="32">PostgreSQL</text>
+  <rect x="780" y="10" width="110" height="34" rx="6" fill="#1B5E3F"/><text x="835" y="32">Eventos</text>
+</g>
+<g stroke="#b9c9c0" stroke-dasharray="4 4"><path d="M90 44 V450"/><path d="M290 44 V450"/><path d="M490 44 V450"/><path d="M680 44 V450"/><path d="M835 44 V450"/></g>
+<g stroke="#1B5E3F" stroke-width="1.7" fill="none" marker-end="url(#sq)">
+  <path d="M90 84 L288 84"/>
+  <path d="M292 112 h44 v22 h-44"/>
+  <path d="M290 172 L488 172"/>
+  <path d="M492 204 h44 v22 h-44"/>
+  <path d="M490 266 L678 266"/>
+  <path d="M490 340 L833 340"/>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.7" fill="none" stroke-dasharray="5 4" marker-end="url(#sq)">
+  <path d="M678 302 L492 302"/>
+  <path d="M488 380 L292 380"/>
+  <path d="M288 420 L92 420"/>
+</g>
+<g font-size="12" fill="#1d2b24">
+  <text x="100" y="76">1 · POST /operator/trips/{id}/positions</text>
+  <text x="344" y="128">2 · valida el lote</text>
+  <text x="300" y="164">3 · ingest_positions()</text>
+  <text x="544" y="220">4 · descarta posiciones imposibles</text>
+  <text x="500" y="258">5 · guarda posiciones, última posición y avance</text>
+  <text x="500" y="294">6 · confirma la transacción</text>
+  <text x="500" y="332">7 · PositionReceived y TripZoneReached</text>
+  <text x="300" y="372">8 · recibidas, aceptadas, rechazadas</text>
+  <text x="100" y="412">9 · 202 Accepted</text>
+</g>
+</svg>
+<ol>
+<li>El teléfono envía un lote de posiciones con su hora de captura.</li>
+<li>La vista valida la forma de los datos: rangos de latitud y longitud, y entre 1 y 500 posiciones.</li>
+<li>El servicio comprueba que el recorrido existe, es del operador y está activo.</li>
+<li>Descarta las posiciones imposibles (sección 5) y las repetidas.</li>
+<li>En <strong>una sola transacción</strong> guarda las posiciones, actualiza <code>last_positions</code> y avanza <code>trip_progress</code>.</li>
+<li>Solo después de confirmar la transacción publica los eventos, para que quien los escuche vea el estado ya guardado.</li>
+<li>El teléfono recibe <code>202</code> con cuántas se recibieron, aceptaron y rechazaron.</li>
+</ol>
+<p><strong>Idempotencia.</strong> Si el teléfono no recibió la respuesta y reenvía el mismo lote, la restricción única <code>position_unique_trip_time</code> evita duplicados.</p>
+<p><strong>Del lado del ciudadano,</strong> <code>GET /public/zones/{id}/status</code> lee el recorrido de hoy que pasa por esa zona, su avance y su última posición, calcula el estado y la estimación, y los devuelve. No modifica nada.</p>
+</section>
+
+<section>
+<h2 id="datos">7. Modelo de datos</h2>
+<p>Esta sección <strong>se genera desde los modelos de Django</strong>. El esquema SQL completo y su historial están en la carpeta <code>database/</code> (sección 13).</p>
+<p>El proyecto tiene 16 tablas, más las del propio framework (usuarios y permisos, sesiones, registro del panel y migraciones). Los tipos se muestran como en PostgreSQL.</p>
+
+<h3 id="datos-er">Diagrama entidad-relación</h3>
+<svg class="diagram" viewBox="0 0 1220 912" role="img" aria-label="Diagrama entidad-relación">
+<defs><marker id="erdot" markerWidth="8" markerHeight="8" refX="4" refY="4"><circle cx="4" cy="4" r="3" fill="#2E8B57"/></marker></defs>
+<line x1="145" y1="64" x2="145" y2="302" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="1075" y1="558" x2="455" y2="209" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="1075" y1="558" x2="1075" y2="226" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="455" y1="558" x2="455" y2="209" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="145" y1="558" x2="455" y2="209" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="145" y1="558" x2="765" y2="200" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="145" y1="558" x2="145" y2="302" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="765" y1="592" x2="455" y2="209" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="765" y1="592" x2="765" y2="200" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="765" y1="592" x2="145" y2="302" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="455" y1="798" x2="765" y2="592" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="765" y1="814" x2="765" y2="592" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="1075" y1="806" x2="765" y2="200" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="1075" y1="806" x2="765" y2="592" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<line x1="145" y1="780" x2="765" y2="592" stroke="#2E8B57" stroke-width="1.6" opacity=".55" marker-end="url(#erdot)"/>
+<g><rect x="20" y="157" width="250" height="291" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M20 185 V163 a6 6 0 0 1 6 -6 H264 a6 6 0 0 1 6 6 V185 Z" fill="#1B5E3F"/>
+<text x="30" y="176" fill="#fff" font-weight="700" font-size="13">users</text>
+<text x="30" y="198" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="260" y="198" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="30" y="215" font-size="11.5" font-weight="400" fill="#1d2b24">password</text>
+<text x="260" y="215" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(128)</text>
+<text x="30" y="232" font-size="11.5" font-weight="400" fill="#1d2b24">last_login</text>
+<text x="260" y="232" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+<text x="30" y="249" font-size="11.5" font-weight="400" fill="#1d2b24">is_superuser</text>
+<text x="260" y="249" font-size="10.5" text-anchor="end" fill="#6b7a72">boolean</text>
+<text x="30" y="266" font-size="11.5" font-weight="400" fill="#1d2b24">username</text>
+<text x="260" y="266" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(150)</text>
+<text x="30" y="283" font-size="11.5" font-weight="400" fill="#1d2b24">first_name</text>
+<text x="260" y="283" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(150)</text>
+<text x="30" y="300" font-size="11.5" font-weight="400" fill="#1d2b24">last_name</text>
+<text x="260" y="300" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(150)</text>
+<text x="30" y="317" font-size="11.5" font-weight="400" fill="#1d2b24">email</text>
+<text x="260" y="317" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(254)</text>
+<text x="30" y="334" font-size="11.5" font-weight="400" fill="#1d2b24">is_staff</text>
+<text x="260" y="334" font-size="10.5" text-anchor="end" fill="#6b7a72">boolean</text>
+<text x="30" y="351" font-size="11.5" font-weight="400" fill="#1d2b24">is_active</text>
+<text x="260" y="351" font-size="10.5" text-anchor="end" fill="#6b7a72">boolean</text>
+<text x="30" y="368" font-size="11.5" font-weight="400" fill="#1d2b24">date_joined</text>
+<text x="260" y="368" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+<text x="30" y="385" font-size="11.5" font-weight="400" fill="#1d2b24">role</text>
+<text x="260" y="385" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(16)</text>
+<text x="30" y="402" font-size="11.5" font-weight="400" fill="#1d2b24">must_change_password</text>
+<text x="260" y="402" font-size="10.5" text-anchor="end" fill="#6b7a72">boolean</text>
+<text x="30" y="419" font-size="11.5" font-weight="400" fill="#1d2b24">failed_login_attempts</text>
+<text x="260" y="419" font-size="10.5" text-anchor="end" fill="#6b7a72">smallint</text>
+<text x="30" y="436" font-size="11.5" font-weight="400" fill="#1d2b24">locked_until</text>
+<text x="260" y="436" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+</g>
+<g><rect x="20" y="20" width="250" height="87" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M20 48 V26 a6 6 0 0 1 6 -6 H264 a6 6 0 0 1 6 6 V48 Z" fill="#1B5E3F"/>
+<text x="30" y="39" fill="#fff" font-weight="700" font-size="13">auth_tokens</text>
+<text x="30" y="61" font-size="11.5" font-weight="700" fill="#1d2b24">PK key_hash</text>
+<text x="260" y="61" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(64)</text>
+<text x="30" y="78" font-size="11.5" font-weight="400" fill="#2E8B57">FK user_id</text>
+<text x="260" y="78" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="30" y="95" font-size="11.5" font-weight="400" fill="#1d2b24">created</text>
+<text x="260" y="95" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+</g>
+<g><rect x="640" y="157" width="250" height="87" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M640 185 V163 a6 6 0 0 1 6 -6 H884 a6 6 0 0 1 6 6 V185 Z" fill="#1B5E3F"/>
+<text x="650" y="176" fill="#fff" font-weight="700" font-size="13">units</text>
+<text x="650" y="198" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="880" y="198" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="650" y="215" font-size="11.5" font-weight="400" fill="#1d2b24">label</text>
+<text x="880" y="215" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(50)</text>
+<text x="650" y="232" font-size="11.5" font-weight="400" fill="#1d2b24">is_active</text>
+<text x="880" y="232" font-size="10.5" text-anchor="end" fill="#6b7a72">boolean</text>
+</g>
+<g><rect x="330" y="157" width="250" height="104" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M330 185 V163 a6 6 0 0 1 6 -6 H574 a6 6 0 0 1 6 6 V185 Z" fill="#1B5E3F"/>
+<text x="340" y="176" fill="#fff" font-weight="700" font-size="13">routes</text>
+<text x="340" y="198" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="570" y="198" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="340" y="215" font-size="11.5" font-weight="400" fill="#1d2b24">name</text>
+<text x="570" y="215" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(100)</text>
+<text x="340" y="232" font-size="11.5" font-weight="400" fill="#1d2b24">is_active</text>
+<text x="570" y="232" font-size="10.5" text-anchor="end" fill="#6b7a72">boolean</text>
+<text x="340" y="249" font-size="11.5" font-weight="400" fill="#1d2b24">path</text>
+<text x="570" y="249" font-size="10.5" text-anchor="end" fill="#6b7a72">JSONField</text>
+</g>
+<g><rect x="950" y="157" width="250" height="138" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M950 185 V163 a6 6 0 0 1 6 -6 H1194 a6 6 0 0 1 6 6 V185 Z" fill="#1B5E3F"/>
+<text x="960" y="176" fill="#fff" font-weight="700" font-size="13">zones</text>
+<text x="960" y="198" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="1190" y="198" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="960" y="215" font-size="11.5" font-weight="400" fill="#1d2b24">name</text>
+<text x="1190" y="215" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(120)</text>
+<text x="960" y="232" font-size="11.5" font-weight="400" fill="#1d2b24">lat</text>
+<text x="1190" y="232" font-size="10.5" text-anchor="end" fill="#6b7a72">double precision</text>
+<text x="960" y="249" font-size="11.5" font-weight="400" fill="#1d2b24">lng</text>
+<text x="1190" y="249" font-size="10.5" text-anchor="end" fill="#6b7a72">double precision</text>
+<text x="960" y="266" font-size="11.5" font-weight="400" fill="#1d2b24">radius_m</text>
+<text x="1190" y="266" font-size="10.5" text-anchor="end" fill="#6b7a72">integer</text>
+<text x="960" y="283" font-size="11.5" font-weight="400" fill="#1d2b24">is_active</text>
+<text x="1190" y="283" font-size="10.5" text-anchor="end" fill="#6b7a72">boolean</text>
+</g>
+<g><rect x="950" y="498" width="250" height="121" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M950 526 V504 a6 6 0 0 1 6 -6 H1194 a6 6 0 0 1 6 6 V526 Z" fill="#1B5E3F"/>
+<text x="960" y="517" fill="#fff" font-weight="700" font-size="13">route_zones</text>
+<text x="960" y="539" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="1190" y="539" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="960" y="556" font-size="11.5" font-weight="400" fill="#2E8B57">FK route_id</text>
+<text x="1190" y="556" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="960" y="573" font-size="11.5" font-weight="400" fill="#2E8B57">FK zone_id</text>
+<text x="1190" y="573" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="960" y="590" font-size="11.5" font-weight="400" fill="#1d2b24">stop_order</text>
+<text x="1190" y="590" font-size="10.5" text-anchor="end" fill="#6b7a72">integer</text>
+<text x="960" y="607" font-size="11.5" font-weight="400" fill="#1d2b24">avg_minutes</text>
+<text x="1190" y="607" font-size="10.5" text-anchor="end" fill="#6b7a72">numeric(5,1)</text>
+</g>
+<g><rect x="330" y="498" width="250" height="121" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M330 526 V504 a6 6 0 0 1 6 -6 H574 a6 6 0 0 1 6 6 V526 Z" fill="#1B5E3F"/>
+<text x="340" y="517" fill="#fff" font-weight="700" font-size="13">schedules</text>
+<text x="340" y="539" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="570" y="539" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="340" y="556" font-size="11.5" font-weight="400" fill="#2E8B57">FK route_id</text>
+<text x="570" y="556" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="340" y="573" font-size="11.5" font-weight="400" fill="#1d2b24">weekday</text>
+<text x="570" y="573" font-size="10.5" text-anchor="end" fill="#6b7a72">smallint</text>
+<text x="340" y="590" font-size="11.5" font-weight="400" fill="#1d2b24">start_time</text>
+<text x="570" y="590" font-size="10.5" text-anchor="end" fill="#6b7a72">time</text>
+<text x="340" y="607" font-size="11.5" font-weight="400" fill="#1d2b24">end_time</text>
+<text x="570" y="607" font-size="10.5" text-anchor="end" fill="#6b7a72">time</text>
+</g>
+<g><rect x="20" y="498" width="250" height="121" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M20 526 V504 a6 6 0 0 1 6 -6 H264 a6 6 0 0 1 6 6 V526 Z" fill="#1B5E3F"/>
+<text x="30" y="517" fill="#fff" font-weight="700" font-size="13">assignments</text>
+<text x="30" y="539" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="260" y="539" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="30" y="556" font-size="11.5" font-weight="400" fill="#2E8B57">FK route_id</text>
+<text x="260" y="556" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="30" y="573" font-size="11.5" font-weight="400" fill="#2E8B57">FK unit_id</text>
+<text x="260" y="573" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="30" y="590" font-size="11.5" font-weight="400" fill="#2E8B57">FK operator_id</text>
+<text x="260" y="590" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="30" y="607" font-size="11.5" font-weight="400" fill="#1d2b24">date</text>
+<text x="260" y="607" font-size="10.5" text-anchor="end" fill="#6b7a72">date</text>
+</g>
+<g><rect x="640" y="498" width="250" height="189" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M640 526 V504 a6 6 0 0 1 6 -6 H884 a6 6 0 0 1 6 6 V526 Z" fill="#1B5E3F"/>
+<text x="650" y="517" fill="#fff" font-weight="700" font-size="13">trips</text>
+<text x="650" y="539" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="880" y="539" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="650" y="556" font-size="11.5" font-weight="400" fill="#2E8B57">FK route_id</text>
+<text x="880" y="556" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="650" y="573" font-size="11.5" font-weight="400" fill="#2E8B57">FK unit_id</text>
+<text x="880" y="573" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="650" y="590" font-size="11.5" font-weight="400" fill="#2E8B57">FK operator_id</text>
+<text x="880" y="590" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="650" y="607" font-size="11.5" font-weight="400" fill="#1d2b24">date</text>
+<text x="880" y="607" font-size="10.5" text-anchor="end" fill="#6b7a72">date</text>
+<text x="650" y="624" font-size="11.5" font-weight="400" fill="#1d2b24">status</text>
+<text x="880" y="624" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(16)</text>
+<text x="650" y="641" font-size="11.5" font-weight="400" fill="#1d2b24">started_at</text>
+<text x="880" y="641" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+<text x="650" y="658" font-size="11.5" font-weight="400" fill="#1d2b24">finished_at</text>
+<text x="880" y="658" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+<text x="650" y="675" font-size="11.5" font-weight="400" fill="#1d2b24">created_at</text>
+<text x="880" y="675" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+</g>
+<g><rect x="330" y="737" width="250" height="121" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M330 765 V743 a6 6 0 0 1 6 -6 H574 a6 6 0 0 1 6 6 V765 Z" fill="#1B5E3F"/>
+<text x="340" y="756" fill="#fff" font-weight="700" font-size="13">incidents</text>
+<text x="340" y="778" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="570" y="778" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="340" y="795" font-size="11.5" font-weight="400" fill="#2E8B57">FK trip_id</text>
+<text x="570" y="795" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="340" y="812" font-size="11.5" font-weight="400" fill="#1d2b24">kind</text>
+<text x="570" y="812" font-size="10.5" text-anchor="end" fill="#6b7a72">varchar(16)</text>
+<text x="340" y="829" font-size="11.5" font-weight="400" fill="#1d2b24">note</text>
+<text x="570" y="829" font-size="10.5" text-anchor="end" fill="#6b7a72">text</text>
+<text x="340" y="846" font-size="11.5" font-weight="400" fill="#1d2b24">created_at</text>
+<text x="570" y="846" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+</g>
+<g><rect x="640" y="737" width="250" height="155" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M640 765 V743 a6 6 0 0 1 6 -6 H884 a6 6 0 0 1 6 6 V765 Z" fill="#1B5E3F"/>
+<text x="650" y="756" fill="#fff" font-weight="700" font-size="13">positions</text>
+<text x="650" y="778" font-size="11.5" font-weight="700" fill="#1d2b24">PK id</text>
+<text x="880" y="778" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="650" y="795" font-size="11.5" font-weight="400" fill="#2E8B57">FK trip_id</text>
+<text x="880" y="795" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="650" y="812" font-size="11.5" font-weight="400" fill="#1d2b24">lat</text>
+<text x="880" y="812" font-size="10.5" text-anchor="end" fill="#6b7a72">double precision</text>
+<text x="650" y="829" font-size="11.5" font-weight="400" fill="#1d2b24">lng</text>
+<text x="880" y="829" font-size="10.5" text-anchor="end" fill="#6b7a72">double precision</text>
+<text x="650" y="846" font-size="11.5" font-weight="400" fill="#1d2b24">accuracy_m</text>
+<text x="880" y="846" font-size="10.5" text-anchor="end" fill="#6b7a72">double precision</text>
+<text x="650" y="863" font-size="11.5" font-weight="400" fill="#1d2b24">recorded_at</text>
+<text x="880" y="863" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+<text x="650" y="880" font-size="11.5" font-weight="400" fill="#1d2b24">received_at</text>
+<text x="880" y="880" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+</g>
+<g><rect x="950" y="737" width="250" height="138" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M950 765 V743 a6 6 0 0 1 6 -6 H1194 a6 6 0 0 1 6 6 V765 Z" fill="#1B5E3F"/>
+<text x="960" y="756" fill="#fff" font-weight="700" font-size="13">last_positions</text>
+<text x="960" y="778" font-size="11.5" font-weight="700" fill="#2E8B57">PK unit_id</text>
+<text x="1190" y="778" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="960" y="795" font-size="11.5" font-weight="400" fill="#2E8B57">FK trip_id</text>
+<text x="1190" y="795" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="960" y="812" font-size="11.5" font-weight="400" fill="#1d2b24">lat</text>
+<text x="1190" y="812" font-size="10.5" text-anchor="end" fill="#6b7a72">double precision</text>
+<text x="960" y="829" font-size="11.5" font-weight="400" fill="#1d2b24">lng</text>
+<text x="1190" y="829" font-size="10.5" text-anchor="end" fill="#6b7a72">double precision</text>
+<text x="960" y="846" font-size="11.5" font-weight="400" fill="#1d2b24">recorded_at</text>
+<text x="1190" y="846" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+<text x="960" y="863" font-size="11.5" font-weight="400" fill="#1d2b24">received_at</text>
+<text x="1190" y="863" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+</g>
+<g><rect x="20" y="737" width="250" height="87" rx="6" fill="#fff" stroke="#1B5E3F" stroke-width="1.5"/>
+<path d="M20 765 V743 a6 6 0 0 1 6 -6 H264 a6 6 0 0 1 6 6 V765 Z" fill="#1B5E3F"/>
+<text x="30" y="756" fill="#fff" font-weight="700" font-size="13">trip_progress</text>
+<text x="30" y="778" font-size="11.5" font-weight="700" fill="#2E8B57">PK trip_id</text>
+<text x="260" y="778" font-size="10.5" text-anchor="end" fill="#6b7a72">bigint</text>
+<text x="30" y="795" font-size="11.5" font-weight="400" fill="#1d2b24">current_zone_order</text>
+<text x="260" y="795" font-size="10.5" text-anchor="end" fill="#6b7a72">integer</text>
+<text x="30" y="812" font-size="11.5" font-weight="400" fill="#1d2b24">updated_at</text>
+<text x="260" y="812" font-size="10.5" text-anchor="end" fill="#6b7a72">timestamptz</text>
+</g>
+</svg>
+<p class="muted">Cada línea une una tabla con la tabla a la que apunta su clave foránea. Las tres tablas de contenido ambiental no se relacionan con las demás y se describen abajo.</p>
+
+<h3 id="datos-convenciones">Convenciones</h3>
+<ul>
+<li>Nombres en inglés, en minúsculas y con guiones bajos. Tablas en plural.</li>
+<li>Clave primaria <code>id</code> numérica, salvo <code>last_positions</code> y <code>trip_progress</code>, cuya clave primaria es la relación con su unidad o su recorrido (una fila por cada una).</li>
+<li>Fechas y horas con zona horaria. Se guarda cuándo se tomó una posición (<code>recorded_at</code>) y cuándo llegó (<code>received_at</code>); la diferencia mide la conectividad en el piloto.</li>
+<li>Las reglas importantes también las impone la base de datos con restricciones, no solo el código.</li>
+<li>Las relaciones con registros que no deben perderse usan <code>PROTECT</code> (por ejemplo, no se puede borrar una unidad con recorridos). Los datos que dependen de un recorrido se borran con él (<code>CASCADE</code>).</li>
+</ul>
+
+<h3 id="datos-access">Módulo Acceso</h3>
+<div class="table-card" id="tabla-users">
+<h4><code>users</code></h4>
+<p class="muted">Cuenta de operador o administrador. La ciudadanía no tiene cuentas.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>password</code></td><td><code>varchar(128)</code></td><td>no</td><td></td><td>Contraseña</td></tr>
+<tr><td><code>last_login</code></td><td><code>timestamptz</code></td><td>sí</td><td></td><td>Último ingreso</td></tr>
+<tr><td><code>is_superuser</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Es superusuario. Indica que este usuario posee todos los permisos sin que sea necesario asignarle los mismos en forma explícita.</td></tr>
+<tr><td><code>username</code></td><td><code>varchar(150)</code></td><td>no</td><td>único</td><td>Nombre de usuario. Obligatorio. Longitud máxima 150 caracteres alfanuméricos. Letras, dígitos y @/./+/-/_ únicamente.</td></tr>
+<tr><td><code>first_name</code></td><td><code>varchar(150)</code></td><td>no</td><td></td><td>Nombre</td></tr>
+<tr><td><code>last_name</code></td><td><code>varchar(150)</code></td><td>no</td><td></td><td>Apellido</td></tr>
+<tr><td><code>email</code></td><td><code>varchar(254)</code></td><td>no</td><td></td><td>Dirección de correo electrónico</td></tr>
+<tr><td><code>is_staff</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Es staff. Indica si el usuario puede ingresar a este sitio de administración.</td></tr>
+<tr><td><code>is_active</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Activo. Indica si el usuario debe ser tratado como un usuario activo. Desactive este campo en lugar de eliminar usuarios.</td></tr>
+<tr><td><code>date_joined</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Fecha de creación</td></tr>
+<tr><td><code>role</code></td><td><code>varchar(16)</code></td><td>no</td><td></td><td>Rol</td></tr>
+<tr><td><code>must_change_password</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Debe cambiar la contraseña. Mientras esté activo, la API solo permite cambiar la contraseña o cerrar sesión.</td></tr>
+<tr><td><code>failed_login_attempts</code></td><td><code>smallint</code></td><td>no</td><td></td><td>Intentos fallidos seguidos</td></tr>
+<tr><td><code>locked_until</code></td><td><code>timestamptz</code></td><td>sí</td><td></td><td>Bloqueada hasta. Bloqueo temporal por demasiados intentos fallidos. Vacíalo para desbloquear.</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-auth_tokens">
+<h4><code>auth_tokens</code></h4>
+<p class="muted">Sesión de la API. Solo se guarda la huella (SHA-256) del token: quien lea la base de datos no puede usarlo.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>key_hash</code></td><td><code>varchar(64)</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>user_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → users.id (CASCADE)</td><td>Usuario</td></tr>
+<tr><td><code>created</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Creado</td></tr>
+</tbody></table>
+</div>
+<h3 id="datos-fleet">Módulo Flota</h3>
+<div class="table-card" id="tabla-units">
+<h4><code>units</code></h4>
+<p class="muted">Camión recolector. La etiqueta es lo que ve el público (&quot;Unidad 03&quot;).</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>label</code></td><td><code>varchar(50)</code></td><td>no</td><td>único</td><td>Etiqueta pública</td></tr>
+<tr><td><code>is_active</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Activa</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-routes">
+<h4><code>routes</code></h4>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>name</code></td><td><code>varchar(100)</code></td><td>no</td><td>único</td><td>Nombre</td></tr>
+<tr><td><code>is_active</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Activa</td></tr>
+<tr><td><code>path</code></td><td><code>JSONField</code></td><td>sí</td><td></td><td>Trazado. Camino por las calles, como GeoJSON (LineString con puntos [longitud, latitud]). Se dibuja en el tablero de la interfaz; aquí se puede pegar un GeoJSON.</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-zones">
+<h4><code>zones</code></h4>
+<p class="muted">Colonia o zona atendida. Con coordenadas se detecta cuándo llega el camión.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>name</code></td><td><code>varchar(120)</code></td><td>no</td><td></td><td>Nombre</td></tr>
+<tr><td><code>lat</code></td><td><code>double precision</code></td><td>sí</td><td></td><td>Latitud</td></tr>
+<tr><td><code>lng</code></td><td><code>double precision</code></td><td>sí</td><td></td><td>Longitud</td></tr>
+<tr><td><code>radius_m</code></td><td><code>integer</code></td><td>no</td><td></td><td>Radio de llegada (m)</td></tr>
+<tr><td><code>is_active</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Activa</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th>Restricción o índice</th><th>Tipo</th><th>Campos</th><th>Qué garantiza</th></tr></thead><tbody>
+<tr><td><code>zone_coordinates_both_or_none</code></td><td>CHECK</td><td></td><td>Latitud y longitud se llenan las dos o ninguna.</td></tr>
+<tr><td><code>zone_coordinates_in_range</code></td><td>CHECK</td><td></td><td>Coordenadas dentro de rango (latitud ±90, longitud ±180).</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-route_zones">
+<h4><code>route_zones</code></h4>
+<p class="muted">Zona dentro de una ruta. <code>stop_order</code> solo ordena: la posición real es su lugar en la lista.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>route_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → routes.id (CASCADE)</td><td>Ruta</td></tr>
+<tr><td><code>zone_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → zones.id (PROTECT)</td><td>Zona</td></tr>
+<tr><td><code>stop_order</code></td><td><code>integer</code></td><td>no</td><td></td><td>Orden</td></tr>
+<tr><td><code>avg_minutes</code></td><td><code>numeric(5,1)</code></td><td>no</td><td></td><td>Minutos promedio</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th>Restricción o índice</th><th>Tipo</th><th>Campos</th><th>Qué garantiza</th></tr></thead><tbody>
+<tr><td><code>route_zone_unique_zone</code></td><td>ÚNICA</td><td>route, zone</td><td>Una zona aparece una sola vez en una ruta.</td></tr>
+<tr><td><code>route_zone_unique_order</code></td><td>ÚNICA</td><td>route, stop_order</td><td>El orden es único dentro de la ruta. Diferida: permite reordenar en una transacción.</td></tr>
+<tr><td><code>route_zone_minutes_positive</code></td><td>CHECK</td><td></td><td>Los minutos promedio son mayores que cero.</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-schedules">
+<h4><code>schedules</code></h4>
+<p class="muted">Ventana horaria de una ruta por día de la semana (lunes = 0).</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>route_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → routes.id (CASCADE)</td><td>Ruta</td></tr>
+<tr><td><code>weekday</code></td><td><code>smallint</code></td><td>no</td><td></td><td>Día</td></tr>
+<tr><td><code>start_time</code></td><td><code>time</code></td><td>no</td><td></td><td>Inicio</td></tr>
+<tr><td><code>end_time</code></td><td><code>time</code></td><td>no</td><td></td><td>Fin</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th>Restricción o índice</th><th>Tipo</th><th>Campos</th><th>Qué garantiza</th></tr></thead><tbody>
+<tr><td><code>schedule_unique_route_weekday</code></td><td>ÚNICA</td><td>route, weekday</td><td>Un solo horario por ruta y día de la semana.</td></tr>
+<tr><td><code>schedule_end_after_start</code></td><td>CHECK</td><td></td><td>La hora de fin es posterior a la de inicio.</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-assignments">
+<h4><code>assignments</code></h4>
+<p class="muted">Qué unidad y qué operador cubren qué ruta en una fecha.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>route_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → routes.id (PROTECT)</td><td>Ruta</td></tr>
+<tr><td><code>unit_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → units.id (PROTECT)</td><td>Unidad</td></tr>
+<tr><td><code>operator_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → users.id (PROTECT)</td><td>Operador</td></tr>
+<tr><td><code>date</code></td><td><code>date</code></td><td>no</td><td></td><td>Fecha</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th>Restricción o índice</th><th>Tipo</th><th>Campos</th><th>Qué garantiza</th></tr></thead><tbody>
+<tr><td><code>assignment_unique_unit_date</code></td><td>ÚNICA</td><td>unit, date</td><td>Una unidad tiene una sola asignación por día.</td></tr>
+<tr><td><code>assignment_unique_operator_date</code></td><td>ÚNICA</td><td>operator, date</td><td>Un operador tiene una sola asignación por día.</td></tr>
+</tbody></table>
+</div>
+<h3 id="datos-trips">Módulo Recorridos</h3>
+<div class="table-card" id="tabla-trips">
+<h4><code>trips</code></h4>
+<p class="muted">Un recorrido de una unidad en una fecha. Solo puede haber uno por unidad y día.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>route_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → routes.id (PROTECT)</td><td>Ruta</td></tr>
+<tr><td><code>unit_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → units.id (PROTECT)</td><td>Unidad</td></tr>
+<tr><td><code>operator_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → users.id (PROTECT)</td><td>Operador</td></tr>
+<tr><td><code>date</code></td><td><code>date</code></td><td>no</td><td></td><td>Fecha</td></tr>
+<tr><td><code>status</code></td><td><code>varchar(16)</code></td><td>no</td><td></td><td>Estado</td></tr>
+<tr><td><code>started_at</code></td><td><code>timestamptz</code></td><td>sí</td><td></td><td>Inicio</td></tr>
+<tr><td><code>finished_at</code></td><td><code>timestamptz</code></td><td>sí</td><td></td><td>Fin</td></tr>
+<tr><td><code>created_at</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Creado</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th>Restricción o índice</th><th>Tipo</th><th>Campos</th><th>Qué garantiza</th></tr></thead><tbody>
+<tr><td><code>trip_unique_unit_date</code></td><td>ÚNICA</td><td>unit, date</td><td>Un recorrido por unidad y día.</td></tr>
+<tr><td><code>trip_one_open_per_unit</code></td><td>ÚNICA parcial</td><td>unit</td><td>Una unidad no puede tener dos recorridos abiertos (activo o en pausa) a la vez.</td></tr>
+<tr><td><code>trip_finished_after_started</code></td><td>CHECK</td><td></td><td>El fin del recorrido no puede ser anterior a su inicio.</td></tr>
+<tr><td><code>trips_date_status_idx</code></td><td>ÍNDICE</td><td>date, status</td><td>Acelera las consultas del tablero (recorridos de un día por estado).</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-incidents">
+<h4><code>incidents</code></h4>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>trip_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → trips.id (CASCADE)</td><td>Recorrido</td></tr>
+<tr><td><code>kind</code></td><td><code>varchar(16)</code></td><td>no</td><td></td><td>Tipo</td></tr>
+<tr><td><code>note</code></td><td><code>text</code></td><td>no</td><td></td><td>Nota</td></tr>
+<tr><td><code>created_at</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Hora</td></tr>
+</tbody></table>
+</div>
+<h3 id="datos-tracking">Módulo Seguimiento</h3>
+<div class="table-card" id="tabla-positions">
+<h4><code>positions</code></h4>
+<p class="muted">Historial de posiciones. Se guarda cuándo se tomó (<code>recorded_at</code>) y cuándo llegó (<code>received_at</code>).</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>trip_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → trips.id (CASCADE)</td><td>Recorrido</td></tr>
+<tr><td><code>lat</code></td><td><code>double precision</code></td><td>no</td><td></td><td>Latitud</td></tr>
+<tr><td><code>lng</code></td><td><code>double precision</code></td><td>no</td><td></td><td>Longitud</td></tr>
+<tr><td><code>accuracy_m</code></td><td><code>double precision</code></td><td>sí</td><td></td><td>Precisión (m)</td></tr>
+<tr><td><code>recorded_at</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Tomada</td></tr>
+<tr><td><code>received_at</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Recibida</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th>Restricción o índice</th><th>Tipo</th><th>Campos</th><th>Qué garantiza</th></tr></thead><tbody>
+<tr><td><code>position_unique_trip_time</code></td><td>ÚNICA</td><td>trip, recorded_at</td><td>Reenviar un lote de posiciones no las duplica.</td></tr>
+<tr><td><code>position_in_range</code></td><td>CHECK</td><td></td><td>Coordenadas dentro de rango.</td></tr>
+<tr><td><code>positions_recorded_at_idx</code></td><td>ÍNDICE</td><td>recorded_at</td><td>Acelera el borrado por antigüedad.</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-last_positions">
+<h4><code>last_positions</code></h4>
+<p class="muted">Una fila por unidad con su última posición válida. De aquí lee el mapa público.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>unit_id</code></td><td><code>bigint</code></td><td>no</td><td>PK<br>FK → units.id (CASCADE)</td><td>Identificador</td></tr>
+<tr><td><code>trip_id</code></td><td><code>bigint</code></td><td>no</td><td>FK → trips.id (CASCADE)</td><td>Recorrido</td></tr>
+<tr><td><code>lat</code></td><td><code>double precision</code></td><td>no</td><td></td><td>Latitud</td></tr>
+<tr><td><code>lng</code></td><td><code>double precision</code></td><td>no</td><td></td><td>Longitud</td></tr>
+<tr><td><code>recorded_at</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Tomada</td></tr>
+<tr><td><code>received_at</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Recibida</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-trip_progress">
+<h4><code>trip_progress</code></h4>
+<p class="muted">Última zona alcanzada por el recorrido (posición dentro de la ruta). Nula si aún no llega a ninguna.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>trip_id</code></td><td><code>bigint</code></td><td>no</td><td>PK<br>FK → trips.id (CASCADE)</td><td>Identificador</td></tr>
+<tr><td><code>current_zone_order</code></td><td><code>integer</code></td><td>sí</td><td></td><td>Última zona alcanzada</td></tr>
+<tr><td><code>updated_at</code></td><td><code>timestamptz</code></td><td>no</td><td></td><td>Actualizado</td></tr>
+</tbody></table>
+</div>
+<h3 id="datos-content">Módulo Contenido ambiental</h3>
+<div class="table-card" id="tabla-content_categories">
+<h4><code>content_categories</code></h4>
+<p class="muted">Categoría de residuos de la guía de separación.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>name</code></td><td><code>varchar(60)</code></td><td>no</td><td></td><td>Nombre</td></tr>
+<tr><td><code>slug</code></td><td><code>varchar(50)</code></td><td>no</td><td>único</td><td>Identificador</td></tr>
+<tr><td><code>color</code></td><td><code>varchar(10)</code></td><td>no</td><td></td><td>Color</td></tr>
+<tr><td><code>description</code></td><td><code>varchar(200)</code></td><td>no</td><td></td><td>Descripción corta</td></tr>
+<tr><td><code>examples</code></td><td><code>text</code></td><td>no</td><td></td><td>Ejemplos. Uno por línea</td></tr>
+<tr><td><code>sort_order</code></td><td><code>smallint</code></td><td>no</td><td></td><td>Orden</td></tr>
+<tr><td><code>is_active</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Activa</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-content_tips">
+<h4><code>content_tips</code></h4>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>title</code></td><td><code>varchar(120)</code></td><td>no</td><td></td><td>Título</td></tr>
+<tr><td><code>body</code></td><td><code>text</code></td><td>no</td><td></td><td>Texto</td></tr>
+<tr><td><code>topic</code></td><td><code>varchar(10)</code></td><td>no</td><td></td><td>Tema</td></tr>
+<tr><td><code>icon</code></td><td><code>varchar(8)</code></td><td>no</td><td></td><td>Ícono (emoji)</td></tr>
+<tr><td><code>is_active</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Activo</td></tr>
+</tbody></table>
+</div>
+<div class="table-card" id="tabla-drop_off_points">
+<h4><code>drop_off_points</code></h4>
+<p class="muted">Punto de acopio de residuos especiales.</p>
+<table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code></td><td>no</td><td>PK</td><td>Identificador</td></tr>
+<tr><td><code>name</code></td><td><code>varchar(120)</code></td><td>no</td><td></td><td>Nombre</td></tr>
+<tr><td><code>address</code></td><td><code>varchar(200)</code></td><td>no</td><td></td><td>Dirección</td></tr>
+<tr><td><code>accepts</code></td><td><code>varchar(200)</code></td><td>no</td><td></td><td>Qué recibe. Por ejemplo: pilas, aceite, electrónicos</td></tr>
+<tr><td><code>lat</code></td><td><code>double precision</code></td><td>sí</td><td></td><td>Latitud</td></tr>
+<tr><td><code>lng</code></td><td><code>double precision</code></td><td>sí</td><td></td><td>Longitud</td></tr>
+<tr><td><code>is_active</code></td><td><code>boolean</code></td><td>no</td><td></td><td>Activo</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th>Restricción o índice</th><th>Tipo</th><th>Campos</th><th>Qué garantiza</th></tr></thead><tbody>
+<tr><td><code>dropoff_coordinates_both_or_none</code></td><td>CHECK</td><td></td><td>Latitud y longitud se llenan las dos o ninguna.</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section>
+<h2 id="api">8. API</h2>
+<p>Esta sección <strong>se genera desde el esquema OpenAPI</strong> que produce la propia API, así que siempre coincide con el código. Hay 22 operaciones.</p>
+
+<h3 id="api-uso">Cómo se usa</h3>
+<table>
+<thead><tr><th>Tema</th><th>Detalle</th></tr></thead>
+<tbody>
+<tr><td>Base</td><td>Todas las rutas empiezan con <code>/api/</code>. Formato JSON.</td></tr>
+<tr><td>Autenticación</td><td>Se inicia sesión en <code>POST /api/auth/login</code> y se envía el token en cada petición: <code>Authorization: Token &lt;token&gt;</code>. El token se entrega una sola vez y no se puede volver a consultar. La sesión vence a las 12 horas (<code>TOKEN_TTL_HOURS</code>). Iniciar sesión cierra las sesiones anteriores del mismo usuario. La respuesta incluye <code>must_change_password</code>: si es verdadero, hay que llamar a <code>POST /api/auth/change-password</code> antes de usar el resto.</td></tr>
+<tr><td>Roles</td><td>Las rutas <code>/api/public/*</code> no piden sesión. Las de <code>/api/operator/*</code> exigen rol operador. <code>/api/admin/*</code> exige rol administrador. Un administrador no puede operar y un operador no puede entrar al tablero.</td></tr>
+<tr><td>Límites</td><td>120 peticiones por minuto sin sesión, 600 con sesión y 30 por minuto en el inicio de sesión y el cambio de contraseña. Al pasarse responde <code>429</code>. Además, cada cuenta se bloquea 15 minutos tras 5 intentos fallidos.</td></tr>
+<tr><td>Caché</td><td>El estado de una zona y las unidades activas se pueden guardar en caché hasta 5 segundos (<code>Cache-Control</code>).</td></tr>
+<tr><td>Documentación interactiva</td><td>Solo en desarrollo: <code>/api/docs/</code> (Swagger) y <code>/api/schema/</code> (esquema OpenAPI). En producción están ocultas.</td></tr>
+</tbody>
+</table>
+
+<h3 id="api-errores">Errores</h3>
+<p>Los errores de negocio devuelven <code>{"detail": "mensaje", "code": "..."}</code>. Los errores de validación devuelven un objeto con los campos inválidos.</p>
+<table>
+<thead><tr><th>Código</th><th>Campo code</th><th>Cuándo</th></tr></thead>
+<tbody>
+<tr><td>400</td><td>(validación)</td><td>Datos inválidos: coordenadas fuera de rango, lote vacío o de más de 500 posiciones, tipo de incidencia inexistente.</td></tr>
+<tr><td>401</td><td><code>unauthorized</code></td><td>Sin sesión, sesión vencida o credenciales incorrectas.</td></tr>
+<tr><td>403</td><td><code>forbidden</code></td><td>Rol incorrecto, o el recorrido es de otro operador.</td></tr>
+<tr><td>403</td><td><code>password_change_required</code></td><td>La cuenta debe cambiar su contraseña antes de seguir. La interfaz debe llevar a la persona a esa pantalla.</td></tr>
+<tr><td>404</td><td><code>not_found</code></td><td>La zona o el recorrido no existe, o no hay ruta asignada para hoy.</td></tr>
+<tr><td>409</td><td><code>conflict</code></td><td>Transición de estado no permitida, o se envían posiciones a un recorrido que no está activo.</td></tr>
+<tr><td>429</td><td><code>locked</code></td><td>Cuenta bloqueada temporalmente por demasiados intentos fallidos.</td></tr>
+<tr><td>429</td><td></td><td>Demasiadas peticiones desde la misma IP.</td></tr>
+</tbody>
+</table>
+
+<h3 id="api-ejemplo">Ejemplo: de la sesión al mapa</h3>
+<pre><code># 1. El operador inicia sesión
+curl -X POST http://127.0.0.1:8000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "operador1", "password": "..."}'
+
+# 2. Inicia su recorrido de hoy
+curl -X POST http://127.0.0.1:8000/api/operator/trips/start \
+  -H "Authorization: Token &lt;token&gt;"
+
+# 3. Envía su posición (puede ser un lote)
+curl -X POST http://127.0.0.1:8000/api/operator/trips/1/positions \
+  -H "Authorization: Token &lt;token&gt;" -H "Content-Type: application/json" \
+  -d '{"positions": [{"lat": 20.596, "lng": -100.386, "recorded_at": "2026-12-17T14:05:00Z"}]}'
+
+# 4. Un ciudadano consulta el estado de su zona (sin sesión)
+curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
+
+<h3 id="api-acceso">Acceso</h3>
+<div class="endpoint" id="op-post-api-auth-change-password">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/auth/change-password</code></div>
+<p><strong>Cambiar la propia contraseña</strong> <span class="badge">Cualquier sesión</span></p>
+<h5>Cuerpo de la petición</h5><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>current_password</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>new_password</code></td><td>string</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>token</code></td><td>string</td><td>sí</td><td>Se muestra una sola vez; no se puede volver a consultar</td></tr><tr><td><code>role</code></td><td>operator | admin</td><td>sí</td><td></td></tr><tr><td><code>display_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>expires_at</code></td><td>string (date-time)</td><td>sí</td><td></td></tr><tr><td><code>must_change_password</code></td><td>boolean</td><td>sí</td><td>Si es verdadero, la interfaz debe llevar a la persona a cambiar su contraseña</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-auth-login">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/auth/login</code></div>
+<p><strong>Iniciar sesión</strong> <span class="badge">Sin sesión</span></p>
+<h5>Cuerpo de la petición</h5><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>username</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>password</code></td><td>string</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>token</code></td><td>string</td><td>sí</td><td>Se muestra una sola vez; no se puede volver a consultar</td></tr><tr><td><code>role</code></td><td>operator | admin</td><td>sí</td><td></td></tr><tr><td><code>display_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>expires_at</code></td><td>string (date-time)</td><td>sí</td><td></td></tr><tr><td><code>must_change_password</code></td><td>boolean</td><td>sí</td><td>Si es verdadero, la interfaz debe llevar a la persona a cambiar su contraseña</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-auth-logout">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/auth/logout</code></div>
+<p><strong>Cerrar sesión</strong> <span class="badge">Cualquier sesión</span></p>
+<h5>Respuesta 204 <span class="muted">Sin contenido</span></h5>
+<p class='muted'>Sin cuerpo.</p>
+</div>
+<h3 id="api-p-blico">Público</h3>
+<div class="endpoint" id="op-get-api-public-content-drop-off-points">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/public/content/drop-off-points</code></div>
+<p><strong>Puntos de acopio</strong> <span class="badge">Sin sesión</span></p>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<p class='muted'>La respuesta es una lista. Cada elemento tiene estos campos:</p><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>address</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>accepts</code></td><td>string</td><td>sí</td><td>Por ejemplo: pilas, aceite, electrónicos</td></tr><tr><td><code>lat</code></td><td>number (double), puede ser nulo</td><td>no</td><td></td></tr><tr><td><code>lng</code></td><td>number (double), puede ser nulo</td><td>no</td><td></td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-public-content-guide">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/public/content/guide</code></div>
+<p><strong>Guía de separación de residuos</strong> <span class="badge">Sin sesión</span></p>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<p class='muted'>La respuesta es una lista. Cada elemento tiene estos campos:</p><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>slug</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>color</code></td><td>green | blue | yellow | red</td><td>sí</td><td></td></tr><tr><td><code>description</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>examples</code></td><td>lista de string</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-public-content-tips">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/public/content/tips</code></div>
+<p><strong>Tips ambientales y tip del día</strong> <span class="badge">Sin sesión</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>topic</code></td><td>query: compost | home | other | shopping | water</td><td>no</td><td>Filtrar por tema</td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>tip_of_the_day</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>tip_of_the_day.id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>tip_of_the_day.title</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>tip_of_the_day.body</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>tip_of_the_day.topic</code></td><td>home | water | shopping | compost | other</td><td>no</td><td></td></tr><tr><td><code>tip_of_the_day.icon</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>tips</code></td><td>lista de object</td><td>sí</td><td></td></tr><tr><td><code>tips[].id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>tips[].title</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>tips[].body</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>tips[].topic</code></td><td>home | water | shopping | compost | other</td><td>no</td><td></td></tr><tr><td><code>tips[].icon</code></td><td>string</td><td>no</td><td></td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-public-routes-route-id-path">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/public/routes/{route_id}/path</code></div>
+<p><strong>Trazado de una ruta</strong> <span class="badge">Sin sesión</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>route_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>route_id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>path</code></td><td>object, puede ser nulo</td><td>sí</td><td>Nulo si la ruta todavía no tiene trazado</td></tr><tr><td><code>path.type</code></td><td>LineString</td><td>sí</td><td></td></tr><tr><td><code>path.coordinates</code></td><td>lista de lista de number (double)</td><td>sí</td><td>Puntos [longitud, latitud], en el orden de GeoJSON</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-public-units-active">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/public/units/active</code></div>
+<p><strong>Unidades activas con su última posición</strong> <span class="badge">Sin sesión</span></p>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<p class='muted'>La respuesta es una lista. Cada elemento tiene estos campos:</p><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>unit_id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>label</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>lat</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>lng</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>last_signal_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>signal</code></td><td>live | stale</td><td>sí</td><td>`stale`: la posición ya no es vigente
+
+* `live` - live
+* `stale` - stale</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-public-zones">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/public/zones</code></div>
+<p><strong>Buscar colonia o zona</strong> <span class="badge">Sin sesión</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>query</code></td><td>query: string</td><td>no</td><td>Parte del nombre de la colonia o zona</td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<p class='muted'>La respuesta es una lista. Cada elemento tiene estos campos:</p><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>lat</code></td><td>number (double), puede ser nulo</td><td>sí</td><td>Centro de la zona, para centrar el mapa</td></tr><tr><td><code>lng</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-public-zones-zone-id-status">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/public/zones/{zone_id}/status</code></div>
+<p><strong>Estado del servicio en una zona</strong> <span class="badge">Sin sesión</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>zone_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>zone_id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>zone_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>route_id</code></td><td>integer, puede ser nulo</td><td>sí</td><td>Ruta que atiende la zona; con ella se pide su trazado</td></tr><tr><td><code>route_name</code></td><td>string, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>zone_lat</code></td><td>number (double), puede ser nulo</td><td>sí</td><td>Centro de la zona, para centrar el mapa</td></tr><tr><td><code>zone_lng</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>status</code></td><td>not_started | on_the_way | approaching | in_zone | passed | paused | no_signal</td><td>sí</td><td></td></tr><tr><td><code>eta_minutes</code></td><td>integer, puede ser nulo</td><td>sí</td><td>Estimación aproximada, no una promesa de horario</td></tr><tr><td><code>window_start</code></td><td>string, puede ser nulo</td><td>sí</td><td>Inicio del horario de la ruta (HH:MM)</td></tr><tr><td><code>window_end</code></td><td>string, puede ser nulo</td><td>sí</td><td>Fin del horario de la ruta (HH:MM)</td></tr><tr><td><code>last_signal_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>unit</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>unit.unit_id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>unit.label</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>unit.route_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>unit.lat</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>unit.lng</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>unit.last_signal_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>unit.signal</code></td><td>live | stale</td><td>sí</td><td>`stale`: la posición ya no es vigente
+
+* `live` - live
+* `stale` - stale</td></tr></tbody></table>
+</div>
+<h3 id="api-operador">Operador</h3>
+<div class="endpoint" id="op-get-api-operator-assignment">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/operator/assignment</code></div>
+<p><strong>Ruta y turno asignados para hoy</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>date</code></td><td>string (date)</td><td>sí</td><td></td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>unit_label</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>zones_count</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>window_start</code></td><td>string, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>window_end</code></td><td>string, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>trip</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>trip.id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>trip.date</code></td><td>string (date)</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>trip.status</code></td><td>scheduled | active | paused | finished | cancelled</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>trip.route_name</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>trip.unit_label</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>trip.started_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>trip.finished_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-operator-trips-start">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/operator/trips/start</code></div>
+<p><strong>Iniciar el recorrido de hoy</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>date</code></td><td>string (date)</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>status</code></td><td>scheduled | active | paused | finished | cancelled</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>unit_label</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>started_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>finished_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-operator-trips-trip-id-finish">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/operator/trips/{trip_id}/finish</code></div>
+<p><strong>Finalizar el recorrido</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>trip_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>date</code></td><td>string (date)</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>status</code></td><td>scheduled | active | paused | finished | cancelled</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>unit_label</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>started_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>finished_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-operator-trips-trip-id-incidents">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/operator/trips/{trip_id}/incidents</code></div>
+<p><strong>Reportar una incidencia</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>trip_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Cuerpo de la petición</h5><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>kind</code></td><td>breakdown | blocked | traffic | weather | other</td><td>sí</td><td></td></tr><tr><td><code>note</code></td><td>string</td><td>no</td><td></td></tr></tbody></table>
+<h5>Respuesta 201 <span class="muted">Creado</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>kind</code></td><td>breakdown | blocked | traffic | weather | other</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>note</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>created_at</code></td><td>string (date-time)</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-operator-trips-trip-id-pause">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/operator/trips/{trip_id}/pause</code></div>
+<p><strong>Pausar el recorrido</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>trip_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>date</code></td><td>string (date)</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>status</code></td><td>scheduled | active | paused | finished | cancelled</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>unit_label</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>started_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>finished_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-operator-trips-trip-id-positions">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/operator/trips/{trip_id}/positions</code></div>
+<p><strong>Enviar posiciones (puede ser un lote)</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>trip_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Cuerpo de la petición</h5><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>positions</code></td><td>lista de object</td><td>sí</td><td></td></tr><tr><td><code>positions[].lat</code></td><td>number (double)</td><td>sí</td><td></td></tr><tr><td><code>positions[].lng</code></td><td>number (double)</td><td>sí</td><td></td></tr><tr><td><code>positions[].recorded_at</code></td><td>string (date-time)</td><td>sí</td><td>Cuándo tomó el teléfono la posición</td></tr><tr><td><code>positions[].accuracy_m</code></td><td>number (double), puede ser nulo</td><td>no</td><td></td></tr></tbody></table>
+<h5>Respuesta 202 <span class="muted">Aceptado</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>received</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>accepted</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>rejected</code></td><td>integer</td><td>sí</td><td></td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-operator-trips-trip-id-progress">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/operator/trips/{trip_id}/progress</code></div>
+<p><strong>Avance del recorrido por zonas</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>trip_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>zones_done</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>zones_total</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>next_zone_name</code></td><td>string, puede ser nulo</td><td>sí</td><td>La siguiente zona por alcanzar, o nulo al terminar</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-post-api-operator-trips-trip-id-resume">
+<div class="endpoint-head"><span class="verb verb-post">POST</span> <code>/api/operator/trips/{trip_id}/resume</code></div>
+<p><strong>Reanudar el recorrido</strong> <span class="badge">Sesión de operador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>trip_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>date</code></td><td>string (date)</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>status</code></td><td>scheduled | active | paused | finished | cancelled</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>unit_label</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>started_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>finished_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
+</div>
+<h3 id="api-administraci-n">Administración</h3>
+<div class="endpoint" id="op-get-api-admin-routes">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/admin/routes</code></div>
+<p><strong>Rutas y si tienen trazado</strong> <span class="badge">Sesión de administrador</span></p>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<p class='muted'>La respuesta es una lista. Cada elemento tiene estos campos:</p><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>is_active</code></td><td>boolean</td><td>sí</td><td></td></tr><tr><td><code>zones_count</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>path_points</code></td><td>integer</td><td>sí</td><td>0 si no tiene trazado</td></tr><tr><td><code>path_length_m</code></td><td>integer</td><td>sí</td><td>Longitud del trazado en metros</td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-admin-routes-route-id">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/admin/routes/{route_id}</code></div>
+<p><strong>Una ruta con sus zonas y su trazado</strong> <span class="badge">Sesión de administrador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>route_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>zones</code></td><td>lista de object</td><td>sí</td><td></td></tr><tr><td><code>zones[].order</code></td><td>integer</td><td>sí</td><td>Posición de la zona en la ruta, desde 0</td></tr><tr><td><code>zones[].zone_id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>zones[].name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>zones[].lat</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>zones[].lng</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>path</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>path.type</code></td><td>LineString</td><td>sí</td><td></td></tr><tr><td><code>path.coordinates</code></td><td>lista de lista de number (double)</td><td>sí</td><td>Puntos [longitud, latitud], en el orden de GeoJSON</td></tr><tr><td><code>path_points</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>path_length_m</code></td><td>integer</td><td>sí</td><td></td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-put-api-admin-routes-route-id-path">
+<div class="endpoint-head"><span class="verb verb-put">PUT</span> <code>/api/admin/routes/{route_id}/path</code></div>
+<p><strong>Guardar o borrar el trazado de una ruta</strong> <span class="badge">Sesión de administrador</span></p>
+<h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>route_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
+<h5>Cuerpo de la petición</h5><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>path</code></td><td>object, puede ser nulo</td><td>sí</td><td>LineString, Feature o FeatureCollection con una línea, o una lista de [longitud, latitud]. Nulo borra el trazado.</td></tr></tbody></table>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>zones</code></td><td>lista de object</td><td>sí</td><td></td></tr><tr><td><code>zones[].order</code></td><td>integer</td><td>sí</td><td>Posición de la zona en la ruta, desde 0</td></tr><tr><td><code>zones[].zone_id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>zones[].name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>zones[].lat</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>zones[].lng</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>path</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>path.type</code></td><td>LineString</td><td>sí</td><td></td></tr><tr><td><code>path.coordinates</code></td><td>lista de lista de number (double)</td><td>sí</td><td>Puntos [longitud, latitud], en el orden de GeoJSON</td></tr><tr><td><code>path_points</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>path_length_m</code></td><td>integer</td><td>sí</td><td></td></tr></tbody></table>
+</div>
+<div class="endpoint" id="op-get-api-admin-trips-active">
+<div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/admin/trips/active</code></div>
+<p><strong>Recorridos de hoy con avance y señal</strong> <span class="badge">Sesión de administrador</span></p>
+<h5>Respuesta 200 <span class="muted">Correcto</span></h5>
+<table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>summary</code></td><td>object</td><td>sí</td><td></td></tr><tr><td><code>summary.active_trips</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>summary.transmitting</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>summary.no_signal</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>summary.incidents_today</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>trips</code></td><td>lista de object</td><td>sí</td><td></td></tr><tr><td><code>trips[].unit_label</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>trips[].route_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>trips[].operator_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>trips[].status</code></td><td>scheduled | active | paused | finished | cancelled | unassigned_trip</td><td>sí</td><td></td></tr><tr><td><code>trips[].progress_done</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>trips[].progress_total</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>trips[].last_signal_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>trips[].signal</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr></tbody></table>
+</div>
+</section>
+
+<section>
+<h2 id="seguridad">9. Seguridad y privacidad</h2>
+<p>Django aporta una base de seguridad muy probada (hash de contraseñas, protección contra inyección SQL, CSRF y clickjacking en el panel, tokens firmados). Esta sección distingue lo que está aplicado en este proyecto de lo que sigue pendiente.</p>
+
+<h3 id="seg-controles">Controles</h3>
+<table>
+<thead><tr><th>Control</th><th>Cómo se aplica</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>Seguro por defecto</td><td>Toda vista exige sesión salvo que declare explícitamente que es pública.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Roles</td><td>Operador y administrador con permisos separados. La ciudadanía no tiene cuentas. El operador nunca entra al panel de Django; el administrador lo ve completo (no hay un nivel intermedio).</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Pertenencia del recorrido</td><td>Un operador solo puede cambiar el estado, enviar posiciones o reportar incidencias de su propio recorrido (<code>403</code> en otro caso).</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Contraseñas</td><td>PBKDF2-SHA256 con sal y un millón de iteraciones. Política: mínimo 10 caracteres, no comunes, no solo números, no parecidas a los datos del usuario.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Sesión de la API</td><td>Token aleatorio de 256 bits que se entrega una sola vez. <strong>En la base de datos solo se guarda su huella SHA-256</strong>: quien lea la base no puede usarlo. Vence a las 12 horas. Iniciar sesión cierra las anteriores y borra las vencidas.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Cambio de contraseña</td><td><code>POST /api/auth/change-password</code>: pide la contraseña actual y aplica la política. Cierra todas las sesiones y entrega una nueva. Una contraseña actual equivocada cuenta como intento fallido.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Contraseña temporal</td><td>Toda cuenta nueva, y toda cuenta restablecida, debe cambiar su contraseña antes de usar la API (<code>403 password_change_required</code>). Las temporales son aleatorias de 12 caracteres, cumplen la política y se muestran una sola vez.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Restablecimiento por un administrador</td><td>Acción del panel: genera la contraseña temporal, cierra las sesiones de la persona y levanta el bloqueo. Queda en el historial del panel, sin la contraseña. No se puede aplicar a uno mismo.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Bloqueo por cuenta</td><td>5 fallos seguidos bloquean la cuenta 15 minutos, incluso si después se escribe la contraseña correcta. Un acierto reinicia el contador. Aplica a la API y a <code>/admin/login/</code>. Un administrador puede desbloquear desde el panel.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Mensajes que no revelan cuentas</td><td>Mismo mensaje para usuario inexistente y contraseña errónea. Se hace el mismo trabajo de hash en ambos casos.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Límite de peticiones</td><td>120/min sin sesión, 600/min con sesión, 30/min en el inicio y el cambio de contraseña. Es un límite por IP y por proceso de <code>gunicorn</code>; el bloqueo por cuenta cubre lo que este límite no.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Validación de entrada</td><td>Serializadores en cada borde, más reglas de dominio y restricciones en la base de datos.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Secretos fuera del código</td><td>Variables de entorno. <code>.env</code> está en <code>.gitignore</code>. En producción la aplicación no arranca sin <code>DJANGO_SECRET_KEY</code> (de al menos 32 caracteres y distinta del valor de ejemplo) ni sin <code>DATABASE_URL</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>HTTPS en producción</td><td>Redirección a HTTPS, cookies seguras, HSTS de un año, <code>nosniff</code> y <code>X-Frame-Options: DENY</code>. Con proxy que termina TLS, <code>DJANGO_BEHIND_PROXY=true</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Documentación de la API oculta en producción</td><td><code>/api/schema/</code> y <code>/api/docs/</code> solo con <code>DJANGO_DEBUG=true</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Registro de actividad administrativa</td><td>El panel registra altas, cambios, restablecimientos y desbloqueos en <code>django_admin_log</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Recuperación por correo para administradores</td><td>Requiere un servidor de correo (SMTP). Mientras no exista, otro administrador restablece la cuenta, o se hace por línea de comandos en el servidor.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Segundo factor para administradores</td><td>Verificación en dos pasos (TOTP). Conviene antes de abrir el sistema a todo el municipio.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td><code>/admin/</code> restringido</td><td>Limitarlo por red o VPN, o cambiarlo de ruta, al desplegar. Hoy es público como cualquier otra ruta.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Token en el navegador</td><td>La interfaz guarda la sesión en <code>localStorage</code> para que el teléfono del operador no la pierda al recargar. Compromiso conocido: un fallo XSS podría leerla. Se mitiga con la vigencia corta (12 h), sin scripts de terceros, sin <code>innerHTML</code> con datos de la API (React escapa por defecto) y, pendiente, una política CSP en el servidor.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Política de contenido (CSP)</td><td>Cabecera del servidor web que limita desde dónde se cargan scripts, estilos e imágenes. Reduce el daño de un XSS. Se define al desplegar, y debe permitir las teselas de OpenStreetMap.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Revisión de dependencias</td><td>Ejecutar <code>pip-audit</code> y actualizar periódicamente. Django 5.2 es de soporte a largo plazo.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Terminación de TLS</td><td>La hace el servidor web delante de la aplicación (nginx u otro). Depende del despliegue.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Límites compartidos entre procesos</td><td>Pasar el almacén de contadores a Redis si se necesita un límite exacto.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+</tbody>
+</table>
+<div class="callout warn"><p><strong>No hay auditoría externa ni prueba de penetración.</strong> Lo anterior sale de la revisión del código y de las comprobaciones de la sección 14, no de una evaluación independiente.</p></div>
+
+<h3 id="seg-bloqueo">Compromiso del bloqueo por cuenta</h3>
+<p>Bloquear una cuenta tras varios fallos frena que alguien adivine contraseñas, pero también permite que un tercero que conozca un nombre de usuario lo bloquee a propósito escribiendo contraseñas incorrectas. Se acepta porque el bloqueo es temporal (15 minutos), un administrador puede levantarlo al momento, el límite por IP frena la repetición y los usuarios son personal conocido del municipio, no el público. El mensaje de cuenta bloqueada revela que la cuenta existe, pero solo aparece tras cinco intentos fallidos.</p>
+
+<h3 id="seg-privacidad">Privacidad</h3>
+<ul>
+<li>La ubicación se asocia a la <strong>unidad y al recorrido</strong>. La API pública (<code>PublicUnit</code>) devuelve etiqueta de la unidad, nombre de la ruta, posición, hora de la última señal y si la señal está vigente. Nunca el nombre ni el identificador del operador.</li>
+<li>El nombre del operador solo aparece en el tablero de administración.</li>
+<li>El teléfono es del municipio y solo transmite mientras el recorrido está activo: el servicio rechaza posiciones de un recorrido que no lo está.</li>
+<li>La conservación del historial la define el municipio. El comando <code>purge_old_positions --days N</code> aplica el plazo.</li>
+<li>Los datos que la interfaz guarda en el dispositivo son: la sesión del personal, la colonia elegida por la ciudadanía y la cola de posiciones del operador. Nada de esto sale del dispositivo salvo lo que ya se envía a la API.</li>
+<li>El mapa pide las imágenes (teselas) a los servidores de OpenStreetMap, y por eso el navegador de cada persona les revela su IP y la zona que mira. Es el mismo trato que cualquier mapa incrustado. Si se quiere evitar, hay que usar un servidor de teselas propio o contratado.</li>
+<li>La estimación de llegada y la posición GPS pueden tener errores. La interfaz debe decirlo y mostrar siempre la hora de la última señal.</li>
+</ul>
+<div class="callout warn"><p><strong>Advertencia conocida.</strong> <code>manage.py check --deploy</code> avisa de que <code>SECURE_HSTS_PRELOAD</code> no está activo. Es deliberado: la lista de precarga de HSTS es difícil de revertir y conviene decidirla al desplegar.</p></div>
+</section>
+
+<section>
+<h2 id="interfaz">10. Interfaz web y pantallas</h2>
+<p>Aplicación web progresiva (PWA) en React y TypeScript, construida con Vite. Es una sola aplicación para tres audiencias: ciudadanía, operador y administración. Está construida y se verificó en un navegador de pruebas (sección 14); <strong>todavía no se ha probado en teléfonos reales</strong>.</p>
+
+<h3 id="ui-capturas">Capturas reales</h3>
+<p>Tomadas de la aplicación funcionando contra la API, con datos de demostración. Los nombres y las horas son ilustrativos.</p>
+<div class="shots">
+<figure><img src="img/ui-publico.png" alt="Mapa público con el camión, la línea de la ruta y el estado Próximo"><figcaption>Ciudadanía: estado y estimación de su zona, con el camión y la línea de la ruta en el mapa (datos y trazado de demostración)</figcaption></figure>
+<figure><img src="img/ui-operador.png" alt="Pantalla del operador con el recorrido activo"><figcaption>Operador: avance, estado del GPS y controles del recorrido</figcaption></figure>
+<figure><img src="img/ui-separar.png" alt="Guía para separar la basura"><figcaption>Ciudadanía: guía de separación</figcaption></figure>
+</div>
+<figure><img src="img/ui-tablero.png" alt="Tablero de administración con indicadores, tabla de recorridos y mapa" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Administración: indicadores, recorridos de hoy y mapa de las unidades activas</figcaption></figure>
+
+<h3 id="ui-rutas">Rutas y vistas</h3>
+<table>
+<thead><tr><th>Ruta</th><th>Vista</th><th>Funcionalidad</th><th>Endpoints que usa</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td><code>MapView</code></td><td><code>public-map</code></td><td><code>GET /public/zones</code>, <code>/public/zones/{id}/status</code>, <code>/public/units/active</code></td></tr>
+<tr><td><code>/separar</code></td><td><code>SeparationGuideView</code></td><td><code>eco-guide</code></td><td><code>GET /public/content/guide</code></td></tr>
+<tr><td><code>/tips</code></td><td><code>TipsView</code></td><td><code>eco-guide</code></td><td><code>GET /public/content/tips</code></td></tr>
+<tr><td><code>/acopio</code></td><td><code>DropOffPointsView</code></td><td><code>eco-guide</code></td><td><code>GET /public/content/drop-off-points</code></td></tr>
+<tr><td><code>/entrar</code></td><td><code>LoginView</code></td><td><code>auth</code></td><td><code>POST /auth/login</code></td></tr>
+<tr><td><code>/contrasena</code></td><td><code>ChangePasswordView</code></td><td><code>auth</code></td><td><code>POST /auth/change-password</code>, <code>/auth/logout</code></td></tr>
+<tr><td><code>/operador</code></td><td><code>TripControlView</code></td><td><code>operator</code></td><td><code>GET /operator/assignment</code>, <code>POST /operator/trips/*</code>, <code>GET /operator/trips/{id}/progress</code></td></tr>
+<tr><td><code>/tablero</code></td><td><code>ActiveTripsView</code></td><td><code>admin</code></td><td><code>GET /admin/trips/active</code>, <code>/public/units/active</code></td></tr>
+<tr><td><code>/tablero/rutas</code></td><td><code>RoutesView</code></td><td><code>admin</code></td><td><code>GET /admin/routes</code></td></tr>
+<tr><td><code>/tablero/rutas/:routeId</code></td><td><code>RouteEditorView</code></td><td><code>admin</code></td><td><code>GET /admin/routes/{id}</code>, <code>PUT /admin/routes/{id}/path</code></td></tr>
+<tr><td><code>/admin/</code></td><td>Panel de Django</td><td>(servidor, no React)</td><td>Altas y edición de flota, usuarios y contenido</td></tr>
+</tbody>
+</table>
+<p>El tablero de la interfaz vive en <code>/tablero</code> porque <code>/admin/</code> pertenece al panel de Django. Quien inicia sesión llega a su pantalla según su rol. Si la cuenta tiene el cambio de contraseña pendiente, cualquier ruta lleva a <code>/contrasena</code> hasta cambiarla. Las pantallas del operador y del tablero se descargan solo cuando se necesitan.</p>
+
+<h3 id="ui-estructura">Dónde van las vistas</h3>
+<p>Las pantallas viven dentro de su funcionalidad, en <code>views/</code>. Una vista corresponde a una ruta.</p>
+<pre><code>apps/web/src/
+  app/              router, marcos de página (layouts), proveedores
+  features/&lt;funcionalidad&gt;/
+    views/          pantallas
+    components/     piezas que solo usa esta funcionalidad
+    hooks/          consultas y lógica de la pantalla
+    api/            llamadas HTTP de esta funcionalidad
+  shared/           cliente de la API, sesión, mapa, etiquetas, componentes base
+  pwa/              cola de posiciones y pantalla encendida
+  styles/           CSS</code></pre>
+<p>Las vistas no llaman a la API directamente: usan los hooks de su carpeta. Cada carpeta <code>views/</code> tiene un <code>README.md</code> con el detalle.</p>
+
+<h3 id="ui-piezas">Cómo está hecha</h3>
+<table>
+<thead><tr><th>Pieza</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td>Cliente de la API<br><code>shared/api-client.ts</code></td><td>Una sola función para todas las peticiones. Añade el token, convierte los errores en <code>ApiError</code> con su <code>code</code> y los de red en <code>NetworkError</code>. Un <code>401</code> cierra la sesión local; un <code>403 password_change_required</code> marca la sesión para llevar a cambiar la contraseña.</td></tr>
+<tr><td>Sesión<br><code>shared/session.ts</code></td><td>Guarda la sesión en <code>localStorage</code> para no perderla al recargar, la cierra cuando vence y se sincroniza entre pestañas.</td></tr>
+<tr><td>Guardias de ruta</td><td><code>RequireRole</code> y <code>RequireSession</code>: sin sesión, <code>/entrar</code>; rol equivocado, la pantalla propia; cambio pendiente, <code>/contrasena</code>.</td></tr>
+<tr><td>Datos</td><td>TanStack Query. El estado de la zona, las unidades y el tablero se refrescan solos cada 10 s. No se repiten las peticiones que fallaron por un error del cliente (4xx).</td></tr>
+<tr><td>Mapa<br><code>shared/map/</code></td><td>Leaflet con teselas de OpenStreetMap e íconos propios (sin imágenes). Se carga bajo demanda. Se vuelve a enmarcar solo al cambiar de zona o aparecer el primer camión, para no pelear con quien mueve el mapa. Una posición sin vigencia se dibuja en gris.</td></tr>
+<tr><td>Tipos</td><td>Se generan desde el esquema OpenAPI de la API (<code>packages/contracts</code>). Si un campo cambia en el backend, la interfaz falla al compilar.</td></tr>
+<tr><td>Estilos</td><td>CSS plano, primero para celular. Botones de al menos 48 px, etiquetas en todos los campos, avisos con <code>role="alert"</code> o <code>role="status"</code>, y respeto de <code>prefers-reduced-motion</code>.</td></tr>
+<tr><td>Textos</td><td>Los estados de la API se traducen en <code>shared/labels.ts</code> (por ejemplo, <code>approaching</code> es &laquo;Próximo&raquo;).</td></tr>
+</tbody>
+</table>
+
+<h3 id="ui-ciudadania">Ciudadanía</h3>
+<ul>
+<li>Busca su colonia y la <strong>recuerda en el dispositivo</strong> (no se envía a ningún servidor).</li>
+<li>Ve el estado en palabras, la estimación (&laquo;~ 6 min&raquo; con la aclaración de que es aproximada), la barra de avance, cuánto hace de la última actualización y el horario de la ruta.</li>
+<li>Con el estado <code>no_signal</code> la pantalla dice desde cuándo no hay señal y a qué hora fue la última posición, y avisa que no se sabe dónde está el camión. Nunca presenta una posición vieja como actual.</li>
+<li>Antes de que inicie el recorrido todavía muestra el horario de la ruta.</li>
+<li>Si la colonia guardada ya no existe, vuelve a pedir una.</li>
+</ul>
+
+<h3 id="ui-operador">Vista del operador</h3>
+<ul>
+<li><strong>GPS.</strong> Sigue la ubicación con alta precisión mientras el recorrido está activo. Toma como máximo un punto cada 4 s.</li>
+<li><strong>Cola de posiciones.</strong> Cada punto entra primero a una cola local (<code>localStorage</code>, hasta 5000 puntos; si se llena se descartan los más viejos). Cada 5 s se envía un lote de hasta 500. <strong>Un punto solo sale de la cola cuando el servidor lo confirma</strong>, así que nada se pierde si cae la señal.</li>
+<li><strong>Errores al enviar.</strong> Sin red, sesión vencida, demasiadas peticiones o fallo del servidor: se conserva todo y se reintenta. Rechazos que el servidor nunca aceptará (<code>400</code>, <code>403</code>, <code>404</code>, <code>409</code>): se descarta ese lote para no atascar la cola.</li>
+<li><strong>Pausar y finalizar.</strong> Antes de hacerlo se envían los puntos pendientes, porque después el servidor ya no los aceptaría. Finalizar pide confirmación.</li>
+<li><strong>Pantalla encendida.</strong> Usa la API Wake Lock y la vuelve a pedir al regresar a la página. Si el navegador no la tiene o no la concede, muestra un aviso.</li>
+<li><strong>Permiso de ubicación denegado.</strong> Muestra un aviso con qué hacer.</li>
+<li>Muestra el estado del GPS, la precisión, cuándo se envió por última vez, cuántos puntos hay en cola y si hay conexión.</li>
+<li>Reportar una incidencia: tipo y nota opcional.</li>
+</ul>
+<div class="callout warn"><p><strong>Contexto seguro.</strong> La ubicación, la pantalla encendida y el service worker solo funcionan con HTTPS (o en <code>localhost</code>). En producción es obligatorio.</p></div>
+
+<h3 id="ui-tablero">Tablero de administración</h3>
+<p>Cuatro indicadores (recorridos activos, transmitiendo, sin señal, incidencias de hoy), la tabla de asignaciones de hoy con avance, última señal y estado, y un mapa con las unidades activas. Un enlace lleva al panel de Django para altas y ediciones.</p>
+
+<h3 id="ui-trazados">Trazado de la ruta</h3>
+<p>En <code>/tablero/rutas</code> el administrador ve cada ruta con su longitud y si tiene trazado. En el editor, un clic en el mapa agrega un punto al final, un punto se arrastra para moverlo y un clic sobre él lo selecciona para borrarlo con el botón &laquo;Eliminar el punto seleccionado&raquo; (no se usa el doble clic porque acerca el mapa y falla en pantallas táctiles). Las zonas de la ruta aparecen numeradas como guía. También se puede importar un GeoJSON (archivo o texto pegado), descargarlo, y se avisa si se intenta salir con cambios sin guardar. En el mapa público la línea se dibuja punteada.</p>
+<figure><img src="img/ui-trazado-editor.png" alt="Editor del trazado de la ruta Centro-Norte con 9 puntos" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Editor del trazado (el trazado de la captura es ilustrativo)</figcaption></figure>
+<h3 id="ui-animacion">Movimiento del camión en el mapa</h3>
+<p>La interfaz consulta la posición cada 10 s. Para que el camión no salte, el ícono se desliza en línea recta desde donde se muestra hasta la posición nueva durante esos mismos 10 s (<code>shared/map/LeafletMap.tsx</code>). Por eso lo que se ve va unos 10 s detrás de la posición real. Se evita deslizar y se coloca el ícono directo cuando el salto supera 1,5 km, cuando la unidad está sin señal o cuando el sistema pide reducir el movimiento (<code>prefers-reduced-motion</code>). El deslizamiento es en línea recta entre posiciones, no sigue las calles ni el trazado de la ruta. Aplica al mapa público y al del tablero.</p>
+<h3 id="ui-estilo">Estilo visual</h3>
+<p>Paleta de cuatro colores definida como variables CSS en <code>apps/web/src/styles/index.css</code>: malva <code>#744450</code> (encabezados, botones principales, estado activo, línea de la ruta), rosa <code>#A5656F</code> (bordes de botones secundarios y puntos de inicio del trazado), rosa claro <code>#DEB1B0</code> (bordes de avisos) y crema <code>#F7EEE5</code> (fondos suaves). Se usan además un tono más claro de crema para el fondo de página, un tinte intermedio para las líneas divisorias y un tinte por tipo de residuo en la guía. El rojo y el ámbar se conservan solo para errores y advertencias. El texto blanco sobre malva tiene un contraste de unos 7,8:1, calculado a partir de los valores de color; no se midió con una herramienta de accesibilidad.</p>
+<p>Los íconos de la barra, los botones y el mapa son texto o dibujos propios (el camión del mapa es un SVG), sin emoji decorativos. Se conservan los emoji que vienen como contenido editable de la guía de separación y de los tips.</p>
+<h3 id="ui-pwa">Aplicación instalable (PWA)</h3>
+<ul>
+<li><strong>Manifiesto:</strong> nombre, modo independiente, colores del proyecto e íconos de 192 y 512 px, más uno adaptable (<em>maskable</em>) para Android.</li>
+<li><strong>Service worker</strong> (Workbox, se actualiza solo): guarda la interfaz para abrir más rápido (unos 20 archivos, 560 KB). Las rutas <code>/api/</code>, <code>/admin/</code> y <code>/static/</code> nunca pasan por él.</li>
+<li><strong>Los datos de la API nunca se guardan en caché.</strong> Sin conexión, la interfaz abre y los datos muestran &laquo;No hay conexión&raquo; con la opción de reintentar; no se presentan datos viejos como actuales.</li>
+</ul>
+
+<h3 id="ui-tamano">Tamaño</h3>
+<p>Medido al construir: la aplicación base pesa unos 370 KB (116 KB comprimida), el mapa unos 150 KB (44 KB comprimida) y se descarga solo donde hace falta, la pantalla del operador unos 9 KB y el tablero unos 3 KB.</p>
+
+<h3 id="ui-mockups">Mockups originales</h3>
+<p>Los esqueletos de <code>docs/mockups/</code> sirvieron de guía. La interfaz real difiere en detalles: el tablero vive en <code>/tablero</code>, hay una pantalla de cambio de contraseña y una de puntos de acopio, y el mapa usa calles reales.</p>
+
+<h3 id="ui-pendiente">Pendiente</h3>
+<ul>
+<li>Probar en teléfonos Android reales, con GPS real, pantalla apagándose y señal intermitente.</li>
+<li>Política de contenido (CSP) en el servidor web.</li>
+<li>Revisión de accesibilidad con herramientas y con personas usuarias.</li>
+<li>Avisos web push (Fase 2).</li>
+</ul>
+</section>
+
+<section>
+<h2 id="entregables">11. Entregables del proyecto</h2>
+<table>
+<thead><tr><th>Entregable</th><th>Archivo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td>Propuesta del proyecto</td><td><a href="../propuesta_seguimiento_camion_basura.pdf"><code>docs/propuesta_seguimiento_camion_basura.pdf</code></a><br><code>docs/propuesta_seguimiento_camion_basura.tex</code></td><td>Documento formal en LaTeX: problema, objetivos, funcionamiento, funcionalidades, arquitectura sugerida, MVP, plan, recursos, guía ambiental, equipo de rastreo, seguridad e indicadores del piloto.</td></tr>
+<tr><td>Presentación técnica</td><td><a href="../presentacion_propuesta.pdf"><code>docs/presentacion_propuesta.pdf</code></a><br><code>docs/presentacion_propuesta.tex</code></td><td>Para un público técnico, con los mockups incluidos.</td></tr>
+<tr><td>Presentación para el cliente</td><td><a href="../presentacion_cliente.pdf"><code>docs/presentacion_cliente.pdf</code></a><br><code>docs/presentacion_cliente.tex</code></td><td>Sin lenguaje técnico: el problema, la idea, cómo lo vería cada persona, beneficios, piloto y lo que se necesita del municipio.</td></tr>
+<tr><td>Mockups</td><td><code>docs/mockups/*.html</code><br><code>docs/mockups/capturas/*.png</code></td><td>Siete pantallas: ciudadanía (escritorio y celular), operador, administración y tres de educación ambiental.</td></tr>
+<tr><td>Video de funcionamiento</td><td><a href="../../video/video_antes_despues.mp4"><code>video/video_antes_despues.mp4</code></a><br><code>video/antes-despues/</code></td><td>44 segundos, 1920×1080, historia &laquo;antes y después&raquo; con música y efectos de sonido (ElevenLabs). El proyecto HyperFrames está en la carpeta.</td></tr>
+<tr><td>Interfaz web</td><td><code>apps/web/</code></td><td>Aplicación web progresiva en React: mapa público, guía ambiental, vista del operador y tablero. Ver sección 10.</td></tr>
+<tr><td>Backend y API</td><td><code>apps/api/</code></td><td>Django con cinco módulos y 22 operaciones. Ver secciones 4 a 8.</td></tr>
+<tr><td>Esquema de la base de datos</td><td><a href="../../database/schema.sql"><code>database/schema.sql</code></a></td><td>Estructura limpia, con historial y huella. Ver sección 13.</td></tr>
+<tr><td>Esta documentación</td><td><code>docs/documentacion/index.html</code></td><td>Referencia única del proyecto, generada desde el código.</td></tr>
+<tr><td>Documento de arquitectura anterior</td><td><code>docs/arquitectura.md</code></td><td>Reemplazado por esta documentación. Se conserva como referencia histórica.</td></tr>
+</tbody>
+</table>
+<div class="callout"><p>Los datos de los mockups y del video (&laquo;Unidad 03&raquo;, &laquo;~12 min&raquo;, nombres) son ilustrativos.</p></div>
+</section>
+
+<section>
+<h2 id="operacion">12. Operación</h2>
+
+<h3 id="op-requisitos">Requisitos</h3>
+<ul>
+<li>Python 3.11 o superior.</li>
+<li>Node.js 22 y npm, para la interfaz web (probado con Node 22).</li>
+<li>Docker con Compose, para la base de datos de desarrollo. En producción, un PostgreSQL 16.</li>
+<li>Herramientas cliente de PostgreSQL (<code>createdb</code>, <code>dropdb</code>, <code>pg_dump</code>) para exportar el esquema.</li>
+</ul>
+
+<h3 id="op-inicio">Puesta en marcha en desarrollo</h3>
+<pre><code># 1. Base de datos (PostgreSQL 16 en el puerto 5433)
+docker compose up -d db
+
+# 2. Entorno de Python
+cd apps/api
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# 3. Configuración: copia la plantilla en la raíz y ajusta lo necesario
+cp -n ../../.env.example ../../.env   # -n: no sobrescribe un .env existente
+
+# 4. Base de datos y datos de demostración
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo        # imprime las contraseñas generadas
+
+# 5. Servidor
+.venv/bin/python manage.py runserver</code></pre>
+<p>El backend carga solo las variables del proyecto (<code>DJANGO_*</code>, <code>DATABASE_*</code>, <code>TIME_ZONE</code>, <code>STALE_*</code>, etc.) desde el <code>.env</code> de la raíz. Otras variables que haya en ese archivo se ignoran. Con el servidor en marcha: panel en <a href="http://127.0.0.1:8000/admin/">/admin/</a>, documentación de la API en <a href="http://127.0.0.1:8000/api/docs/">/api/docs/</a>.</p>
+<p><strong>Ver el sistema funcionar.</strong> Con el servidor en marcha, en otra terminal:</p>
+<pre><code>.venv/bin/python manage.py simulate_trip --reset --interval 1</code></pre>
+<p>Inicia el recorrido de <code>operador1</code> y mueve la unidad zona por zona, imprimiendo el estado de la última zona (en camino, próximo, en la zona, ya pasó) y la estimación. Mientras corre, <code>GET /api/public/zones/6/status</code> y <code>/api/public/units/active</code> muestran lo mismo que verá la interfaz.</p>
+
+<h3 id="op-interfaz">Interfaz web</h3>
+<pre><code>cd apps/web
+npm install
+npm run dev        # http://localhost:5173</code></pre>
+<p>El servidor de desarrollo reenvía <code>/api</code>, <code>/admin</code> y <code>/static</code> a la API en el puerto 8000, así que la interfaz y la API comparten origen y no hace falta CORS. Con el servidor de la API en marcha, abre <a href="http://localhost:5173/">http://localhost:5173</a>. El operador de demostración es <code>operador1</code>; las contraseñas las imprime <code>seed_demo</code>.</p>
+<table>
+<thead><tr><th>Comando (en <code>apps/web</code>)</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>npm run dev</code></td><td>Servidor de desarrollo con recarga automática.</td></tr>
+<tr><td><code>npm run typecheck</code></td><td>Revisa los tipos de TypeScript.</td></tr>
+<tr><td><code>npm run build</code></td><td>Revisa los tipos y genera la versión de producción en <code>dist/</code>, con el service worker.</td></tr>
+<tr><td><code>npm run preview</code></td><td>Sirve <code>dist/</code> para probar la versión de producción (puerto 4173 por defecto).</td></tr>
+<tr><td><code>npm run gen:api</code></td><td>Regenera los tipos desde el esquema OpenAPI. Hazlo cada vez que cambie la API.</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Variable (en <code>apps/web/.env</code>)</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>VITE_MAP_CENTER</code></td><td>Centro de México</td><td>Dónde se centra el mapa cuando todavía no hay zona ni camión, como <code>lat,lng</code>.</td></tr>
+<tr><td><code>VITE_API_TARGET</code></td><td><code>http://127.0.0.1:8000</code></td><td>A dónde reenvía el proxy de desarrollo.</td></tr>
+</tbody>
+</table>
+<p><strong>En producción</strong> el servidor web debe servir <code>dist/</code> y reenviar a <code>gunicorn</code> las rutas <code>/api/</code>, <code>/admin/</code> y <code>/static/</code>, desde el mismo dominio y con HTTPS. Cualquier otra ruta devuelve <code>index.html</code>, porque la navegación la resuelve la aplicación. El archivo <code>sw.js</code> no debe guardarse en caché para que las actualizaciones lleguen. Este reparto no se probó en un servidor real.</p>
+
+<h3 id="op-cuentas">Gestión de cuentas</h3>
+<p>Todo se hace desde el panel de Django (<code>/admin/</code>) con una cuenta de administrador.</p>
+<table>
+<thead><tr><th>Tarea</th><th>Cómo</th></tr></thead>
+<tbody>
+<tr><td>Crear una cuenta</td><td>Usuarios, &laquo;Añadir&raquo;: nombre de usuario, una contraseña inicial y el rol. La persona deberá cambiarla en su primer acceso. Entrega la contraseña en persona.</td></tr>
+<tr><td>Restablecer una contraseña</td><td>En la lista de usuarios, selecciona la cuenta y la acción &laquo;Restablecer contraseña (temporal)&raquo;. El panel muestra la contraseña una sola vez; no se guarda en claro. Cierra las sesiones de la persona y levanta el bloqueo.</td></tr>
+<tr><td>Desbloquear una cuenta</td><td>La acción &laquo;Desbloquear cuentas&raquo;, o vaciar el campo &laquo;Bloqueada hasta&raquo; en su ficha.</td></tr>
+<tr><td>Dar de baja</td><td>Desmarca &laquo;Activo&raquo; en su ficha. No se borra, porque sus recorridos deben conservarse.</td></tr>
+<tr><td>Crear un administrador</td><td>Rol &laquo;Administrador&raquo; (queda con acceso completo al panel), o <code>manage.py createsuperuser</code> desde el servidor.</td></tr>
+<tr><td>Administrador que olvidó su contraseña</td><td>Otro administrador la restablece, o <code>manage.py changepassword &lt;usuario&gt;</code>, el comando estándar de Django (no se probó en este proyecto).</td></tr>
+</tbody>
+</table>
+<p>Las cuentas de <code>seed_demo</code> no obligan a cambiar la contraseña, para poder probar la API directamente. Es solo para desarrollo.</p>
+
+<h3 id="op-trazado">Dibujar el trazado de una ruta</h3>
+<ol>
+<li>Entrar como administrador y abrir <code>/tablero/rutas</code>, y luego la ruta.</li>
+<li>Hacer clic en el mapa siguiendo las calles, o importar un GeoJSON hecho en otra herramienta (por ejemplo geojson.io o QGIS) con una sola línea.</li>
+<li>Pulsar &laquo;Guardar trazado&raquo;. La ciudadanía lo ve en unos minutos (caché de 5 minutos).</li>
+</ol>
+<h3 id="op-variables">Variables de entorno</h3>
+<table>
+<thead><tr><th>Variable</th><th>Obligatoria</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>DJANGO_DEBUG</code></td><td>No</td><td><code>false</code></td><td><code>true</code> solo en desarrollo: habilita las herramientas de desarrollo, la documentación de la API y una base SQLite si falta <code>DATABASE_URL</code>.</td></tr>
+<tr><td><code>DJANGO_SECRET_KEY</code></td><td>En producción</td><td></td><td>Al menos 32 caracteres y distinta del valor de ejemplo.</td></tr>
+<tr><td><code>DJANGO_ALLOWED_HOSTS</code></td><td>En producción</td><td><code>localhost,127.0.0.1</code></td><td>Dominios que atiende la aplicación, separados por comas.</td></tr>
+<tr><td><code>DJANGO_BEHIND_PROXY</code></td><td>No</td><td><code>false</code></td><td>Confiar en <code>X-Forwarded-Proto</code> del proxy que termina TLS.</td></tr>
+<tr><td><code>DJANGO_SSL_REDIRECT</code></td><td>No</td><td><code>true</code> en producción</td><td>Redirigir HTTP a HTTPS.</td></tr>
+<tr><td><code>DJANGO_HSTS_SECONDS</code></td><td>No</td><td><code>31536000</code></td><td>Duración de HSTS.</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td>En producción</td><td>SQLite (solo desarrollo)</td><td>Por ejemplo <code>postgres://usuario:clave@host:5432/base</code>.</td></tr>
+<tr><td><code>TIME_ZONE</code></td><td>No</td><td><code>America/Mexico_City</code></td><td>Zona horaria del municipio. Define qué es &laquo;hoy&raquo;.</td></tr>
+<tr><td><code>TOKEN_TTL_HOURS</code></td><td>No</td><td><code>12</code></td><td>Vigencia de una sesión.</td></tr>
+<tr><td><code>STALE_AFTER_SECONDS</code></td><td>No</td><td><code>90</code></td><td>Sin señal más de este tiempo: la posición ya no es vigente.</td></tr>
+<tr><td><code>APPROACHING_WITHIN_ZONES</code></td><td>No</td><td><code>2</code></td><td>Cuántas zonas antes se considera &laquo;próximo&raquo;.</td></tr>
+<tr><td><code>POSITION_MAX_AGE_SECONDS</code></td><td>No</td><td><code>86400</code></td><td>Antigüedad máxima de una posición aceptada.</td></tr>
+<tr><td><code>POSITION_MAX_FUTURE_SECONDS</code></td><td>No</td><td><code>60</code></td><td>Tolerancia para relojes adelantados.</td></tr>
+<tr><td><code>LOGIN_MAX_FAILURES</code></td><td>No</td><td><code>5</code></td><td>Intentos fallidos seguidos que bloquean una cuenta.</td></tr>
+<tr><td><code>LOGIN_LOCKOUT_MINUTES</code></td><td>No</td><td><code>15</code></td><td>Duración del bloqueo.</td></tr>
+<tr><td><code>THROTTLE_ANON</code>, <code>THROTTLE_USER</code>, <code>THROTTLE_LOGIN</code></td><td>No</td><td><code>120/min</code>, <code>600/min</code>, <code>30/min</code></td><td>Límites de peticiones por IP. El último aplica al inicio y al cambio de contraseña.</td></tr>
+<tr><td><code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code></td><td>Fase 2</td><td></td><td>Claves de los avisos web push.</td></tr>
+</tbody>
+</table>
+
+<h3 id="op-comandos">Comandos útiles</h3>
+<table>
+<thead><tr><th>Comando</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>manage.py migrate</code></td><td>Aplica las migraciones.</td></tr>
+<tr><td><code>manage.py makemigrations --check</code></td><td>Falla si un modelo cambió sin migración.</td></tr>
+<tr><td><code>manage.py createsuperuser</code></td><td>Crea un administrador.</td></tr>
+<tr><td><code>manage.py purge_old_positions --days N [--dry-run]</code></td><td>Borra el historial de posiciones más viejo que N días.</td></tr>
+<tr><td><code>manage.py spectacular --file esquema.yml --validate</code></td><td>Genera y valida el esquema OpenAPI.</td></tr>
+<tr><td><code>manage.py check --deploy</code></td><td>Revisa la configuración de producción.</td></tr>
+<tr><td><code>manage.py seed_demo</code></td><td>Datos de demostración (solo con <code>DJANGO_DEBUG=true</code>).</td></tr>
+<tr><td><code>manage.py simulate_trip</code></td><td>Simula un camión (solo con <code>DJANGO_DEBUG=true</code>).</td></tr>
+<tr><td><code>database/export_schema.sh [--check]</code></td><td>Regenera o comprueba el esquema SQL.</td></tr>
+<tr><td><code>apps/api/.venv/bin/python docs/documentacion/build.py</code></td><td>Regenera esta documentación.</td></tr>
+</tbody>
+</table>
+
+<h3 id="op-produccion">Producción</h3>
+<pre><code>export DJANGO_DEBUG=false
+export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+export DJANGO_ALLOWED_HOSTS=ejemplo.mx
+export DJANGO_BEHIND_PROXY=true
+export DATABASE_URL=postgres://usuario:clave@host:5432/trackertrash
+
+python manage.py migrate
+python manage.py collectstatic --noinput
+gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
+<ul>
+<li>Un servidor web (nginx u otro) delante, con TLS, que envíe <code>X-Forwarded-Proto: https</code> y sirva <code>staticfiles/</code>.</li>
+<li>La tarea de conservación con <code>cron</code>. Ver <code>apps/api/jobs/README.md</code>.</li>
+<li>Copia de seguridad diaria de la base de datos, y antes de cada migración en producción.</li>
+<li>Vigilar que alguna unidad activa siga reportando: si ninguna lo hace durante unos minutos, avisar.</li>
+</ul>
+<div class="callout warn"><p>Lo anterior se probó en local (arranque con <code>gunicorn</code> y tres procesos, redirección a HTTPS, esquema oculto, cabeceras de seguridad). <strong>No se ha desplegado en un servidor real.</strong></p></div>
+</section>
+
+<section>
+<h2 id="basedatos">13. Base de datos y trazabilidad</h2>
+<p>La carpeta <code>database/</code> guarda el <strong>esquema limpio</strong> de PostgreSQL para saber qué estructura tiene el sistema hoy y cómo ha cambiado.</p>
+<table>
+<thead><tr><th>Archivo</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td><a href="../../database/schema.sql"><code>database/schema.sql</code></a></td><td>Estructura completa: tablas, claves, restricciones e índices. Sin datos.</td></tr>
+<tr><td><code>database/schema.sha256</code></td><td>Huella del esquema. Si cambia, el esquema cambió.</td></tr>
+<tr><td><a href="../../database/CHANGELOG.md"><code>database/CHANGELOG.md</code></a></td><td>Historial: qué se cambió, por qué y en qué migración.</td></tr>
+<tr><td><code>database/export_schema.sh</code></td><td>Regenera <code>schema.sql</code> desde las migraciones, o comprueba que sigue al día con <code>--check</code>.</td></tr>
+<tr><td><code>database/README.md</code></td><td>Instrucciones y convenciones.</td></tr>
+</tbody>
+</table>
+
+<h3>De dónde sale el esquema</h3>
+<p>La fuente de verdad son los <strong>modelos de Django</strong>. Las migraciones crean la base de datos real. <code>schema.sql</code> se <strong>genera</strong>: se aplican todas las migraciones en una base temporal vacía, se vuelca solo la estructura y se limpia (sin comentarios de volcado, sin propietarios y sin marcas internas del servidor). Por eso <strong>no se edita a mano</strong>.</p>
+
+<h3>Cómo hacer un cambio</h3>
+<ol>
+<li>Edita el modelo en <code>apps/api/modules/&lt;módulo&gt;/models.py</code>.</li>
+<li>Genera la migración: <code>python manage.py makemigrations &lt;módulo&gt;</code>, y revísala.</li>
+<li>Aplícala en desarrollo: <code>python manage.py migrate</code>.</li>
+<li>Regenera el esquema: <code>database/export_schema.sh</code>.</li>
+<li>Anota el cambio en <code>database/CHANGELOG.md</code>: fecha, motivo y migración.</li>
+<li>Haz commit de todo junto: modelo, migración, <code>schema.sql</code>, <code>schema.sha256</code> y <code>CHANGELOG.md</code>.</li>
+<li>Regenera esta documentación.</li>
+</ol>
+<p><code>database/export_schema.sh --check</code> falla si el esquema guardado ya no coincide con las migraciones, por ejemplo si alguien cambió un modelo y olvidó regenerarlo.</p>
+<p>Antes de aplicar una migración en producción se respalda la base de datos.</p>
+</section>
+
+<section>
+<h2 id="verificacion">14. Verificación</h2>
+<div class="callout warn"><p><strong>Todavía no hay pruebas automatizadas.</strong> Lo siguiente se comprobó a mano contra un PostgreSQL 16 real y el servidor en marcha. Escribir una suite automatizada es una tarea pendiente (sección 2).</p></div>
+
+<h3>Lo que se comprobó</h3>
+<table>
+<thead><tr><th>Área</th><th>Qué se verificó</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Base de datos</td><td>Las migraciones se aplican en PostgreSQL 16. <code>makemigrations --check</code> no detecta cambios pendientes.</td><td>Correcto</td></tr>
+<tr><td>Esquema SQL</td><td>Carga sin errores en una base vacía (25 tablas). <code>export_schema.sh --check</code> confirma que coincide con las migraciones.</td><td>Correcto</td></tr>
+<tr><td>API</td><td>El esquema OpenAPI se genera y valida sin advertencias (22 operaciones).</td><td>Correcto</td></tr>
+<tr><td>Flujo del operador</td><td>Inicio de sesión, ruta asignada, iniciar, enviar posiciones, pausar, reanudar, reportar incidencia y finalizar.</td><td>Correcto</td></tr>
+<tr><td>Consulta pública</td><td>Búsqueda de zona, estado de zona, unidades activas, guía, tips y puntos de acopio, sin sesión.</td><td>Correcto</td></tr>
+<tr><td>Estimaciones</td><td>Antes de iniciar: 6, 24 y 36 minutos a las zonas 1, 4 y 6. Tras alcanzar la zona 3: 6 y 18 minutos a las zonas 4 y 6.</td><td>Valores esperados</td></tr>
+<tr><td>Avance por zonas</td><td>Una posición que salta de fuera de la ruta a la zona 3 deja las zonas 1 y 2 como &laquo;ya pasó&raquo;, la 3 &laquo;en la zona&raquo; y las demás &laquo;en camino&raquo; o &laquo;próximo&raquo;.</td><td>Correcto</td></tr>
+<tr><td>Falta de señal</td><td>Diez minutos después, las zonas sin alcanzar pasan a &laquo;sin señal&raquo;, la ya pasada sigue como &laquo;ya pasó&raquo; y el mapa marca la posición como no vigente.</td><td>Correcto</td></tr>
+<tr><td>Validación de posiciones</td><td>Se rechazan posiciones del futuro y muy viejas; un valor fuera de rango da <code>400</code>; un lote vacío da <code>400</code>; reenviar el mismo lote no duplica filas.</td><td>Correcto</td></tr>
+<tr><td>Transiciones</td><td>Pausar un recorrido ya pausado, finalizar uno finalizado, o iniciar uno finalizado, dan <code>409</code>. Enviar posiciones en pausa da <code>409</code>.</td><td>Correcto</td></tr>
+<tr><td>Permisos</td><td>Sin sesión: <code>401</code>. Un operador no entra al tablero (<code>403</code>); un administrador no opera (<code>403</code>); un operador no toca el recorrido de otro (<code>403</code>); sin asignación: <code>404</code>.</td><td>Correcto</td></tr>
+<tr><td>Límite de peticiones</td><td>35 intentos seguidos de inicio de sesión desde una IP: 30 responden <code>401</code> y los 5 siguientes <code>429</code>.</td><td>Correcto</td></tr>
+<tr><td>Sesión: huella del token</td><td>El token en claro no está en la base de datos; solo hay una fila con su huella SHA-256.</td><td>Correcto</td></tr>
+<tr><td>Sesión: vencimiento y baja</td><td>Una sesión de hace 13 horas responde <code>401</code> y se borra. Una cuenta desactivada con sesión abierta responde <code>401</code> y no puede iniciar sesión. Iniciar sesión borra las sesiones vencidas de otros usuarios. Cabeceras mal formadas y esquemas distintos de <code>Token</code> responden <code>401</code>.</td><td>Correcto</td></tr>
+<tr><td>Cambio de contraseña obligatorio</td><td>Una cuenta nueva recibe <code>403 password_change_required</code> en las rutas de operador. Cambiar la contraseña la libera, entrega un token nuevo y deja inservible el anterior.</td><td>Correcto</td></tr>
+<tr><td>Cambio de contraseña: errores</td><td>Contraseña actual incorrecta, nueva igual a la actual, nueva corta, nueva muy común o solo numérica: todas dan <code>400</code> con el motivo. Sin sesión: <code>401</code>. La contraseña vieja deja de servir.</td><td>Correcto</td></tr>
+<tr><td>Bloqueo por cuenta</td><td>5 fallos bloquean 15 minutos y la contraseña correcta sigue rechazada (<code>429 locked</code>). Pasado el tiempo, el acceso funciona y el contador vuelve a cero. Tres fallos, un acierto y tres fallos no bloquean. Un usuario inexistente sigue dando el <code>401</code> genérico.</td><td>Correcto</td></tr>
+<tr><td>Panel de administración</td><td>El administrador entra y ve todas las secciones; el operador no entra. El alta de usuarios funciona y rechaza contraseñas débiles; la cuenta nueva debe cambiar su contraseña y un operador nuevo no es del equipo del panel. La acción de restablecer muestra la contraseña temporal una vez, cierra sesiones, limpia fallos, deja registro sin la contraseña y no se puede aplicar a uno mismo. La acción de desbloquear funciona. 5 fallos en <code>/admin/login/</code> bloquean la cuenta.</td><td>Correcto</td></tr>
+<tr><td>Configuración</td><td>En producción, la aplicación no arranca sin <code>DJANGO_SECRET_KEY</code>, con una clave de ejemplo, ni sin <code>DATABASE_URL</code>.</td><td>Correcto</td></tr>
+<tr><td>Producción en local</td><td><code>gunicorn</code> con 3 procesos: redirige a HTTPS sin la cabecera del proxy, responde con ella, oculta el esquema y la documentación y envía las cabeceras de seguridad.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: ciudadanía</td><td>Buscar una colonia y ver &laquo;Aún no inicia&raquo; con el horario de la ruta y el aviso de que la hora es una estimación. La colonia se recuerda al recargar. Con el camión en marcha: &laquo;Próximo&raquo;, &laquo;~ 6 min&raquo; y el camión en el mapa. Tras finalizar: &laquo;Ya pasó&raquo;.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: guardias de ruta</td><td>Sin sesión, <code>/operador</code>, <code>/tablero</code> y <code>/contrasena</code> llevan a <code>/entrar</code>. Un operador no entra al tablero y un administrador no entra a la pantalla de operador.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: operador</td><td>Contraseña incorrecta; ver su ruta y turno; iniciar el recorrido; el GPS simulado envía y las posiciones llegan a la base; al llegar a la zona 3 el avance pasa a &laquo;3 de 6&raquo; con la siguiente zona; pausar y reanudar; reportar una incidencia; finalizar con confirmación. La base de datos refleja cada acción.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: pérdida de conexión</td><td>Con el navegador sin conexión, las posiciones se acumulan en la cola y la pantalla lo dice; no llega nada al servidor. Al volver la conexión se envían todas y la cola queda en cero.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: administración</td><td>El tablero muestra los indicadores, la fila del recorrido con operador, avance y estado, y el camión en el mapa con zoom cercano.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: cuentas</td><td>Una cuenta nueva solo llega a la pantalla de cambio de contraseña. Se rechazan la contraseña numérica y las dos que no coinciden, con el motivo. La válida entra a la aplicación. Salir cierra la sesión y la temporal ya no sirve. Cinco fallos bloquean la cuenta y la pantalla lo explica.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: guía ambiental</td><td>Las cuatro categorías con sus ejemplos, el tip del día con filtro por tema, los puntos de acopio, las pestañas y la página para rutas inexistentes.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: PWA (versión de producción)</td><td>El manifiesto, sus tres íconos y el ícono adaptable existen. El service worker se registra y activa. La caché guarda la interfaz y ninguna ruta de la API, tampoco después de consultarla. Sin conexión abre la interfaz y los datos muestran &laquo;No hay conexión&raquo; en lugar de datos viejos.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: texto con código</td><td>A una unidad se le puso el nombre <code>&lt;img src=x onerror=…&gt;</code>. El mapa y la tarjeta de estado lo muestran como texto literal y no se ejecuta nada. Esto corrigió un defecto: Leaflet interpreta como HTML el texto de las etiquetas.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: errores del navegador</td><td>Ningún error de consola ni de página durante toda la corrida.</td><td>Correcto</td></tr>
+<tr><td>Instalación</td><td>Un entorno nuevo se instala desde <code>requirements.txt</code> e importa los paquetes.</td><td>Correcto</td></tr>
+<tr><td>Conservación</td><td><code>purge_old_positions</code> borra una posición de hace 40 días con <code>--days 30</code> y conserva las recientes.</td><td>Correcto</td></tr>
+<tr><td>Simulación</td><td><code>simulate_trip</code> recorre la ruta: en camino, próximo, en la zona y, al finalizar, ya pasó.</td><td>Correcto</td></tr>
+</tbody>
+</table>
+
+<p>Las pruebas de la interfaz las ejecutó un guion con Chrome sin interfaz gráfica y <code>puppeteer-core</code>, contra la API y una base PostgreSQL reales. <strong>Ese guion no forma parte del repositorio</strong> (tampoco es una suite automatizada): se usó para verificar y se descartó. Al probar se encontró y corrigió un defecto: el mapa del tablero no se acercaba al camión cuando se recreaba, y quedaba mostrando todo el país.</p>
+
+<h3>Movimiento del camión</h3>
+<ul>
+<li>En el navegador de pruebas, con un recorrido simulado (una posición cada 5 s) y el mapa fijo, se leyó la posición del ícono cada segundo durante 26 s: tomó 20 posiciones distintas y cambió en 19 de 25 intervalos, sin errores en consola. Es una comprobación de que el ícono se mueve de forma continua, no una medida de la suavidad percibida.</li>
+<li>No se midió el consumo de batería ni de CPU en un teléfono, ni se probó con muchas unidades a la vez.</li>
+<li>No se comprobó visualmente el caso de reducir movimiento ni el salto mayor a 1,5 km.</li>
+</ul>
+<h3>Cambio de paleta</h3>
+<ul>
+<li>Se revisó en el navegador de pruebas (capturas nuevas del mapa público, la guía, el operador, el tablero y el editor del trazado). Sin errores en consola. Comprobación de tipos y compilación correctas.</li>
+<li>Los contrastes se calcularon a mano con la fórmula de WCAG; no se pasó una herramienta de accesibilidad. Los colores son una estimación a partir de la imagen de la paleta, no de un archivo con valores exactos.</li>
+<li>Los mockups HTML, las presentaciones y la propuesta en LaTeX conservan la paleta verde anterior.</li>
+</ul>
+<h3>Trazado de la ruta</h3>
+<ul>
+<li>API: 46 comprobaciones del formato, los límites y los permisos (administrador sí; operador y ciudadanía no escriben).</li>
+<li>Interfaz, en un navegador de pruebas: lista de rutas, agregar y deshacer puntos, seleccionar y eliminar, arrastrar, importar un GeoJSON inválido (muestra el error) y uno válido, guardar (la base guarda 4 coordenadas), recargar, línea en el mapa público y operador sin acceso a esas pantallas. Sin errores en consola.</li>
+<li>Con el trazado borrado, la API ya no lo devuelve, pero el navegador puede seguir dibujando el anterior hasta 5 minutos por el caché.</li>
+<li>No se probó en un teléfono ni con pantallas táctiles reales, ni con trazados de miles de puntos en equipos modestos. Como el resto de las comprobaciones de la interfaz, el guion no forma parte del repositorio.</li>
+<li>Los trazados de las capturas se pusieron a mano para ilustrar y no siguen exactamente las calles.</li>
+</ul>
+<h3>Lo que no se ha verificado</h3>
+<ul>
+<li>Pruebas automatizadas: no existen.</li>
+<li>Carga y concurrencia: no se midió con muchos camiones ni muchas visitas.</li>
+<li>Despliegue en un servidor real.</li>
+<li>Comportamiento con teléfonos reales: pantalla encendida en Android, cobertura de datos y precisión del GPS.</li>
+<li>La interfaz en teléfonos Android reales: GPS real, pantalla que se apaga, señal intermitente y plan de datos.</li>
+<li>La interfaz en Firefox, Safari y navegadores de iPhone. Las pruebas usaron Chrome sin interfaz gráfica, con ubicación y conexión simuladas.</li>
+<li>La pantalla encendida (Wake Lock): el navegador de pruebas no la tiene, así que se comprobó que la interfaz avisa cuando falta, pero no que funcione. En las capturas de la documentación se simuló solo para mostrar la pantalla sin el aviso.</li>
+<li>Accesibilidad con herramientas ni con personas usuarias. Se usaron etiquetas, roles y tamaños táctiles, sin una auditoría.</li>
+<li>Las teselas del mapa necesitan internet. No se probó el comportamiento si OpenStreetMap limita las peticiones.</li>
+<li>La recuperación de contraseña por correo, que no existe.</li>
+<li>El comando <code>manage.py changepassword</code> con este modelo de usuario.</li>
+<li>Un ataque real contra el inicio de sesión: no hay auditoría externa ni prueba de penetración.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="decisiones">15. Decisiones</h2>
+<h3>Tomadas</h3>
+<table>
+<thead><tr><th>Decisión</th><th>Elegido</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td>Estilo de arquitectura</td><td>Monolito modular</td><td>Carga pequeña, requisitos cambiantes y mantenimiento por el municipio.</td></tr>
+<tr><td>Backend</td><td>Python con Django y Django REST Framework</td><td>Trae usuarios, permisos, migraciones y un panel de administración ya hechos.</td></tr>
+<tr><td>Base de datos</td><td>PostgreSQL 16</td><td>Restricciones parciales y diferidas, tipos de fecha con zona horaria y madurez.</td></tr>
+<tr><td>Equipo de rastreo</td><td>Teléfono Android del municipio por camión</td><td>Sin comprar rastreadores. Los dispositivos tipo etiqueta Bluetooth (AirTag y similares) no sirven: no tienen datos propios y su posición no se puede leer desde un sistema propio.</td></tr>
+<tr><td>Última posición</td><td>Tabla <code>last_positions</code></td><td>Varios procesos de <code>gunicorn</code> deben mostrar lo mismo; evita depender de Redis.</td></tr>
+<tr><td>Actualización del mapa</td><td>Consulta cada 10 s</td><td>Suficiente para el piloto y más simple que conexiones abiertas.</td></tr>
+<tr><td>Tip del día</td><td>Se calcula con la fecha</td><td>Sin tarea programada ni estado.</td></tr>
+<tr><td>Interfaz</td><td>React, TypeScript y Vite; CSS plano; Leaflet sin envoltorio; TanStack Query; React Router</td><td>Pocas dependencias y herramientas muy usadas. Leaflet se usa directo para no depender de una capa extra que complique las actualizaciones.</td></tr>
+<tr><td>Versión de TypeScript</td><td>5.9, no la 7</td><td><code>openapi-typescript</code> necesita la interfaz del compilador de la versión 5. Se revisa al actualizar.</td></tr>
+<tr><td>Interfaz y API en el mismo origen</td><td>Un proxy en desarrollo; el servidor web en producción</td><td>No hace falta CORS, y el token no viaja entre dominios.</td></tr>
+<tr><td>Rutas del personal</td><td><code>/entrar</code>, <code>/contrasena</code>, <code>/operador</code>, <code>/tablero</code></td><td><code>/admin/</code> es del panel de Django. Un mismo inicio de sesión sirve a operador y administrador.</td></tr>
+<tr><td>Token en el navegador</td><td><code>localStorage</code></td><td>El teléfono del operador no debe perder la sesión al recargar. Compromiso en la sección 9.</td></tr>
+<tr><td>Colonia de la ciudadanía</td><td>Se recuerda solo en el dispositivo</td><td>Evita buscarla cada vez sin guardar nada en el servidor.</td></tr>
+<tr><td>Sesión de la API</td><td>Token propio guardado solo como huella SHA-256</td><td>El token de Django REST Framework se guarda en texto plano: quien leyera la base de datos podría usarlo.</td></tr>
+<tr><td>Niveles de rol</td><td>Operador (solo API) y administrador (panel completo)</td><td>Simple para el piloto. Un nivel intermedio exigiría un sistema de permisos por grupo.</td></tr>
+<tr><td>Alta de cuentas</td><td>Solo por un administrador, con contraseña temporal y cambio obligatorio</td><td>No hay ciudadanos con cuenta y los operadores son personal conocido.</td></tr>
+<tr><td>Recuperación de contraseña</td><td>Operadores: restablecimiento por un administrador. Administradores: otro administrador o línea de comandos; correo cuando exista SMTP</td><td>Los operadores probablemente no tienen correo y no se paga SMS.</td></tr>
+<tr><td>Bloqueo de cuentas</td><td>5 fallos seguidos, 15 minutos, por cuenta</td><td>El límite por IP solo no basta. Compromiso conocido: ver sección 9.</td></tr>
+<tr><td>Límite por IP en el inicio de sesión</td><td>30 por minuto</td><td>Varios operadores pueden compartir la IP de una red móvil; el bloqueo por cuenta cubre el resto.</td></tr>
+<tr><td>Panel de administración</td><td>El de Django, más un tablero propio</td><td>Cubre altas y ediciones sin escribir pantallas.</td></tr>
+<tr><td>Esquema de la base</td><td>Generado desde las migraciones, en <code>database/</code></td><td>Trazabilidad sin riesgo de que el archivo y la base se desvíen.</td></tr>
+<tr><td>Trazado de la ruta</td><td>GeoJSON en una columna JSONB de la ruta; dibujo manual incluido</td><td>Es un dato por ruta que solo se lee entero. Evita una tabla de puntos y el dibujo manual no depende de un proveedor externo. Dibujar líneas rectas entre zonas se descartó por no ser fiel a las calles.</td></tr>
+<tr><td>Cálculo automático de rutas</td><td>Módulo opcional con costo aparte, no construido</td><td>Depende de un proveedor externo con costo y condiciones de uso. Ver sección 4.</td></tr>
+<tr><td>Trazado en su propio endpoint con caché de 5 minutos</td><td>En lugar de incluirlo en el estado de la zona</td><td>Ese estado se consulta cada 10 s; el trazado cambia casi nunca.</td></tr>
+</tbody>
+</table>
+
+<h3>Abiertas</h3>
+<table>
+<thead><tr><th>Decisión</th><th>Opciones</th><th>Qué la define</th></tr></thead>
+<tbody>
+<tr><td>Recolección diferenciada por día</td><td>Sí o no</td><td>Si el municipio recolecta por tipo de residuo. Define si se muestra &laquo;hoy se recolecta orgánica&raquo;. La API aún no lo modela.</td></tr>
+<tr><td>Ubicación exacta o avance por zona</td><td>Exacta o aproximada</td><td>Decisión del municipio. Hoy el mapa público muestra la posición exacta.</td></tr>
+<tr><td>Plazo de conservación del historial</td><td>Meses</td><td>El municipio. Se aplica con <code>purge_old_positions --days N</code>.</td></tr>
+<tr><td>Quién paga el plan de datos de los teléfonos</td><td>Municipio u operador</td><td>El municipio, según la propuesta; falta confirmar.</td></tr>
+<tr><td>Tiempo real</td><td>Consulta cada 10 s o SSE</td><td>Resultado del piloto. SSE exigiría ASGI.</td></tr>
+<tr><td>Mapa de fondo</td><td>OpenStreetMap o proveedor de pago</td><td>Volumen de visitas y condiciones de uso.</td></tr>
+<tr><td>Proveedor de cálculo de rutas</td><td>OSRM propio, OpenRouteService u otro</td><td>Solo si el municipio contrata el módulo opcional. Costo, límites y condiciones de uso por verificar.</td></tr>
+<tr><td>Fluidez del camión en el mapa</td><td>Animar entre posiciones, consultar más seguido o tiempo real (SSE)</td><td>Ya se desliza el ícono entre posiciones (retraso de unos 10 s, en línea recta). Falta decidir si basta o si se pasa a consultas más seguidas o a SSE, que exige ASGI. Se decide con el piloto.</td></tr>
+<tr><td>Servidor de correo (SMTP)</td><td>Existe o no</td><td>Define si los administradores pueden recuperar su contraseña por enlace.</td></tr>
+<tr><td>Segundo factor para administradores</td><td>Sí (TOTP) o no</td><td>Antes de abrir el sistema a todo el municipio.</td></tr>
+<tr><td>Política de contenido (CSP)</td><td>Qué orígenes se permiten</td><td>Se define al desplegar. Debe permitir las teselas del mapa.</td></tr>
+<tr><td>Servidor de teselas del mapa</td><td>OpenStreetMap, contratado o propio</td><td>El volumen de visitas y su política de uso. Con mucho tráfico no se debe usar el servidor público.</td></tr>
+<tr><td>Soporte de iPhone para el operador</td><td>Sí o no</td><td>Apple limita la ubicación en segundo plano y la pantalla encendida. Hoy se asume Android.</td></tr>
+<tr><td>Duración de la sesión del operador</td><td>12 h fijas, o renovarla</td><td>La duración real de los turnos. Un turno más largo cortaría el envío de posiciones; la interfaz debe volver a pedir la contraseña sin perder las posiciones guardadas.</td></tr>
+<tr><td>Directorio de usuarios del municipio</td><td>Cuentas propias o inicio de sesión único</td><td>Si el municipio ya usa Microsoft 365, Google Workspace o LDAP.</td></tr>
+<tr><td>Contadores de límites compartidos</td><td>Por proceso o Redis</td><td>Si se necesita un límite exacto.</td></tr>
+<tr><td>Nombre y datos reales</td><td>Rutas, zonas y horarios</td><td>Levantamiento con servicios públicos. Hoy hay datos de demostración.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2 id="cambios">16. Registro de cambios</h2>
+<p>Las más recientes primero. Se edita en <code>docs/documentacion/changelog.json</code>. El historial de la base de datos está aparte, en <code>database/CHANGELOG.md</code>.</p>
+<div class="release"><h3>Versión 0.4.2 <span class="muted">· 2026-12-29</span></h3>
+<p><strong>Camión con movimiento fluido</strong></p><ul>
+<li>El ícono del camión se desliza hasta su posición nueva en 10 s en lugar de saltar cada vez que llega una consulta. Aplica al mapa público y al del tablero. Sin cambios en la API ni en la base de datos.</li>
+<li>Con el costo de mostrar el camión unos 10 s atrás de su posición real. Va en línea recta entre dos puntos. Se omite el deslizamiento si el salto supera 1,5 km, si la unidad está sin señal o si el sistema pide reducir el movimiento.</li>
+<li>Los marcadores se conservan entre actualizaciones en lugar de recrearse.</li>
+</ul></div>
+<div class="release"><h3>Versión 0.4.1 <span class="muted">· 2026-12-29</span></h3>
+<p><strong>Paleta de color nueva</strong></p><ul>
+<li>La interfaz usa una paleta malva, rosa y crema (ver <a href="#ui-estilo">Estilo visual</a>), con colores definidos como variables CSS. Se actualizaron el ícono de la aplicación, el favicon y el color del tema.</li>
+<li>Se quitaron los emoji decorativos de la barra, los botones y el mapa. El camión del mapa pasó a ser un dibujo SVG propio. Los avisos ya no llevan una franja de color a la izquierda y las etiquetas y botones tienen esquinas menos redondeadas.</li>
+<li>Se quitaron comentarios que repetían el código y las líneas decorativas de separación en <code>settings.py</code> y en el CSS.</li>
+<li>Se corrigió un comentario que decía que un punto cada 5 a 10 s hace fluido el mapa: con el cálculo cada 10 s el camión se ve a saltos (ver decisiones abiertas en la sección 15).</li>
+<li>Capturas de la documentación rehechas con la nueva paleta.</li>
+</ul></div>
+<div class="release"><h3>Versión 0.4.0 <span class="muted">· 2026-12-18</span></h3>
+<p><strong>Trazado de la ruta en el mapa</strong></p><ul>
+<li>Cada ruta puede tener un trazado (GeoJSON LineString en <code>routes.path</code>). Se dibuja en el mapa público.</li>
+<li>Edición por administradores en <code>/tablero/rutas</code>: dibujar con clics, mover, borrar puntos, importar y descargar GeoJSON.</li>
+<li>API: <code>GET /public/routes/{id}/path</code> (caché de 5 minutos) y, para administradores, <code>GET /admin/routes</code>, <code>GET /admin/routes/{id}</code> y <code>PUT /admin/routes/{id}/path</code>. El estado de la zona incluye <code>route_id</code> y <code>route_name</code>. La API pasa a 22 operaciones.</li>
+<li>Esquema de la base de datos 0.3.0: columna <code>routes.path</code> (migración <code>fleet.0002_route_path</code>).</li>
+<li>La función de distancia se movió a <code>shared/geo.py</code> para que Flota y Seguimiento la compartan.</li>
+<li>Diseñado, no construido: módulo opcional <code>routing</code> para calcular el trazado automáticamente, con costo adicional (sección 4).</li>
+<li>Verificado con 46 comprobaciones de la API y un guion en un navegador de pruebas. Sin pruebas en teléfonos reales.</li>
+</ul></div>
+<div class="release"><h3>Versión 0.3.0 <span class="muted">· 2026-12-17</span></h3>
+<p><strong>Interfaz web (PWA)</strong></p><ul>
+<li>Interfaz web en React, TypeScript y Vite: mapa público con estado y estimación de la zona, guía de separación, tips, puntos de acopio, inicio de sesión, cambio de contraseña, vista del operador y tablero de administración.</li>
+<li>Vista del operador: GPS, cola local de posiciones que solo se vacía cuando el servidor confirma, pantalla encendida, pausa, incidencias y finalización con confirmación. Antes de pausar o finalizar se envían los puntos pendientes.</li>
+<li>PWA instalable: manifiesto, íconos, service worker que guarda solo la interfaz. Los datos de la API nunca se guardan en caché.</li>
+<li>Tipos de TypeScript generados desde el esquema OpenAPI (<code>npm run gen:api</code>). TypeScript queda en 5.9 porque <code>openapi-typescript</code> no es compatible con la 7.</li>
+<li>API: las zonas devuelven su centro (<code>lat</code>, <code>lng</code>) y el estado de una zona también (<code>zone_lat</code>, <code>zone_lng</code>), para centrar el mapa. Nuevo <code>GET /operator/trips/{id}/progress</code> con el avance por zonas. La API pasa a 18 operaciones. Sin cambios en la base de datos.</li>
+<li>Interfaz y API comparten origen: proxy en desarrollo, servidor web en producción. No se necesita CORS.</li>
+<li>Se verificó en un navegador de pruebas con un guion de 25 pasos y 9 comprobaciones de PWA, más una prueba de que un nombre con código HTML se muestra como texto y no se ejecuta. Al probar se corrigió un defecto: el mapa no se volvía a enmarcar al recrearse.</li>
+<li>Seguridad: las etiquetas del mapa (nombres de unidad, ruta y zona, que vienen de la API) se entregan a Leaflet como texto y no como HTML, para que un nombre con código no se ejecute.</li>
+<li>Capturas reales de la interfaz en la documentación.</li>
+</ul></div>
+<div class="release"><h3>Versión 0.2.0 <span class="muted">· 2026-12-17</span></h3>
+<p><strong>Gestión de cuentas y contraseñas</strong></p><ul>
+<li>Cambio de contraseña: <code>POST /api/auth/change-password</code>. Cierra todas las sesiones, entrega una nueva y cuenta como intento fallido una contraseña actual equivocada.</li>
+<li>Contraseña temporal con cambio obligatorio: las cuentas nuevas y las restablecidas reciben <code>403 password_change_required</code> hasta cambiarla. El inicio de sesión devuelve <code>must_change_password</code>.</li>
+<li>Restablecimiento por un administrador y desbloqueo de cuentas, como acciones del panel de Django, con registro en el historial y sin guardar la contraseña temporal.</li>
+<li>Sesión de la API propia (<code>auth_tokens</code>) que guarda solo la huella SHA-256 del token, en lugar del token de Django REST Framework, que se guardaba en texto plano. Se elimina <code>rest_framework.authtoken</code>.</li>
+<li>Bloqueo por cuenta: 5 intentos fallidos seguidos bloquean 15 minutos (<code>LOGIN_MAX_FAILURES</code>, <code>LOGIN_LOCKOUT_MINUTES</code>). Protege la API y <code>/admin/login/</code>.</li>
+<li>Límite por IP del inicio de sesión subido de 10 a 30 por minuto, para no bloquear a operadores que comparten la IP de una red móvil.</li>
+<li>Corrección: un administrador entraba al panel de Django sin ver ninguna sección. Ahora el rol administrador es superusuario y el operador no entra al panel. Migración de datos <code>access.0003</code>.</li>
+<li>Esquema de la base de datos 0.2.0 (ver <code>database/CHANGELOG.md</code>). La API pasa a 17 operaciones.</li>
+<li>Tipos compartidos y <code>.env.example</code> actualizados.</li>
+</ul></div>
+<div class="release"><h3>Versión 0.1.0 <span class="muted">· 2026-12-17</span></h3>
+<p><strong>Backend base, esquema de base de datos con trazabilidad y documentación en HTML</strong></p><ul>
+<li>Backend en Python con Django y Django REST Framework: cinco módulos (<code>access</code>, <code>fleet</code>, <code>trips</code>, <code>tracking</code>, <code>content</code>), 15 tablas y migraciones iniciales.</li>
+<li>API REST con 16 operaciones: acceso, consulta pública, control del recorrido por el operador y tablero de administración. Esquema OpenAPI generado y validado.</li>
+<li>Reglas de negocio puras en <code>domain/</code>: máquina de estados del recorrido, estado del ciudadano, estimación de llegada, validación de posiciones y detección de zona alcanzada.</li>
+<li>Última posición de cada unidad en la tabla <code>last_positions</code> (en lugar de memoria del proceso), para que varios procesos de <code>gunicorn</code> muestren lo mismo.</li>
+<li>Tarea de conservación del historial: <code>purge_old_positions --days N</code>.</li>
+<li>Panel de administración de Django para altas y edición de unidades, rutas, zonas, horarios, asignaciones, usuarios y contenido.</li>
+<li>Carpeta <code>database/</code> con el esquema limpio (<code>schema.sql</code>), su huella, su historial y un script que lo regenera y comprueba desde las migraciones.</li>
+<li>Base de datos de desarrollo con <code>docker-compose.yml</code> (PostgreSQL 16 en el puerto 5433).</li>
+<li>Herramientas de desarrollo: <code>seed_demo</code> (datos de demostración) y <code>simulate_trip</code> (un camión recorre la ruta).</li>
+<li>Dependencias fijas en <code>apps/api/requirements.txt</code> y plantilla de variables de entorno ampliada en <code>.env.example</code>.</li>
+<li>Tipos compartidos de <code>packages/contracts</code> alineados con la API real (<code>snake_case</code>, <code>signal</code> vigente o no). Provisionales hasta generarlos desde el esquema OpenAPI.</li>
+<li>Esta documentación en HTML, generada a partir del código, y una regla permanente (<code>.kiro/steering/documentacion.md</code>) para mantenerla actualizada en cada cambio.</li>
+</ul></div>
+<div class="release"><h3>Versión 0.0.1 <span class="muted">· 2026-12-14 a 2026-12-16</span></h3>
+<p><strong>Propuesta, presentaciones, mockups, video y decisiones de arquitectura</strong></p><ul>
+<li>Propuesta del proyecto en LaTeX y PDF, con una sección de guía de separación y tips ambientales y otra de equipo de rastreo.</li>
+<li>Presentación técnica (19 diapositivas) y presentación para el cliente, sin lenguaje técnico (14 diapositivas).</li>
+<li>Siete mockups HTML con sus capturas: vista ciudadana (escritorio y celular), operador, administración y tres de educación ambiental.</li>
+<li>Video de funcionamiento de 44 s (historia &laquo;antes y después&raquo;) con música y efectos de sonido de ElevenLabs.</li>
+<li>Decisiones: monolito modular, backend en Python con Django, teléfonos Android del municipio como equipo de rastreo, sondeo cada 10 s para el mapa.</li>
+<li>Estructura inicial del repositorio y documento de arquitectura en Markdown (<code>docs/arquitectura.md</code>), ahora reemplazado por esta documentación.</li>
+</ul></div>
+</section>
+
+<section>
+<h2 id="glosario">17. Glosario</h2>
+<table>
+<thead><tr><th>Término</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>MVP</td><td>Producto mínimo viable: la primera versión que ya sirve, para un piloto controlado.</td></tr>
+<tr><td>PWA</td><td>Aplicación web progresiva: una página que funciona en el navegador del celular y se puede agregar a la pantalla de inicio sin pasar por una tienda.</td></tr>
+<tr><td>Monolito modular</td><td>Una sola aplicación que se despliega junta, dividida en módulos con límites claros.</td></tr>
+<tr><td>Unidad</td><td>Un camión recolector. El público la ve con su etiqueta (&laquo;Unidad 03&raquo;).</td></tr>
+<tr><td>Zona</td><td>Colonia o área atendida. Tiene un punto central y un radio de llegada.</td></tr>
+<tr><td>Ruta</td><td>Lista ordenada de zonas, con un horario.</td></tr>
+<tr><td>Recorrido</td><td>Una salida de una unidad por una ruta en una fecha. Solo hay uno por unidad y día.</td></tr>
+<tr><td>Asignación</td><td>Qué unidad y qué operador cubren qué ruta en una fecha.</td></tr>
+<tr><td>Posición</td><td>Un punto GPS con la hora en que se tomó.</td></tr>
+<tr><td>Lote</td><td>Varias posiciones enviadas juntas, por ejemplo tras un tramo sin señal.</td></tr>
+<tr><td>Señal vigente</td><td>La última posición es lo bastante reciente (menos de <code>STALE_AFTER_SECONDS</code>).</td></tr>
+<tr><td>Estimación de llegada</td><td>Cálculo aproximado de los minutos que faltan. No es una promesa de horario.</td></tr>
+<tr><td>Huella (hash)</td><td>Resultado de aplicar una función matemática de un solo sentido a un dato. Sirve para comprobar que algo coincide sin guardarlo: de la huella no se puede recuperar el original.</td></tr>
+<tr><td>Contraseña temporal</td><td>Contraseña aleatoria que un administrador entrega a una persona. Solo sirve para entrar y cambiarla.</td></tr>
+<tr><td>Bloqueo de cuenta</td><td>Rechazo temporal de todos los accesos de una cuenta tras varios intentos fallidos seguidos.</td></tr>
+<tr><td>Idempotente</td><td>Repetir la misma operación no cambia el resultado (por ejemplo, reenviar un lote no duplica posiciones).</td></tr>
+<tr><td>Migración</td><td>Archivo que describe un cambio de la estructura de la base de datos y la aplica de forma ordenada.</td></tr>
+<tr><td>OpenAPI</td><td>Formato estándar para describir una API. De él se generan la documentación y los tipos de la interfaz.</td></tr>
+<tr><td>Service worker</td><td>Programa que el navegador ejecuta aparte de la página. Aquí guarda la interfaz para abrirla más rápido, nunca los datos.</td></tr>
+<tr><td>Trazado</td><td>La línea por las calles que sigue la ruta, guardada como una lista de puntos. Se dibuja en el mapa público.</td></tr>
+<tr><td>GeoJSON</td><td>Formato estándar para describir figuras en un mapa. El trazado se guarda y se importa en este formato, con las coordenadas en el orden longitud, latitud.</td></tr>
+<tr><td>Tesela</td><td>Cada una de las imágenes cuadradas con las que se arma un mapa. Las pide el navegador a un servidor de mapas.</td></tr>
+<tr><td>Contexto seguro</td><td>Una página servida con HTTPS (o desde <code>localhost</code>). El navegador solo da acceso a la ubicación y a la pantalla encendida en estas páginas.</td></tr>
+<tr><td>Web push</td><td>Notificaciones que el navegador muestra aunque la página esté cerrada. Fase 2.</td></tr>
+</tbody>
+</table>
+</section>
+
+<footer class="doc-footer">
+  Este documento se genera con <code>docs/documentacion/build.py</code>. Las secciones de modelo de datos, API y cifras salen del código;
+  el resto está en <code>docs/documentacion/src/</code>. No lo edites a mano: cambia la fuente y vuelve a generarlo.
+</footer>
+</main>
+<script>
+(function () {
+  var links = document.querySelectorAll('.sidebar a');
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting && map[e.target.id]) {
+        links.forEach(function (a) { a.classList.remove('active'); });
+        map[e.target.id].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  document.querySelectorAll('main h2[id]').forEach(function (h) { obs.observe(h); });
+})();
+</script>
+</body>
+</html>

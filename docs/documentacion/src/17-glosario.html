@@ -1,0 +1,32 @@
+<section>
+<h2 id="glosario">17. Glosario</h2>
+<table>
+<thead><tr><th>Término</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>MVP</td><td>Producto mínimo viable: la primera versión que ya sirve, para un piloto controlado.</td></tr>
+<tr><td>PWA</td><td>Aplicación web progresiva: una página que funciona en el navegador del celular y se puede agregar a la pantalla de inicio sin pasar por una tienda.</td></tr>
+<tr><td>Monolito modular</td><td>Una sola aplicación que se despliega junta, dividida en módulos con límites claros.</td></tr>
+<tr><td>Unidad</td><td>Un camión recolector. El público la ve con su etiqueta (&laquo;Unidad 03&raquo;).</td></tr>
+<tr><td>Zona</td><td>Colonia o área atendida. Tiene un punto central y un radio de llegada.</td></tr>
+<tr><td>Ruta</td><td>Lista ordenada de zonas, con un horario.</td></tr>
+<tr><td>Recorrido</td><td>Una salida de una unidad por una ruta en una fecha. Solo hay uno por unidad y día.</td></tr>
+<tr><td>Asignación</td><td>Qué unidad y qué operador cubren qué ruta en una fecha.</td></tr>
+<tr><td>Posición</td><td>Un punto GPS con la hora en que se tomó.</td></tr>
+<tr><td>Lote</td><td>Varias posiciones enviadas juntas, por ejemplo tras un tramo sin señal.</td></tr>
+<tr><td>Señal vigente</td><td>La última posición es lo bastante reciente (menos de <code>STALE_AFTER_SECONDS</code>).</td></tr>
+<tr><td>Estimación de llegada</td><td>Cálculo aproximado de los minutos que faltan. No es una promesa de horario.</td></tr>
+<tr><td>Huella (hash)</td><td>Resultado de aplicar una función matemática de un solo sentido a un dato. Sirve para comprobar que algo coincide sin guardarlo: de la huella no se puede recuperar el original.</td></tr>
+<tr><td>Contraseña temporal</td><td>Contraseña aleatoria que un administrador entrega a una persona. Solo sirve para entrar y cambiarla.</td></tr>
+<tr><td>Bloqueo de cuenta</td><td>Rechazo temporal de todos los accesos de una cuenta tras varios intentos fallidos seguidos.</td></tr>
+<tr><td>Idempotente</td><td>Repetir la misma operación no cambia el resultado (por ejemplo, reenviar un lote no duplica posiciones).</td></tr>
+<tr><td>Migración</td><td>Archivo que describe un cambio de la estructura de la base de datos y la aplica de forma ordenada.</td></tr>
+<tr><td>OpenAPI</td><td>Formato estándar para describir una API. De él se generan la documentación y los tipos de la interfaz.</td></tr>
+<tr><td>Service worker</td><td>Programa que el navegador ejecuta aparte de la página. Aquí guarda la interfaz para abrirla más rápido, nunca los datos.</td></tr>
+<tr><td>Trazado</td><td>La línea por las calles que sigue la ruta, guardada como una lista de puntos. Se dibuja en el mapa público.</td></tr>
+<tr><td>GeoJSON</td><td>Formato estándar para describir figuras en un mapa. El trazado se guarda y se importa en este formato, con las coordenadas en el orden longitud, latitud.</td></tr>
+<tr><td>Tesela</td><td>Cada una de las imágenes cuadradas con las que se arma un mapa. Las pide el navegador a un servidor de mapas.</td></tr>
+<tr><td>Contexto seguro</td><td>Una página servida con HTTPS (o desde <code>localhost</code>). El navegador solo da acceso a la ubicación y a la pantalla encendida en estas páginas.</td></tr>
+<tr><td>Web push</td><td>Notificaciones que el navegador muestra aunque la página esté cerrada. Fase 2.</td></tr>
+</tbody>
+</table>
+</section>

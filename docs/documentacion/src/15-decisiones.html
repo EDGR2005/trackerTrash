@@ -1,0 +1,57 @@
+<section>
+<h2 id="decisiones">15. Decisiones</h2>
+<h3>Tomadas</h3>
+<table>
+<thead><tr><th>Decisión</th><th>Elegido</th><th>Motivo</th></tr></thead>
+<tbody>
+<tr><td>Estilo de arquitectura</td><td>Monolito modular</td><td>Carga pequeña, requisitos cambiantes y mantenimiento por el municipio.</td></tr>
+<tr><td>Backend</td><td>Python con Django y Django REST Framework</td><td>Trae usuarios, permisos, migraciones y un panel de administración ya hechos.</td></tr>
+<tr><td>Base de datos</td><td>PostgreSQL 16</td><td>Restricciones parciales y diferidas, tipos de fecha con zona horaria y madurez.</td></tr>
+<tr><td>Equipo de rastreo</td><td>Teléfono Android del municipio por camión</td><td>Sin comprar rastreadores. Los dispositivos tipo etiqueta Bluetooth (AirTag y similares) no sirven: no tienen datos propios y su posición no se puede leer desde un sistema propio.</td></tr>
+<tr><td>Última posición</td><td>Tabla <code>last_positions</code></td><td>Varios procesos de <code>gunicorn</code> deben mostrar lo mismo; evita depender de Redis.</td></tr>
+<tr><td>Actualización del mapa</td><td>Consulta cada 10 s</td><td>Suficiente para el piloto y más simple que conexiones abiertas.</td></tr>
+<tr><td>Tip del día</td><td>Se calcula con la fecha</td><td>Sin tarea programada ni estado.</td></tr>
+<tr><td>Interfaz</td><td>React, TypeScript y Vite; CSS plano; Leaflet sin envoltorio; TanStack Query; React Router</td><td>Pocas dependencias y herramientas muy usadas. Leaflet se usa directo para no depender de una capa extra que complique las actualizaciones.</td></tr>
+<tr><td>Versión de TypeScript</td><td>5.9, no la 7</td><td><code>openapi-typescript</code> necesita la interfaz del compilador de la versión 5. Se revisa al actualizar.</td></tr>
+<tr><td>Interfaz y API en el mismo origen</td><td>Un proxy en desarrollo; el servidor web en producción</td><td>No hace falta CORS, y el token no viaja entre dominios.</td></tr>
+<tr><td>Rutas del personal</td><td><code>/entrar</code>, <code>/contrasena</code>, <code>/operador</code>, <code>/tablero</code></td><td><code>/admin/</code> es del panel de Django. Un mismo inicio de sesión sirve a operador y administrador.</td></tr>
+<tr><td>Token en el navegador</td><td><code>localStorage</code></td><td>El teléfono del operador no debe perder la sesión al recargar. Compromiso en la sección 9.</td></tr>
+<tr><td>Colonia de la ciudadanía</td><td>Se recuerda solo en el dispositivo</td><td>Evita buscarla cada vez sin guardar nada en el servidor.</td></tr>
+<tr><td>Sesión de la API</td><td>Token propio guardado solo como huella SHA-256</td><td>El token de Django REST Framework se guarda en texto plano: quien leyera la base de datos podría usarlo.</td></tr>
+<tr><td>Niveles de rol</td><td>Operador (solo API) y administrador (panel completo)</td><td>Simple para el piloto. Un nivel intermedio exigiría un sistema de permisos por grupo.</td></tr>
+<tr><td>Alta de cuentas</td><td>Solo por un administrador, con contraseña temporal y cambio obligatorio</td><td>No hay ciudadanos con cuenta y los operadores son personal conocido.</td></tr>
+<tr><td>Recuperación de contraseña</td><td>Operadores: restablecimiento por un administrador. Administradores: otro administrador o línea de comandos; correo cuando exista SMTP</td><td>Los operadores probablemente no tienen correo y no se paga SMS.</td></tr>
+<tr><td>Bloqueo de cuentas</td><td>5 fallos seguidos, 15 minutos, por cuenta</td><td>El límite por IP solo no basta. Compromiso conocido: ver sección 9.</td></tr>
+<tr><td>Límite por IP en el inicio de sesión</td><td>30 por minuto</td><td>Varios operadores pueden compartir la IP de una red móvil; el bloqueo por cuenta cubre el resto.</td></tr>
+<tr><td>Panel de administración</td><td>El de Django, más un tablero propio</td><td>Cubre altas y ediciones sin escribir pantallas.</td></tr>
+<tr><td>Esquema de la base</td><td>Generado desde las migraciones, en <code>database/</code></td><td>Trazabilidad sin riesgo de que el archivo y la base se desvíen.</td></tr>
+<tr><td>Trazado de la ruta</td><td>GeoJSON en una columna JSONB de la ruta; dibujo manual incluido</td><td>Es un dato por ruta que solo se lee entero. Evita una tabla de puntos y el dibujo manual no depende de un proveedor externo. Dibujar líneas rectas entre zonas se descartó por no ser fiel a las calles.</td></tr>
+<tr><td>Cálculo automático de rutas</td><td>Módulo opcional con costo aparte, no construido</td><td>Depende de un proveedor externo con costo y condiciones de uso. Ver sección 4.</td></tr>
+<tr><td>Trazado en su propio endpoint con caché de 5 minutos</td><td>En lugar de incluirlo en el estado de la zona</td><td>Ese estado se consulta cada 10 s; el trazado cambia casi nunca.</td></tr>
+</tbody>
+</table>
+
+<h3>Abiertas</h3>
+<table>
+<thead><tr><th>Decisión</th><th>Opciones</th><th>Qué la define</th></tr></thead>
+<tbody>
+<tr><td>Recolección diferenciada por día</td><td>Sí o no</td><td>Si el municipio recolecta por tipo de residuo. Define si se muestra &laquo;hoy se recolecta orgánica&raquo;. La API aún no lo modela.</td></tr>
+<tr><td>Ubicación exacta o avance por zona</td><td>Exacta o aproximada</td><td>Decisión del municipio. Hoy el mapa público muestra la posición exacta.</td></tr>
+<tr><td>Plazo de conservación del historial</td><td>Meses</td><td>El municipio. Se aplica con <code>purge_old_positions --days N</code>.</td></tr>
+<tr><td>Quién paga el plan de datos de los teléfonos</td><td>Municipio u operador</td><td>El municipio, según la propuesta; falta confirmar.</td></tr>
+<tr><td>Tiempo real</td><td>Consulta cada 10 s o SSE</td><td>Resultado del piloto. SSE exigiría ASGI.</td></tr>
+<tr><td>Mapa de fondo</td><td>OpenStreetMap o proveedor de pago</td><td>Volumen de visitas y condiciones de uso.</td></tr>
+<tr><td>Proveedor de cálculo de rutas</td><td>OSRM propio, OpenRouteService u otro</td><td>Solo si el municipio contrata el módulo opcional. Costo, límites y condiciones de uso por verificar.</td></tr>
+<tr><td>Fluidez del camión en el mapa</td><td>Animar entre posiciones, consultar más seguido o tiempo real (SSE)</td><td>Ya se desliza el ícono entre posiciones (retraso de unos 10 s, en línea recta). Falta decidir si basta o si se pasa a consultas más seguidas o a SSE, que exige ASGI. Se decide con el piloto.</td></tr>
+<tr><td>Servidor de correo (SMTP)</td><td>Existe o no</td><td>Define si los administradores pueden recuperar su contraseña por enlace.</td></tr>
+<tr><td>Segundo factor para administradores</td><td>Sí (TOTP) o no</td><td>Antes de abrir el sistema a todo el municipio.</td></tr>
+<tr><td>Política de contenido (CSP)</td><td>Qué orígenes se permiten</td><td>Se define al desplegar. Debe permitir las teselas del mapa.</td></tr>
+<tr><td>Servidor de teselas del mapa</td><td>OpenStreetMap, contratado o propio</td><td>El volumen de visitas y su política de uso. Con mucho tráfico no se debe usar el servidor público.</td></tr>
+<tr><td>Soporte de iPhone para el operador</td><td>Sí o no</td><td>Apple limita la ubicación en segundo plano y la pantalla encendida. Hoy se asume Android.</td></tr>
+<tr><td>Duración de la sesión del operador</td><td>12 h fijas, o renovarla</td><td>La duración real de los turnos. Un turno más largo cortaría el envío de posiciones; la interfaz debe volver a pedir la contraseña sin perder las posiciones guardadas.</td></tr>
+<tr><td>Directorio de usuarios del municipio</td><td>Cuentas propias o inicio de sesión único</td><td>Si el municipio ya usa Microsoft 365, Google Workspace o LDAP.</td></tr>
+<tr><td>Contadores de límites compartidos</td><td>Por proceso o Redis</td><td>Si se necesita un límite exacto.</td></tr>
+<tr><td>Nombre y datos reales</td><td>Rutas, zonas y horarios</td><td>Levantamiento con servicios públicos. Hoy hay datos de demostración.</td></tr>
+</tbody>
+</table>
+</section>

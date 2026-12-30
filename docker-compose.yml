@@ -1,0 +1,25 @@
+# Base de datos de desarrollo. Solo para trabajar en local.
+# Arrancar:  docker compose up -d db
+# Detener:   docker compose stop db
+# Puerto 5433 en lugar de 5432 para no chocar con otros PostgreSQL de la máquina.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: trackertrash-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trackertrash
+      POSTGRES_PASSWORD: ${TT_DB_PASSWORD:-trackertrash_dev}
+      POSTGRES_DB: trackertrash
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - trackertrash_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trackertrash -d trackertrash"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  trackertrash_pgdata:

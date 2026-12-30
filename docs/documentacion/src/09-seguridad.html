@@ -1,0 +1,51 @@
+<section>
+<h2 id="seguridad">9. Seguridad y privacidad</h2>
+<p>Django aporta una base de seguridad muy probada (hash de contraseñas, protección contra inyección SQL, CSRF y clickjacking en el panel, tokens firmados). Esta sección distingue lo que está aplicado en este proyecto de lo que sigue pendiente.</p>
+
+<h3 id="seg-controles">Controles</h3>
+<table>
+<thead><tr><th>Control</th><th>Cómo se aplica</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>Seguro por defecto</td><td>Toda vista exige sesión salvo que declare explícitamente que es pública.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Roles</td><td>Operador y administrador con permisos separados. La ciudadanía no tiene cuentas. El operador nunca entra al panel de Django; el administrador lo ve completo (no hay un nivel intermedio).</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Pertenencia del recorrido</td><td>Un operador solo puede cambiar el estado, enviar posiciones o reportar incidencias de su propio recorrido (<code>403</code> en otro caso).</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Contraseñas</td><td>PBKDF2-SHA256 con sal y un millón de iteraciones. Política: mínimo 10 caracteres, no comunes, no solo números, no parecidas a los datos del usuario.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Sesión de la API</td><td>Token aleatorio de 256 bits que se entrega una sola vez. <strong>En la base de datos solo se guarda su huella SHA-256</strong>: quien lea la base no puede usarlo. Vence a las 12 horas. Iniciar sesión cierra las anteriores y borra las vencidas.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Cambio de contraseña</td><td><code>POST /api/auth/change-password</code>: pide la contraseña actual y aplica la política. Cierra todas las sesiones y entrega una nueva. Una contraseña actual equivocada cuenta como intento fallido.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Contraseña temporal</td><td>Toda cuenta nueva, y toda cuenta restablecida, debe cambiar su contraseña antes de usar la API (<code>403 password_change_required</code>). Las temporales son aleatorias de 12 caracteres, cumplen la política y se muestran una sola vez.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Restablecimiento por un administrador</td><td>Acción del panel: genera la contraseña temporal, cierra las sesiones de la persona y levanta el bloqueo. Queda en el historial del panel, sin la contraseña. No se puede aplicar a uno mismo.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Bloqueo por cuenta</td><td>5 fallos seguidos bloquean la cuenta 15 minutos, incluso si después se escribe la contraseña correcta. Un acierto reinicia el contador. Aplica a la API y a <code>/admin/login/</code>. Un administrador puede desbloquear desde el panel.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Mensajes que no revelan cuentas</td><td>Mismo mensaje para usuario inexistente y contraseña errónea. Se hace el mismo trabajo de hash en ambos casos.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Límite de peticiones</td><td>120/min sin sesión, 600/min con sesión, 30/min en el inicio y el cambio de contraseña. Es un límite por IP y por proceso de <code>gunicorn</code>; el bloqueo por cuenta cubre lo que este límite no.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Validación de entrada</td><td>Serializadores en cada borde, más reglas de dominio y restricciones en la base de datos.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Secretos fuera del código</td><td>Variables de entorno. <code>.env</code> está en <code>.gitignore</code>. En producción la aplicación no arranca sin <code>DJANGO_SECRET_KEY</code> (de al menos 32 caracteres y distinta del valor de ejemplo) ni sin <code>DATABASE_URL</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>HTTPS en producción</td><td>Redirección a HTTPS, cookies seguras, HSTS de un año, <code>nosniff</code> y <code>X-Frame-Options: DENY</code>. Con proxy que termina TLS, <code>DJANGO_BEHIND_PROXY=true</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Documentación de la API oculta en producción</td><td><code>/api/schema/</code> y <code>/api/docs/</code> solo con <code>DJANGO_DEBUG=true</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Registro de actividad administrativa</td><td>El panel registra altas, cambios, restablecimientos y desbloqueos en <code>django_admin_log</code>.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Recuperación por correo para administradores</td><td>Requiere un servidor de correo (SMTP). Mientras no exista, otro administrador restablece la cuenta, o se hace por línea de comandos en el servidor.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Segundo factor para administradores</td><td>Verificación en dos pasos (TOTP). Conviene antes de abrir el sistema a todo el municipio.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td><code>/admin/</code> restringido</td><td>Limitarlo por red o VPN, o cambiarlo de ruta, al desplegar. Hoy es público como cualquier otra ruta.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Token en el navegador</td><td>La interfaz guarda la sesión en <code>localStorage</code> para que el teléfono del operador no la pierda al recargar. Compromiso conocido: un fallo XSS podría leerla. Se mitiga con la vigencia corta (12 h), sin scripts de terceros, sin <code>innerHTML</code> con datos de la API (React escapa por defecto) y, pendiente, una política CSP en el servidor.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Política de contenido (CSP)</td><td>Cabecera del servidor web que limita desde dónde se cargan scripts, estilos e imágenes. Reduce el daño de un XSS. Se define al desplegar, y debe permitir las teselas de OpenStreetMap.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Revisión de dependencias</td><td>Ejecutar <code>pip-audit</code> y actualizar periódicamente. Django 5.2 es de soporte a largo plazo.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Terminación de TLS</td><td>La hace el servidor web delante de la aplicación (nginx u otro). Depende del despliegue.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+<tr><td>Límites compartidos entre procesos</td><td>Pasar el almacén de contadores a Redis si se necesita un límite exacto.</td><td><span class="st st-todo">Pendiente</span></td></tr>
+</tbody>
+</table>
+<div class="callout warn"><p><strong>No hay auditoría externa ni prueba de penetración.</strong> Lo anterior sale de la revisión del código y de las comprobaciones de la sección 14, no de una evaluación independiente.</p></div>
+
+<h3 id="seg-bloqueo">Compromiso del bloqueo por cuenta</h3>
+<p>Bloquear una cuenta tras varios fallos frena que alguien adivine contraseñas, pero también permite que un tercero que conozca un nombre de usuario lo bloquee a propósito escribiendo contraseñas incorrectas. Se acepta porque el bloqueo es temporal (15 minutos), un administrador puede levantarlo al momento, el límite por IP frena la repetición y los usuarios son personal conocido del municipio, no el público. El mensaje de cuenta bloqueada revela que la cuenta existe, pero solo aparece tras cinco intentos fallidos.</p>
+
+<h3 id="seg-privacidad">Privacidad</h3>
+<ul>
+<li>La ubicación se asocia a la <strong>unidad y al recorrido</strong>. La API pública (<code>PublicUnit</code>) devuelve etiqueta de la unidad, nombre de la ruta, posición, hora de la última señal y si la señal está vigente. Nunca el nombre ni el identificador del operador.</li>
+<li>El nombre del operador solo aparece en el tablero de administración.</li>
+<li>El teléfono es del municipio y solo transmite mientras el recorrido está activo: el servicio rechaza posiciones de un recorrido que no lo está.</li>
+<li>La conservación del historial la define el municipio. El comando <code>purge_old_positions --days N</code> aplica el plazo.</li>
+<li>Los datos que la interfaz guarda en el dispositivo son: la sesión del personal, la colonia elegida por la ciudadanía y la cola de posiciones del operador. Nada de esto sale del dispositivo salvo lo que ya se envía a la API.</li>
+<li>El mapa pide las imágenes (teselas) a los servidores de OpenStreetMap, y por eso el navegador de cada persona les revela su IP y la zona que mira. Es el mismo trato que cualquier mapa incrustado. Si se quiere evitar, hay que usar un servidor de teselas propio o contratado.</li>
+<li>La estimación de llegada y la posición GPS pueden tener errores. La interfaz debe decirlo y mostrar siempre la hora de la última señal.</li>
+</ul>
+<div class="callout warn"><p><strong>Advertencia conocida.</strong> <code>manage.py check --deploy</code> avisa de que <code>SECURE_HSTS_PRELOAD</code> no está activo. Es deliberado: la lista de precarga de HSTS es difícil de revertir y conviene decidirla al desplegar.</p></div>
+</section>

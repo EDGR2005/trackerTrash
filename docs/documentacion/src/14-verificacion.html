@@ -1,0 +1,82 @@
+<section>
+<h2 id="verificacion">14. Verificación</h2>
+<div class="callout warn"><p><strong>Todavía no hay pruebas automatizadas.</strong> Lo siguiente se comprobó a mano contra un PostgreSQL 16 real y el servidor en marcha. Escribir una suite automatizada es una tarea pendiente (sección 2).</p></div>
+
+<h3>Lo que se comprobó</h3>
+<table>
+<thead><tr><th>Área</th><th>Qué se verificó</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Base de datos</td><td>Las migraciones se aplican en PostgreSQL 16. <code>makemigrations --check</code> no detecta cambios pendientes.</td><td>Correcto</td></tr>
+<tr><td>Esquema SQL</td><td>Carga sin errores en una base vacía (25 tablas). <code>export_schema.sh --check</code> confirma que coincide con las migraciones.</td><td>Correcto</td></tr>
+<tr><td>API</td><td>El esquema OpenAPI se genera y valida sin advertencias ({{n_ops}} operaciones).</td><td>Correcto</td></tr>
+<tr><td>Flujo del operador</td><td>Inicio de sesión, ruta asignada, iniciar, enviar posiciones, pausar, reanudar, reportar incidencia y finalizar.</td><td>Correcto</td></tr>
+<tr><td>Consulta pública</td><td>Búsqueda de zona, estado de zona, unidades activas, guía, tips y puntos de acopio, sin sesión.</td><td>Correcto</td></tr>
+<tr><td>Estimaciones</td><td>Antes de iniciar: 6, 24 y 36 minutos a las zonas 1, 4 y 6. Tras alcanzar la zona 3: 6 y 18 minutos a las zonas 4 y 6.</td><td>Valores esperados</td></tr>
+<tr><td>Avance por zonas</td><td>Una posición que salta de fuera de la ruta a la zona 3 deja las zonas 1 y 2 como &laquo;ya pasó&raquo;, la 3 &laquo;en la zona&raquo; y las demás &laquo;en camino&raquo; o &laquo;próximo&raquo;.</td><td>Correcto</td></tr>
+<tr><td>Falta de señal</td><td>Diez minutos después, las zonas sin alcanzar pasan a &laquo;sin señal&raquo;, la ya pasada sigue como &laquo;ya pasó&raquo; y el mapa marca la posición como no vigente.</td><td>Correcto</td></tr>
+<tr><td>Validación de posiciones</td><td>Se rechazan posiciones del futuro y muy viejas; un valor fuera de rango da <code>400</code>; un lote vacío da <code>400</code>; reenviar el mismo lote no duplica filas.</td><td>Correcto</td></tr>
+<tr><td>Transiciones</td><td>Pausar un recorrido ya pausado, finalizar uno finalizado, o iniciar uno finalizado, dan <code>409</code>. Enviar posiciones en pausa da <code>409</code>.</td><td>Correcto</td></tr>
+<tr><td>Permisos</td><td>Sin sesión: <code>401</code>. Un operador no entra al tablero (<code>403</code>); un administrador no opera (<code>403</code>); un operador no toca el recorrido de otro (<code>403</code>); sin asignación: <code>404</code>.</td><td>Correcto</td></tr>
+<tr><td>Límite de peticiones</td><td>35 intentos seguidos de inicio de sesión desde una IP: 30 responden <code>401</code> y los 5 siguientes <code>429</code>.</td><td>Correcto</td></tr>
+<tr><td>Sesión: huella del token</td><td>El token en claro no está en la base de datos; solo hay una fila con su huella SHA-256.</td><td>Correcto</td></tr>
+<tr><td>Sesión: vencimiento y baja</td><td>Una sesión de hace 13 horas responde <code>401</code> y se borra. Una cuenta desactivada con sesión abierta responde <code>401</code> y no puede iniciar sesión. Iniciar sesión borra las sesiones vencidas de otros usuarios. Cabeceras mal formadas y esquemas distintos de <code>Token</code> responden <code>401</code>.</td><td>Correcto</td></tr>
+<tr><td>Cambio de contraseña obligatorio</td><td>Una cuenta nueva recibe <code>403 password_change_required</code> en las rutas de operador. Cambiar la contraseña la libera, entrega un token nuevo y deja inservible el anterior.</td><td>Correcto</td></tr>
+<tr><td>Cambio de contraseña: errores</td><td>Contraseña actual incorrecta, nueva igual a la actual, nueva corta, nueva muy común o solo numérica: todas dan <code>400</code> con el motivo. Sin sesión: <code>401</code>. La contraseña vieja deja de servir.</td><td>Correcto</td></tr>
+<tr><td>Bloqueo por cuenta</td><td>5 fallos bloquean 15 minutos y la contraseña correcta sigue rechazada (<code>429 locked</code>). Pasado el tiempo, el acceso funciona y el contador vuelve a cero. Tres fallos, un acierto y tres fallos no bloquean. Un usuario inexistente sigue dando el <code>401</code> genérico.</td><td>Correcto</td></tr>
+<tr><td>Panel de administración</td><td>El administrador entra y ve todas las secciones; el operador no entra. El alta de usuarios funciona y rechaza contraseñas débiles; la cuenta nueva debe cambiar su contraseña y un operador nuevo no es del equipo del panel. La acción de restablecer muestra la contraseña temporal una vez, cierra sesiones, limpia fallos, deja registro sin la contraseña y no se puede aplicar a uno mismo. La acción de desbloquear funciona. 5 fallos en <code>/admin/login/</code> bloquean la cuenta.</td><td>Correcto</td></tr>
+<tr><td>Configuración</td><td>En producción, la aplicación no arranca sin <code>DJANGO_SECRET_KEY</code>, con una clave de ejemplo, ni sin <code>DATABASE_URL</code>.</td><td>Correcto</td></tr>
+<tr><td>Producción en local</td><td><code>gunicorn</code> con 3 procesos: redirige a HTTPS sin la cabecera del proxy, responde con ella, oculta el esquema y la documentación y envía las cabeceras de seguridad.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: ciudadanía</td><td>Buscar una colonia y ver &laquo;Aún no inicia&raquo; con el horario de la ruta y el aviso de que la hora es una estimación. La colonia se recuerda al recargar. Con el camión en marcha: &laquo;Próximo&raquo;, &laquo;~ 6 min&raquo; y el camión en el mapa. Tras finalizar: &laquo;Ya pasó&raquo;.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: guardias de ruta</td><td>Sin sesión, <code>/operador</code>, <code>/tablero</code> y <code>/contrasena</code> llevan a <code>/entrar</code>. Un operador no entra al tablero y un administrador no entra a la pantalla de operador.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: operador</td><td>Contraseña incorrecta; ver su ruta y turno; iniciar el recorrido; el GPS simulado envía y las posiciones llegan a la base; al llegar a la zona 3 el avance pasa a &laquo;3 de 6&raquo; con la siguiente zona; pausar y reanudar; reportar una incidencia; finalizar con confirmación. La base de datos refleja cada acción.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: pérdida de conexión</td><td>Con el navegador sin conexión, las posiciones se acumulan en la cola y la pantalla lo dice; no llega nada al servidor. Al volver la conexión se envían todas y la cola queda en cero.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: administración</td><td>El tablero muestra los indicadores, la fila del recorrido con operador, avance y estado, y el camión en el mapa con zoom cercano.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: cuentas</td><td>Una cuenta nueva solo llega a la pantalla de cambio de contraseña. Se rechazan la contraseña numérica y las dos que no coinciden, con el motivo. La válida entra a la aplicación. Salir cierra la sesión y la temporal ya no sirve. Cinco fallos bloquean la cuenta y la pantalla lo explica.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: guía ambiental</td><td>Las cuatro categorías con sus ejemplos, el tip del día con filtro por tema, los puntos de acopio, las pestañas y la página para rutas inexistentes.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: PWA (versión de producción)</td><td>El manifiesto, sus tres íconos y el ícono adaptable existen. El service worker se registra y activa. La caché guarda la interfaz y ninguna ruta de la API, tampoco después de consultarla. Sin conexión abre la interfaz y los datos muestran &laquo;No hay conexión&raquo; en lugar de datos viejos.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: texto con código</td><td>A una unidad se le puso el nombre <code>&lt;img src=x onerror=…&gt;</code>. El mapa y la tarjeta de estado lo muestran como texto literal y no se ejecuta nada. Esto corrigió un defecto: Leaflet interpreta como HTML el texto de las etiquetas.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: errores del navegador</td><td>Ningún error de consola ni de página durante toda la corrida.</td><td>Correcto</td></tr>
+<tr><td>Instalación</td><td>Un entorno nuevo se instala desde <code>requirements.txt</code> e importa los paquetes.</td><td>Correcto</td></tr>
+<tr><td>Conservación</td><td><code>purge_old_positions</code> borra una posición de hace 40 días con <code>--days 30</code> y conserva las recientes.</td><td>Correcto</td></tr>
+<tr><td>Simulación</td><td><code>simulate_trip</code> recorre la ruta: en camino, próximo, en la zona y, al finalizar, ya pasó.</td><td>Correcto</td></tr>
+</tbody>
+</table>
+
+<p>Las pruebas de la interfaz las ejecutó un guion con Chrome sin interfaz gráfica y <code>puppeteer-core</code>, contra la API y una base PostgreSQL reales. <strong>Ese guion no forma parte del repositorio</strong> (tampoco es una suite automatizada): se usó para verificar y se descartó. Al probar se encontró y corrigió un defecto: el mapa del tablero no se acercaba al camión cuando se recreaba, y quedaba mostrando todo el país.</p>
+
+<h3>Movimiento del camión</h3>
+<ul>
+<li>En el navegador de pruebas, con un recorrido simulado (una posición cada 5 s) y el mapa fijo, se leyó la posición del ícono cada segundo durante 26 s: tomó 20 posiciones distintas y cambió en 19 de 25 intervalos, sin errores en consola. Es una comprobación de que el ícono se mueve de forma continua, no una medida de la suavidad percibida.</li>
+<li>No se midió el consumo de batería ni de CPU en un teléfono, ni se probó con muchas unidades a la vez.</li>
+<li>No se comprobó visualmente el caso de reducir movimiento ni el salto mayor a 1,5 km.</li>
+</ul>
+<h3>Cambio de paleta</h3>
+<ul>
+<li>Se revisó en el navegador de pruebas (capturas nuevas del mapa público, la guía, el operador, el tablero y el editor del trazado). Sin errores en consola. Comprobación de tipos y compilación correctas.</li>
+<li>Los contrastes se calcularon a mano con la fórmula de WCAG; no se pasó una herramienta de accesibilidad. Los colores son una estimación a partir de la imagen de la paleta, no de un archivo con valores exactos.</li>
+<li>Los mockups HTML, las presentaciones y la propuesta en LaTeX conservan la paleta verde anterior.</li>
+</ul>
+<h3>Trazado de la ruta</h3>
+<ul>
+<li>API: 46 comprobaciones del formato, los límites y los permisos (administrador sí; operador y ciudadanía no escriben).</li>
+<li>Interfaz, en un navegador de pruebas: lista de rutas, agregar y deshacer puntos, seleccionar y eliminar, arrastrar, importar un GeoJSON inválido (muestra el error) y uno válido, guardar (la base guarda 4 coordenadas), recargar, línea en el mapa público y operador sin acceso a esas pantallas. Sin errores en consola.</li>
+<li>Con el trazado borrado, la API ya no lo devuelve, pero el navegador puede seguir dibujando el anterior hasta 5 minutos por el caché.</li>
+<li>No se probó en un teléfono ni con pantallas táctiles reales, ni con trazados de miles de puntos en equipos modestos. Como el resto de las comprobaciones de la interfaz, el guion no forma parte del repositorio.</li>
+<li>Los trazados de las capturas se pusieron a mano para ilustrar y no siguen exactamente las calles.</li>
+</ul>
+<h3>Lo que no se ha verificado</h3>
+<ul>
+<li>Pruebas automatizadas: no existen.</li>
+<li>Carga y concurrencia: no se midió con muchos camiones ni muchas visitas.</li>
+<li>Despliegue en un servidor real.</li>
+<li>Comportamiento con teléfonos reales: pantalla encendida en Android, cobertura de datos y precisión del GPS.</li>
+<li>La interfaz en teléfonos Android reales: GPS real, pantalla que se apaga, señal intermitente y plan de datos.</li>
+<li>La interfaz en Firefox, Safari y navegadores de iPhone. Las pruebas usaron Chrome sin interfaz gráfica, con ubicación y conexión simuladas.</li>
+<li>La pantalla encendida (Wake Lock): el navegador de pruebas no la tiene, así que se comprobó que la interfaz avisa cuando falta, pero no que funcione. En las capturas de la documentación se simuló solo para mostrar la pantalla sin el aviso.</li>
+<li>Accesibilidad con herramientas ni con personas usuarias. Se usaron etiquetas, roles y tamaños táctiles, sin una auditoría.</li>
+<li>Las teselas del mapa necesitan internet. No se probó el comportamiento si OpenStreetMap limita las peticiones.</li>
+<li>La recuperación de contraseña por correo, que no existe.</li>
+<li>El comando <code>manage.py changepassword</code> con este modelo de usuario.</li>
+<li>Un ataque real contra el inicio de sesión: no hay auditoría externa ni prueba de penetración.</li>
+</ul>
+</section>

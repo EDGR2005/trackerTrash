@@ -1,0 +1,99 @@
+<section>
+<h2 id="reglas">5. Reglas de negocio</h2>
+<p>Las reglas centrales son funciones puras en <code>domain/</code>: no tocan la base de datos ni HTTP, y dan siempre el mismo resultado con las mismas entradas.</p>
+
+<h3 id="reglas-recorrido">Estados del recorrido</h3>
+<p>Lado operación. Una transición no permitida se rechaza con un error <code>409</code>.</p>
+<svg class="diagram" viewBox="0 0 760 330" role="img" aria-label="Máquina de estados del recorrido">
+<defs><marker id="st" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker></defs>
+<g font-size="13" font-weight="700" text-anchor="middle" fill="#1d2b24">
+  <rect x="30" y="60" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/><text x="105" y="84">Programado</text><text x="105" y="102" font-weight="400" font-size="11" fill="#5d6b64">scheduled</text>
+  <rect x="300" y="60" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F" stroke-width="2"/><text x="375" y="84">Activo</text><text x="375" y="102" font-weight="400" font-size="11" fill="#5d6b64">active</text>
+  <rect x="570" y="60" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/><text x="645" y="84">Finalizado</text><text x="645" y="102" font-weight="400" font-size="11" fill="#5d6b64">finished</text>
+  <rect x="300" y="220" width="150" height="54" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/><text x="375" y="244">En pausa</text><text x="375" y="262" font-weight="400" font-size="11" fill="#5d6b64">paused</text>
+  <rect x="30" y="220" width="150" height="54" rx="10" fill="#f4f4f4" stroke="#8a968f"/><text x="105" y="244">Cancelado</text><text x="105" y="262" font-weight="400" font-size="11" fill="#5d6b64">cancelled</text>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.8" fill="none" marker-end="url(#st)">
+  <path d="M180 87 L300 87"/><path d="M450 87 L570 87"/>
+  <path d="M345 114 L345 220"/><path d="M405 220 L405 114"/>
+  <path d="M450 240 L620 114"/><path d="M105 114 L105 220"/>
+</g>
+<g font-size="11.5" fill="#1B5E3F" text-anchor="middle">
+  <text x="240" y="78">iniciar</text><text x="510" y="78">finalizar</text>
+  <text x="318" y="170">pausar</text><text x="436" y="170">reanudar</text>
+  <text x="560" y="190">finalizar</text><text x="80" y="170">cancelar</text>
+</g>
+</svg>
+<p>Además: una unidad no puede tener dos recorridos abiertos a la vez, y solo hay un recorrido por unidad y día. Ambas reglas las impone también la base de datos.</p>
+
+<h3 id="reglas-ciudadano">Estado que ve el ciudadano</h3>
+<p>Se calcula para <strong>la zona del ciudadano</strong>, no para el recorrido en general. Las comprobaciones van en este orden, y el orden importa:</p>
+<table>
+<thead><tr><th>#</th><th>Condición</th><th>Estado</th><th>Texto en pantalla</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Recorrido cancelado o programado</td><td><code>not_started</code></td><td>Aún no inicia el recorrido</td></tr>
+<tr><td>2</td><td>Recorrido finalizado</td><td><code>passed</code></td><td>Ya pasó</td></tr>
+<tr><td>3</td><td>La unidad ya alcanzó una zona posterior a la del ciudadano</td><td><code>passed</code></td><td>Ya pasó</td></tr>
+<tr><td>4</td><td>Recorrido en pausa</td><td><code>paused</code></td><td>Recorrido en pausa</td></tr>
+<tr><td>5</td><td>Sin señal desde hace más de <code>STALE_AFTER_SECONDS</code> (90 s)</td><td><code>no_signal</code></td><td>Sin señal (con la hora de la última)</td></tr>
+<tr><td>6</td><td>La unidad está en la zona</td><td><code>in_zone</code></td><td>Atendiendo tu zona</td></tr>
+<tr><td>7</td><td>Faltan <code>APPROACHING_WITHIN_ZONES</code> (2) zonas o menos</td><td><code>approaching</code></td><td>Próximo</td></tr>
+<tr><td>8</td><td>En cualquier otro caso</td><td><code>on_the_way</code></td><td>En camino</td></tr>
+</tbody>
+</table>
+<div class="callout"><p>El punto 3 va antes que el 5: un camión que ya pasó sigue figurando como &laquo;ya pasó&raquo; aunque deje de transmitir. La falta de señal solo importa mientras el camión aún no llega a la zona.</p></div>
+
+<h3 id="reglas-eta">Estimación de llegada</h3>
+<p>Un contrato (<code>EtaStrategy</code>) con una única operación. La versión del MVP, <code>RouteProgressEta</code>, suma los minutos promedio de las zonas que faltan hasta la del ciudadano, contando desde la siguiente a la última alcanzada. Siempre devuelve el método usado, para medir su error en el piloto. La Fase 2 añadirá una estrategia con datos históricos.</p>
+<p><strong>Ejemplo</strong> con una ruta de 6 zonas de 6 minutos cada una, antes de llegar a la primera: la zona 1 está a 6 min, la zona 4 a 24 min y la zona 6 a 36 min. Cuando la unidad alcanza la zona 3, la zona 4 queda a 6 min y la 6 a 18 min. Estos valores se comprobaron en el sistema (sección 14).</p>
+
+<h3 id="reglas-zona">Detección de la zona alcanzada</h3>
+<ul>
+<li>Cada zona tiene un centro (latitud y longitud) y un radio de llegada (300 m por defecto).</li>
+<li>Una zona se considera alcanzada cuando la posición cae dentro de su radio, medido con la fórmula de Haversine.</li>
+<li>Solo cuentan las zonas posteriores a la última alcanzada: <strong>el avance nunca retrocede.</strong></li>
+<li>Si el punto cae en varias zonas, gana la más cercana a su centro.</li>
+<li>Si un lote llega atrasado y cruza varias zonas, se procesa en orden cronológico y se publica un evento por cada zona.</li>
+<li>El orden de una zona es su <strong>lugar en la lista</strong> de la ruta, no el número que se escribió en <code>stop_order</code>, así los huecos en la numeración no afectan los cálculos.</li>
+</ul>
+
+<h3 id="reglas-posiciones">Validación de posiciones</h3>
+<p>Una posición se descarta, sin romper el lote, si:</p>
+<table>
+<thead><tr><th>Caso</th><th>Dónde se detecta</th></tr></thead>
+<tbody>
+<tr><td>Latitud o longitud fuera de rango, o no es un número</td><td>Serializador (error <code>400</code> si el valor es inválido) y regla de dominio</td></tr>
+<tr><td>Más vieja que <code>POSITION_MAX_AGE_SECONDS</code> (24 h)</td><td>Regla de dominio (cuenta como rechazada)</td></tr>
+<tr><td>Más de <code>POSITION_MAX_FUTURE_SECONDS</code> (60 s) en el futuro, por un reloj mal puesto</td><td>Regla de dominio (cuenta como rechazada)</td></tr>
+<tr><td>Misma hora repetida dentro del lote</td><td>Se cuenta una sola vez; las demás cuentan como rechazadas</td></tr>
+<tr><td>Hora ya guardada de un envío anterior</td><td>Restricción única en la base: no se duplica</td></tr>
+<tr><td>Recorrido que no está activo, o que es de otro operador</td><td>Servicio (error <code>409</code> o <code>403</code>)</td></tr>
+</tbody>
+</table>
+<p>Un lote admite hasta 500 posiciones, para que un teléfono que estuvo sin señal pueda enviar todo junto.</p>
+
+<h3 id="reglas-ultima">Última posición</h3>
+<p>El mapa público lee de la tabla <code>last_positions</code>, con una fila por unidad que se actualiza en cada envío. Son decenas de filas y la consulta es instantánea. Se eligió una tabla y no la memoria del proceso porque en producción la API corre en varios procesos (<code>gunicorn</code>), y cada uno tendría su propia copia y mostraría posiciones distintas. Las respuestas públicas llevan <code>Cache-Control: public, max-age=5</code> para no repetir la consulta por cada visita.</p>
+
+<h3 id="reglas-cuentas">Cuentas y contraseñas</h3>
+<ol>
+<li><strong>Alta.</strong> Solo la crea un administrador desde el panel. No hay registro abierto. La cuenta nace con el cambio de contraseña pendiente.</li>
+<li><strong>Primer acceso.</strong> La persona inicia sesión, recibe un token y la respuesta trae <code>must_change_password: true</code>. Mientras esté pendiente, solo funcionan el cambio de contraseña y cerrar sesión; el resto responde <code>403</code> con <code>code: password_change_required</code>.</li>
+<li><strong>Cambio.</strong> Pide la contraseña actual y una nueva que cumpla la política y sea distinta. Cierra todas las sesiones y entrega una nueva, ya sin el cambio pendiente.</li>
+<li><strong>Bloqueo.</strong> 5 fallos seguidos bloquean la cuenta 15 minutos (<code>429</code>, <code>code: locked</code>). Un acceso correcto, un cambio de contraseña, un restablecimiento o un desbloqueo reinician el contador. Una contraseña actual equivocada al cambiarla también cuenta como fallo.</li>
+<li><strong>Recuperación.</strong> Operador: un administrador restablece su contraseña desde el panel, que genera una temporal, cierra sus sesiones y levanta el bloqueo; la persona debe cambiarla al entrar. Administrador: otro administrador lo restablece, o se usa la línea de comandos del servidor. El enlace por correo queda pendiente hasta tener SMTP.</li>
+<li><strong>Baja.</strong> Se desactiva la cuenta en lugar de borrarla, porque sus recorridos deben conservarse. Una cuenta desactivada no puede iniciar sesión y sus sesiones abiertas dejan de servir.</li>
+</ol>
+
+<h3 id="reglas-trazado">Trazado de la ruta</h3>
+<p>Cada ruta puede tener un trazado: la línea por las calles que sigue el camión. Se guarda en <code>routes.path</code> (JSONB) como GeoJSON <code>LineString</code>, con las coordenadas en el orden <code>[longitud, latitud]</code>. Es opcional: sin trazado, el mapa público no dibuja línea.</p>
+<ul>
+<li>Se acepta un <code>LineString</code>, un <code>Feature</code> o <code>FeatureCollection</code> con una sola línea, o una lista de pares <code>[lng, lat]</code>. Un valor nulo borra el trazado.</li>
+<li>Mínimo 2 puntos y máximo 3000. Se redondea a 6 decimales y se quitan los puntos repetidos seguidos.</li>
+<li>La validación está en la aplicación (<code>modules/fleet/domain/route_path.py</code>), no como restricción de la base de datos.</li>
+<li>Solo un administrador lo edita. Lo lee cualquiera por <code>GET /api/public/routes/{id}/path</code>, con <code>Cache-Control: public, max-age=300</code>: un cambio puede tardar hasta 5 minutos en verse en el mapa público.</li>
+<li>El estado de la zona solo indica <code>route_id</code> y <code>route_name</code>; el trazado va en su propio endpoint para no repetirlo en cada consulta de 10 segundos.</li>
+</ul>
+<h3 id="reglas-tip">Tip del día</h3>
+<p>Cambia cada día y es el mismo para todos. Se calcula con la fecha: el tip activo número (<em>día ordinal</em> módulo <em>cantidad de tips</em>). No hace falta tarea programada ni guardar nada.</p>
+</section>

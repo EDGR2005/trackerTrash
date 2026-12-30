@@ -1,0 +1,102 @@
+[
+  {
+    "version": "0.4.2",
+    "date": "2026-12-29",
+    "title": "Camión con movimiento fluido",
+    "items": [
+      "El ícono del camión se desliza hasta su posición nueva en 10 s en lugar de saltar cada vez que llega una consulta. Aplica al mapa público y al del tablero. Sin cambios en la API ni en la base de datos.",
+      "Con el costo de mostrar el camión unos 10 s atrás de su posición real. Va en línea recta entre dos puntos. Se omite el deslizamiento si el salto supera 1,5 km, si la unidad está sin señal o si el sistema pide reducir el movimiento.",
+      "Los marcadores se conservan entre actualizaciones en lugar de recrearse."
+    ]
+  },
+  {
+    "version": "0.4.1",
+    "date": "2026-12-29",
+    "title": "Paleta de color nueva",
+    "items": [
+      "La interfaz usa una paleta malva, rosa y crema (ver <a href=\"#ui-estilo\">Estilo visual</a>), con colores definidos como variables CSS. Se actualizaron el ícono de la aplicación, el favicon y el color del tema.",
+      "Se quitaron los emoji decorativos de la barra, los botones y el mapa. El camión del mapa pasó a ser un dibujo SVG propio. Los avisos ya no llevan una franja de color a la izquierda y las etiquetas y botones tienen esquinas menos redondeadas.",
+      "Se quitaron comentarios que repetían el código y las líneas decorativas de separación en <code>settings.py</code> y en el CSS.",
+      "Se corrigió un comentario que decía que un punto cada 5 a 10 s hace fluido el mapa: con el cálculo cada 10 s el camión se ve a saltos (ver decisiones abiertas en la sección 15).",
+      "Capturas de la documentación rehechas con la nueva paleta."
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "date": "2026-12-18",
+    "title": "Trazado de la ruta en el mapa",
+    "items": [
+      "Cada ruta puede tener un trazado (GeoJSON LineString en <code>routes.path</code>). Se dibuja en el mapa público.",
+      "Edición por administradores en <code>/tablero/rutas</code>: dibujar con clics, mover, borrar puntos, importar y descargar GeoJSON.",
+      "API: <code>GET /public/routes/{id}/path</code> (caché de 5 minutos) y, para administradores, <code>GET /admin/routes</code>, <code>GET /admin/routes/{id}</code> y <code>PUT /admin/routes/{id}/path</code>. El estado de la zona incluye <code>route_id</code> y <code>route_name</code>. La API pasa a 22 operaciones.",
+      "Esquema de la base de datos 0.3.0: columna <code>routes.path</code> (migración <code>fleet.0002_route_path</code>).",
+      "La función de distancia se movió a <code>shared/geo.py</code> para que Flota y Seguimiento la compartan.",
+      "Diseñado, no construido: módulo opcional <code>routing</code> para calcular el trazado automáticamente, con costo adicional (sección 4).",
+      "Verificado con 46 comprobaciones de la API y un guion en un navegador de pruebas. Sin pruebas en teléfonos reales."
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "date": "2026-12-17",
+    "title": "Interfaz web (PWA)",
+    "items": [
+      "Interfaz web en React, TypeScript y Vite: mapa público con estado y estimación de la zona, guía de separación, tips, puntos de acopio, inicio de sesión, cambio de contraseña, vista del operador y tablero de administración.",
+      "Vista del operador: GPS, cola local de posiciones que solo se vacía cuando el servidor confirma, pantalla encendida, pausa, incidencias y finalización con confirmación. Antes de pausar o finalizar se envían los puntos pendientes.",
+      "PWA instalable: manifiesto, íconos, service worker que guarda solo la interfaz. Los datos de la API nunca se guardan en caché.",
+      "Tipos de TypeScript generados desde el esquema OpenAPI (<code>npm run gen:api</code>). TypeScript queda en 5.9 porque <code>openapi-typescript</code> no es compatible con la 7.",
+      "API: las zonas devuelven su centro (<code>lat</code>, <code>lng</code>) y el estado de una zona también (<code>zone_lat</code>, <code>zone_lng</code>), para centrar el mapa. Nuevo <code>GET /operator/trips/{id}/progress</code> con el avance por zonas. La API pasa a 18 operaciones. Sin cambios en la base de datos.",
+      "Interfaz y API comparten origen: proxy en desarrollo, servidor web en producción. No se necesita CORS.",
+      "Se verificó en un navegador de pruebas con un guion de 25 pasos y 9 comprobaciones de PWA, más una prueba de que un nombre con código HTML se muestra como texto y no se ejecuta. Al probar se corrigió un defecto: el mapa no se volvía a enmarcar al recrearse.",
+      "Seguridad: las etiquetas del mapa (nombres de unidad, ruta y zona, que vienen de la API) se entregan a Leaflet como texto y no como HTML, para que un nombre con código no se ejecute.",
+      "Capturas reales de la interfaz en la documentación."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-12-17",
+    "title": "Gestión de cuentas y contraseñas",
+    "items": [
+      "Cambio de contraseña: <code>POST /api/auth/change-password</code>. Cierra todas las sesiones, entrega una nueva y cuenta como intento fallido una contraseña actual equivocada.",
+      "Contraseña temporal con cambio obligatorio: las cuentas nuevas y las restablecidas reciben <code>403 password_change_required</code> hasta cambiarla. El inicio de sesión devuelve <code>must_change_password</code>.",
+      "Restablecimiento por un administrador y desbloqueo de cuentas, como acciones del panel de Django, con registro en el historial y sin guardar la contraseña temporal.",
+      "Sesión de la API propia (<code>auth_tokens</code>) que guarda solo la huella SHA-256 del token, en lugar del token de Django REST Framework, que se guardaba en texto plano. Se elimina <code>rest_framework.authtoken</code>.",
+      "Bloqueo por cuenta: 5 intentos fallidos seguidos bloquean 15 minutos (<code>LOGIN_MAX_FAILURES</code>, <code>LOGIN_LOCKOUT_MINUTES</code>). Protege la API y <code>/admin/login/</code>.",
+      "Límite por IP del inicio de sesión subido de 10 a 30 por minuto, para no bloquear a operadores que comparten la IP de una red móvil.",
+      "Corrección: un administrador entraba al panel de Django sin ver ninguna sección. Ahora el rol administrador es superusuario y el operador no entra al panel. Migración de datos <code>access.0003</code>.",
+      "Esquema de la base de datos 0.2.0 (ver <code>database/CHANGELOG.md</code>). La API pasa a 17 operaciones.",
+      "Tipos compartidos y <code>.env.example</code> actualizados."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-12-17",
+    "title": "Backend base, esquema de base de datos con trazabilidad y documentación en HTML",
+    "items": [
+      "Backend en Python con Django y Django REST Framework: cinco módulos (<code>access</code>, <code>fleet</code>, <code>trips</code>, <code>tracking</code>, <code>content</code>), 15 tablas y migraciones iniciales.",
+      "API REST con 16 operaciones: acceso, consulta pública, control del recorrido por el operador y tablero de administración. Esquema OpenAPI generado y validado.",
+      "Reglas de negocio puras en <code>domain/</code>: máquina de estados del recorrido, estado del ciudadano, estimación de llegada, validación de posiciones y detección de zona alcanzada.",
+      "Última posición de cada unidad en la tabla <code>last_positions</code> (en lugar de memoria del proceso), para que varios procesos de <code>gunicorn</code> muestren lo mismo.",
+      "Tarea de conservación del historial: <code>purge_old_positions --days N</code>.",
+      "Panel de administración de Django para altas y edición de unidades, rutas, zonas, horarios, asignaciones, usuarios y contenido.",
+      "Carpeta <code>database/</code> con el esquema limpio (<code>schema.sql</code>), su huella, su historial y un script que lo regenera y comprueba desde las migraciones.",
+      "Base de datos de desarrollo con <code>docker-compose.yml</code> (PostgreSQL 16 en el puerto 5433).",
+      "Herramientas de desarrollo: <code>seed_demo</code> (datos de demostración) y <code>simulate_trip</code> (un camión recorre la ruta).",
+      "Dependencias fijas en <code>apps/api/requirements.txt</code> y plantilla de variables de entorno ampliada en <code>.env.example</code>.",
+      "Tipos compartidos de <code>packages/contracts</code> alineados con la API real (<code>snake_case</code>, <code>signal</code> vigente o no). Provisionales hasta generarlos desde el esquema OpenAPI.",
+      "Esta documentación en HTML, generada a partir del código, y una regla permanente (<code>.kiro/steering/documentacion.md</code>) para mantenerla actualizada en cada cambio."
+    ]
+  },
+  {
+    "version": "0.0.1",
+    "date": "2026-12-14 a 2026-12-16",
+    "title": "Propuesta, presentaciones, mockups, video y decisiones de arquitectura",
+    "items": [
+      "Propuesta del proyecto en LaTeX y PDF, con una sección de guía de separación y tips ambientales y otra de equipo de rastreo.",
+      "Presentación técnica (19 diapositivas) y presentación para el cliente, sin lenguaje técnico (14 diapositivas).",
+      "Siete mockups HTML con sus capturas: vista ciudadana (escritorio y celular), operador, administración y tres de educación ambiental.",
+      "Video de funcionamiento de 44 s (historia &laquo;antes y después&raquo;) con música y efectos de sonido de ElevenLabs.",
+      "Decisiones: monolito modular, backend en Python con Django, teléfonos Android del municipio como equipo de rastreo, sondeo cada 10 s para el mapa.",
+      "Estructura inicial del repositorio y documento de arquitectura en Markdown (<code>docs/arquitectura.md</code>), ahora reemplazado por esta documentación."
+    ]
+  }
+]

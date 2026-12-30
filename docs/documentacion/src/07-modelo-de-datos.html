@@ -1,0 +1,20 @@
+<section>
+<h2 id="datos">7. Modelo de datos</h2>
+<p>Esta sección <strong>se genera desde los modelos de Django</strong>. El esquema SQL completo y su historial están en la carpeta <code>database/</code> (sección 13).</p>
+<p>El proyecto tiene {{n_tables}} tablas, más las del propio framework (usuarios y permisos, sesiones, registro del panel y migraciones). Los tipos se muestran como en PostgreSQL.</p>
+
+<h3 id="datos-er">Diagrama entidad-relación</h3>
+<!--GEN:er-->
+<p class="muted">Cada línea une una tabla con la tabla a la que apunta su clave foránea. Las tres tablas de contenido ambiental no se relacionan con las demás y se describen abajo.</p>
+
+<h3 id="datos-convenciones">Convenciones</h3>
+<ul>
+<li>Nombres en inglés, en minúsculas y con guiones bajos. Tablas en plural.</li>
+<li>Clave primaria <code>id</code> numérica, salvo <code>last_positions</code> y <code>trip_progress</code>, cuya clave primaria es la relación con su unidad o su recorrido (una fila por cada una).</li>
+<li>Fechas y horas con zona horaria. Se guarda cuándo se tomó una posición (<code>recorded_at</code>) y cuándo llegó (<code>received_at</code>); la diferencia mide la conectividad en el piloto.</li>
+<li>Las reglas importantes también las impone la base de datos con restricciones, no solo el código.</li>
+<li>Las relaciones con registros que no deben perderse usan <code>PROTECT</code> (por ejemplo, no se puede borrar una unidad con recorridos). Los datos que dependen de un recorrido se borran con él (<code>CASCADE</code>).</li>
+</ul>
+
+<!--GEN:data-model-->
+</section>

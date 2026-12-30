@@ -1,0 +1,115 @@
+<section>
+<h2 id="interfaz">10. Interfaz web y pantallas</h2>
+<p>Aplicación web progresiva (PWA) en React y TypeScript, construida con Vite. Es una sola aplicación para tres audiencias: ciudadanía, operador y administración. Está construida y se verificó en un navegador de pruebas (sección 14); <strong>todavía no se ha probado en teléfonos reales</strong>.</p>
+
+<h3 id="ui-capturas">Capturas reales</h3>
+<p>Tomadas de la aplicación funcionando contra la API, con datos de demostración. Los nombres y las horas son ilustrativos.</p>
+<div class="shots">
+<figure><img src="img/ui-publico.png" alt="Mapa público con el camión, la línea de la ruta y el estado Próximo"><figcaption>Ciudadanía: estado y estimación de su zona, con el camión y la línea de la ruta en el mapa (datos y trazado de demostración)</figcaption></figure>
+<figure><img src="img/ui-operador.png" alt="Pantalla del operador con el recorrido activo"><figcaption>Operador: avance, estado del GPS y controles del recorrido</figcaption></figure>
+<figure><img src="img/ui-separar.png" alt="Guía para separar la basura"><figcaption>Ciudadanía: guía de separación</figcaption></figure>
+</div>
+<figure><img src="img/ui-tablero.png" alt="Tablero de administración con indicadores, tabla de recorridos y mapa" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Administración: indicadores, recorridos de hoy y mapa de las unidades activas</figcaption></figure>
+
+<h3 id="ui-rutas">Rutas y vistas</h3>
+<table>
+<thead><tr><th>Ruta</th><th>Vista</th><th>Funcionalidad</th><th>Endpoints que usa</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td><code>MapView</code></td><td><code>public-map</code></td><td><code>GET /public/zones</code>, <code>/public/zones/{id}/status</code>, <code>/public/units/active</code></td></tr>
+<tr><td><code>/separar</code></td><td><code>SeparationGuideView</code></td><td><code>eco-guide</code></td><td><code>GET /public/content/guide</code></td></tr>
+<tr><td><code>/tips</code></td><td><code>TipsView</code></td><td><code>eco-guide</code></td><td><code>GET /public/content/tips</code></td></tr>
+<tr><td><code>/acopio</code></td><td><code>DropOffPointsView</code></td><td><code>eco-guide</code></td><td><code>GET /public/content/drop-off-points</code></td></tr>
+<tr><td><code>/entrar</code></td><td><code>LoginView</code></td><td><code>auth</code></td><td><code>POST /auth/login</code></td></tr>
+<tr><td><code>/contrasena</code></td><td><code>ChangePasswordView</code></td><td><code>auth</code></td><td><code>POST /auth/change-password</code>, <code>/auth/logout</code></td></tr>
+<tr><td><code>/operador</code></td><td><code>TripControlView</code></td><td><code>operator</code></td><td><code>GET /operator/assignment</code>, <code>POST /operator/trips/*</code>, <code>GET /operator/trips/{id}/progress</code></td></tr>
+<tr><td><code>/tablero</code></td><td><code>ActiveTripsView</code></td><td><code>admin</code></td><td><code>GET /admin/trips/active</code>, <code>/public/units/active</code></td></tr>
+<tr><td><code>/tablero/rutas</code></td><td><code>RoutesView</code></td><td><code>admin</code></td><td><code>GET /admin/routes</code></td></tr>
+<tr><td><code>/tablero/rutas/:routeId</code></td><td><code>RouteEditorView</code></td><td><code>admin</code></td><td><code>GET /admin/routes/{id}</code>, <code>PUT /admin/routes/{id}/path</code></td></tr>
+<tr><td><code>/admin/</code></td><td>Panel de Django</td><td>(servidor, no React)</td><td>Altas y edición de flota, usuarios y contenido</td></tr>
+</tbody>
+</table>
+<p>El tablero de la interfaz vive en <code>/tablero</code> porque <code>/admin/</code> pertenece al panel de Django. Quien inicia sesión llega a su pantalla según su rol. Si la cuenta tiene el cambio de contraseña pendiente, cualquier ruta lleva a <code>/contrasena</code> hasta cambiarla. Las pantallas del operador y del tablero se descargan solo cuando se necesitan.</p>
+
+<h3 id="ui-estructura">Dónde van las vistas</h3>
+<p>Las pantallas viven dentro de su funcionalidad, en <code>views/</code>. Una vista corresponde a una ruta.</p>
+<pre><code>apps/web/src/
+  app/              router, marcos de página (layouts), proveedores
+  features/&lt;funcionalidad&gt;/
+    views/          pantallas
+    components/     piezas que solo usa esta funcionalidad
+    hooks/          consultas y lógica de la pantalla
+    api/            llamadas HTTP de esta funcionalidad
+  shared/           cliente de la API, sesión, mapa, etiquetas, componentes base
+  pwa/              cola de posiciones y pantalla encendida
+  styles/           CSS</code></pre>
+<p>Las vistas no llaman a la API directamente: usan los hooks de su carpeta. Cada carpeta <code>views/</code> tiene un <code>README.md</code> con el detalle.</p>
+
+<h3 id="ui-piezas">Cómo está hecha</h3>
+<table>
+<thead><tr><th>Pieza</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td>Cliente de la API<br><code>shared/api-client.ts</code></td><td>Una sola función para todas las peticiones. Añade el token, convierte los errores en <code>ApiError</code> con su <code>code</code> y los de red en <code>NetworkError</code>. Un <code>401</code> cierra la sesión local; un <code>403 password_change_required</code> marca la sesión para llevar a cambiar la contraseña.</td></tr>
+<tr><td>Sesión<br><code>shared/session.ts</code></td><td>Guarda la sesión en <code>localStorage</code> para no perderla al recargar, la cierra cuando vence y se sincroniza entre pestañas.</td></tr>
+<tr><td>Guardias de ruta</td><td><code>RequireRole</code> y <code>RequireSession</code>: sin sesión, <code>/entrar</code>; rol equivocado, la pantalla propia; cambio pendiente, <code>/contrasena</code>.</td></tr>
+<tr><td>Datos</td><td>TanStack Query. El estado de la zona, las unidades y el tablero se refrescan solos cada 10 s. No se repiten las peticiones que fallaron por un error del cliente (4xx).</td></tr>
+<tr><td>Mapa<br><code>shared/map/</code></td><td>Leaflet con teselas de OpenStreetMap e íconos propios (sin imágenes). Se carga bajo demanda. Se vuelve a enmarcar solo al cambiar de zona o aparecer el primer camión, para no pelear con quien mueve el mapa. Una posición sin vigencia se dibuja en gris.</td></tr>
+<tr><td>Tipos</td><td>Se generan desde el esquema OpenAPI de la API (<code>packages/contracts</code>). Si un campo cambia en el backend, la interfaz falla al compilar.</td></tr>
+<tr><td>Estilos</td><td>CSS plano, primero para celular. Botones de al menos 48 px, etiquetas en todos los campos, avisos con <code>role="alert"</code> o <code>role="status"</code>, y respeto de <code>prefers-reduced-motion</code>.</td></tr>
+<tr><td>Textos</td><td>Los estados de la API se traducen en <code>shared/labels.ts</code> (por ejemplo, <code>approaching</code> es &laquo;Próximo&raquo;).</td></tr>
+</tbody>
+</table>
+
+<h3 id="ui-ciudadania">Ciudadanía</h3>
+<ul>
+<li>Busca su colonia y la <strong>recuerda en el dispositivo</strong> (no se envía a ningún servidor).</li>
+<li>Ve el estado en palabras, la estimación (&laquo;~ 6 min&raquo; con la aclaración de que es aproximada), la barra de avance, cuánto hace de la última actualización y el horario de la ruta.</li>
+<li>Con el estado <code>no_signal</code> la pantalla dice desde cuándo no hay señal y a qué hora fue la última posición, y avisa que no se sabe dónde está el camión. Nunca presenta una posición vieja como actual.</li>
+<li>Antes de que inicie el recorrido todavía muestra el horario de la ruta.</li>
+<li>Si la colonia guardada ya no existe, vuelve a pedir una.</li>
+</ul>
+
+<h3 id="ui-operador">Vista del operador</h3>
+<ul>
+<li><strong>GPS.</strong> Sigue la ubicación con alta precisión mientras el recorrido está activo. Toma como máximo un punto cada 4 s.</li>
+<li><strong>Cola de posiciones.</strong> Cada punto entra primero a una cola local (<code>localStorage</code>, hasta 5000 puntos; si se llena se descartan los más viejos). Cada 5 s se envía un lote de hasta 500. <strong>Un punto solo sale de la cola cuando el servidor lo confirma</strong>, así que nada se pierde si cae la señal.</li>
+<li><strong>Errores al enviar.</strong> Sin red, sesión vencida, demasiadas peticiones o fallo del servidor: se conserva todo y se reintenta. Rechazos que el servidor nunca aceptará (<code>400</code>, <code>403</code>, <code>404</code>, <code>409</code>): se descarta ese lote para no atascar la cola.</li>
+<li><strong>Pausar y finalizar.</strong> Antes de hacerlo se envían los puntos pendientes, porque después el servidor ya no los aceptaría. Finalizar pide confirmación.</li>
+<li><strong>Pantalla encendida.</strong> Usa la API Wake Lock y la vuelve a pedir al regresar a la página. Si el navegador no la tiene o no la concede, muestra un aviso.</li>
+<li><strong>Permiso de ubicación denegado.</strong> Muestra un aviso con qué hacer.</li>
+<li>Muestra el estado del GPS, la precisión, cuándo se envió por última vez, cuántos puntos hay en cola y si hay conexión.</li>
+<li>Reportar una incidencia: tipo y nota opcional.</li>
+</ul>
+<div class="callout warn"><p><strong>Contexto seguro.</strong> La ubicación, la pantalla encendida y el service worker solo funcionan con HTTPS (o en <code>localhost</code>). En producción es obligatorio.</p></div>
+
+<h3 id="ui-tablero">Tablero de administración</h3>
+<p>Cuatro indicadores (recorridos activos, transmitiendo, sin señal, incidencias de hoy), la tabla de asignaciones de hoy con avance, última señal y estado, y un mapa con las unidades activas. Un enlace lleva al panel de Django para altas y ediciones.</p>
+
+<h3 id="ui-trazados">Trazado de la ruta</h3>
+<p>En <code>/tablero/rutas</code> el administrador ve cada ruta con su longitud y si tiene trazado. En el editor, un clic en el mapa agrega un punto al final, un punto se arrastra para moverlo y un clic sobre él lo selecciona para borrarlo con el botón &laquo;Eliminar el punto seleccionado&raquo; (no se usa el doble clic porque acerca el mapa y falla en pantallas táctiles). Las zonas de la ruta aparecen numeradas como guía. También se puede importar un GeoJSON (archivo o texto pegado), descargarlo, y se avisa si se intenta salir con cambios sin guardar. En el mapa público la línea se dibuja punteada.</p>
+<figure><img src="img/ui-trazado-editor.png" alt="Editor del trazado de la ruta Centro-Norte con 9 puntos" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Editor del trazado (el trazado de la captura es ilustrativo)</figcaption></figure>
+<h3 id="ui-animacion">Movimiento del camión en el mapa</h3>
+<p>La interfaz consulta la posición cada 10 s. Para que el camión no salte, el ícono se desliza en línea recta desde donde se muestra hasta la posición nueva durante esos mismos 10 s (<code>shared/map/LeafletMap.tsx</code>). Por eso lo que se ve va unos 10 s detrás de la posición real. Se evita deslizar y se coloca el ícono directo cuando el salto supera 1,5 km, cuando la unidad está sin señal o cuando el sistema pide reducir el movimiento (<code>prefers-reduced-motion</code>). El deslizamiento es en línea recta entre posiciones, no sigue las calles ni el trazado de la ruta. Aplica al mapa público y al del tablero.</p>
+<h3 id="ui-estilo">Estilo visual</h3>
+<p>Paleta de cuatro colores definida como variables CSS en <code>apps/web/src/styles/index.css</code>: malva <code>#744450</code> (encabezados, botones principales, estado activo, línea de la ruta), rosa <code>#A5656F</code> (bordes de botones secundarios y puntos de inicio del trazado), rosa claro <code>#DEB1B0</code> (bordes de avisos) y crema <code>#F7EEE5</code> (fondos suaves). Se usan además un tono más claro de crema para el fondo de página, un tinte intermedio para las líneas divisorias y un tinte por tipo de residuo en la guía. El rojo y el ámbar se conservan solo para errores y advertencias. El texto blanco sobre malva tiene un contraste de unos 7,8:1, calculado a partir de los valores de color; no se midió con una herramienta de accesibilidad.</p>
+<p>Los íconos de la barra, los botones y el mapa son texto o dibujos propios (el camión del mapa es un SVG), sin emoji decorativos. Se conservan los emoji que vienen como contenido editable de la guía de separación y de los tips.</p>
+<h3 id="ui-pwa">Aplicación instalable (PWA)</h3>
+<ul>
+<li><strong>Manifiesto:</strong> nombre, modo independiente, colores del proyecto e íconos de 192 y 512 px, más uno adaptable (<em>maskable</em>) para Android.</li>
+<li><strong>Service worker</strong> (Workbox, se actualiza solo): guarda la interfaz para abrir más rápido (unos 20 archivos, 560 KB). Las rutas <code>/api/</code>, <code>/admin/</code> y <code>/static/</code> nunca pasan por él.</li>
+<li><strong>Los datos de la API nunca se guardan en caché.</strong> Sin conexión, la interfaz abre y los datos muestran &laquo;No hay conexión&raquo; con la opción de reintentar; no se presentan datos viejos como actuales.</li>
+</ul>
+
+<h3 id="ui-tamano">Tamaño</h3>
+<p>Medido al construir: la aplicación base pesa unos 370 KB (116 KB comprimida), el mapa unos 150 KB (44 KB comprimida) y se descarga solo donde hace falta, la pantalla del operador unos 9 KB y el tablero unos 3 KB.</p>
+
+<h3 id="ui-mockups">Mockups originales</h3>
+<p>Los esqueletos de <code>docs/mockups/</code> sirvieron de guía. La interfaz real difiere en detalles: el tablero vive en <code>/tablero</code>, hay una pantalla de cambio de contraseña y una de puntos de acopio, y el mapa usa calles reales.</p>
+
+<h3 id="ui-pendiente">Pendiente</h3>
+<ul>
+<li>Probar en teléfonos Android reales, con GPS real, pantalla apagándose y señal intermitente.</li>
+<li>Política de contenido (CSP) en el servidor web.</li>
+<li>Revisión de accesibilidad con herramientas y con personas usuarias.</li>
+<li>Avisos web push (Fase 2).</li>
+</ul>
+</section>

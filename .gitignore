@@ -6,3 +6,20 @@
 # HyperFrames
 video/**/.hyperframes/
 node_modules/
+dist/
+out/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Django
+apps/api/db.sqlite3
+apps/api/staticfiles/
+docs/documentacion/_shots/
+
+# Interfaz web
+apps/web/dev-dist/

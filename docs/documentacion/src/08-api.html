@@ -1,0 +1,53 @@
+<section>
+<h2 id="api">8. API</h2>
+<p>Esta sección <strong>se genera desde el esquema OpenAPI</strong> que produce la propia API, así que siempre coincide con el código. Hay {{n_ops}} operaciones.</p>
+
+<h3 id="api-uso">Cómo se usa</h3>
+<table>
+<thead><tr><th>Tema</th><th>Detalle</th></tr></thead>
+<tbody>
+<tr><td>Base</td><td>Todas las rutas empiezan con <code>/api/</code>. Formato JSON.</td></tr>
+<tr><td>Autenticación</td><td>Se inicia sesión en <code>POST /api/auth/login</code> y se envía el token en cada petición: <code>Authorization: Token &lt;token&gt;</code>. El token se entrega una sola vez y no se puede volver a consultar. La sesión vence a las 12 horas (<code>TOKEN_TTL_HOURS</code>). Iniciar sesión cierra las sesiones anteriores del mismo usuario. La respuesta incluye <code>must_change_password</code>: si es verdadero, hay que llamar a <code>POST /api/auth/change-password</code> antes de usar el resto.</td></tr>
+<tr><td>Roles</td><td>Las rutas <code>/api/public/*</code> no piden sesión. Las de <code>/api/operator/*</code> exigen rol operador. <code>/api/admin/*</code> exige rol administrador. Un administrador no puede operar y un operador no puede entrar al tablero.</td></tr>
+<tr><td>Límites</td><td>120 peticiones por minuto sin sesión, 600 con sesión y 30 por minuto en el inicio de sesión y el cambio de contraseña. Al pasarse responde <code>429</code>. Además, cada cuenta se bloquea 15 minutos tras 5 intentos fallidos.</td></tr>
+<tr><td>Caché</td><td>El estado de una zona y las unidades activas se pueden guardar en caché hasta 5 segundos (<code>Cache-Control</code>).</td></tr>
+<tr><td>Documentación interactiva</td><td>Solo en desarrollo: <code>/api/docs/</code> (Swagger) y <code>/api/schema/</code> (esquema OpenAPI). En producción están ocultas.</td></tr>
+</tbody>
+</table>
+
+<h3 id="api-errores">Errores</h3>
+<p>Los errores de negocio devuelven <code>{"detail": "mensaje", "code": "..."}</code>. Los errores de validación devuelven un objeto con los campos inválidos.</p>
+<table>
+<thead><tr><th>Código</th><th>Campo code</th><th>Cuándo</th></tr></thead>
+<tbody>
+<tr><td>400</td><td>(validación)</td><td>Datos inválidos: coordenadas fuera de rango, lote vacío o de más de 500 posiciones, tipo de incidencia inexistente.</td></tr>
+<tr><td>401</td><td><code>unauthorized</code></td><td>Sin sesión, sesión vencida o credenciales incorrectas.</td></tr>
+<tr><td>403</td><td><code>forbidden</code></td><td>Rol incorrecto, o el recorrido es de otro operador.</td></tr>
+<tr><td>403</td><td><code>password_change_required</code></td><td>La cuenta debe cambiar su contraseña antes de seguir. La interfaz debe llevar a la persona a esa pantalla.</td></tr>
+<tr><td>404</td><td><code>not_found</code></td><td>La zona o el recorrido no existe, o no hay ruta asignada para hoy.</td></tr>
+<tr><td>409</td><td><code>conflict</code></td><td>Transición de estado no permitida, o se envían posiciones a un recorrido que no está activo.</td></tr>
+<tr><td>429</td><td><code>locked</code></td><td>Cuenta bloqueada temporalmente por demasiados intentos fallidos.</td></tr>
+<tr><td>429</td><td></td><td>Demasiadas peticiones desde la misma IP.</td></tr>
+</tbody>
+</table>
+
+<h3 id="api-ejemplo">Ejemplo: de la sesión al mapa</h3>
+<pre><code># 1. El operador inicia sesión
+curl -X POST http://127.0.0.1:8000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "operador1", "password": "..."}'
+
+# 2. Inicia su recorrido de hoy
+curl -X POST http://127.0.0.1:8000/api/operator/trips/start \
+  -H "Authorization: Token &lt;token&gt;"
+
+# 3. Envía su posición (puede ser un lote)
+curl -X POST http://127.0.0.1:8000/api/operator/trips/1/positions \
+  -H "Authorization: Token &lt;token&gt;" -H "Content-Type: application/json" \
+  -d '{"positions": [{"lat": 20.596, "lng": -100.386, "recorded_at": "2026-12-17T14:05:00Z"}]}'
+
+# 4. Un ciudadano consulta el estado de su zona (sin sesión)
+curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
+
+<!--GEN:api-->
+</section>

@@ -1,0 +1,85 @@
+<section>
+<h2 id="arquitectura">3. Arquitectura</h2>
+<p>Un <strong>monolito modular</strong>: una sola aplicación Django que se despliega como una unidad, dividida internamente en módulos con límites claros. La interfaz web es un cliente aparte que habla con la API por HTTPS.</p>
+
+<svg class="diagram" viewBox="0 0 900 430" role="img" aria-label="Arquitectura general">
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker>
+</defs>
+<g font-size="13" font-weight="600">
+  <rect x="20" y="30" width="220" height="60" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/>
+  <text x="130" y="55" text-anchor="middle" fill="#1d2b24">Operador</text>
+  <text x="130" y="75" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">teléfono Android del municipio</text>
+
+  <rect x="20" y="120" width="220" height="60" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/>
+  <text x="130" y="145" text-anchor="middle" fill="#1d2b24">Ciudadanía</text>
+  <text x="130" y="165" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">navegador, sin registro</text>
+
+  <rect x="20" y="260" width="220" height="60" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/>
+  <text x="130" y="285" text-anchor="middle" fill="#1d2b24">Administración</text>
+  <text x="130" y="305" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">computadora, con sesión</text>
+
+  <rect x="300" y="60" width="200" height="90" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
+  <text x="400" y="95" text-anchor="middle" fill="#1d2b24">Interfaz web (PWA)</text>
+  <text x="400" y="116" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">React + Vite</text>
+
+  <rect x="300" y="260" width="200" height="60" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
+  <text x="400" y="286" text-anchor="middle" fill="#1d2b24">Panel de administración</text>
+  <text x="400" y="304" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">incluido en Django</text>
+
+  <rect x="580" y="30" width="300" height="290" rx="12" fill="#fff" stroke="#1B5E3F" stroke-width="2"/>
+  <text x="730" y="56" text-anchor="middle" fill="#1B5E3F" font-size="14">API Django (monolito modular)</text>
+  <g font-weight="500" font-size="12.5" fill="#1d2b24">
+    <rect x="600" y="72" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="93" text-anchor="middle">Acceso</text>
+    <rect x="600" y="112" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="133" text-anchor="middle">Flota</text>
+    <rect x="600" y="152" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="173" text-anchor="middle">Recorridos</text>
+    <rect x="600" y="192" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="213" text-anchor="middle">Seguimiento</text>
+    <rect x="600" y="232" width="260" height="32" rx="6" fill="#EEF6F1"/><text x="730" y="253" text-anchor="middle">Contenido ambiental</text>
+  </g>
+  <text x="730" y="298" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">Django REST Framework · gunicorn</text>
+
+  <rect x="630" y="360" width="200" height="56" rx="10" fill="#1B5E3F"/>
+  <text x="730" y="394" text-anchor="middle" fill="#fff">PostgreSQL 16</text>
+
+  <rect x="300" y="360" width="200" height="56" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
+  <text x="400" y="384" text-anchor="middle" fill="#1d2b24">Tareas programadas</text>
+  <text x="400" y="402" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">cron o systemd</text>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.8" fill="none" marker-end="url(#arr)">
+  <path d="M240 60 L300 90"/><path d="M240 150 L300 120"/>
+  <path d="M500 105 L580 105"/>
+  <path d="M240 290 L300 290"/>
+  <path d="M500 290 L580 270"/>
+  <path d="M730 320 L730 360"/>
+  <path d="M500 388 L630 388"/>
+</g>
+<text x="540" y="96" text-anchor="middle" font-size="11" fill="#1B5E3F">HTTPS · JSON</text>
+<text x="545" y="316" text-anchor="middle" font-size="11" fill="#1B5E3F">mismo proceso</text>
+</svg>
+<p class="muted">Todo lo dibujado existe. Las tareas programadas y la interfaz se describen en las secciones 12 y 10.</p>
+
+<h3>Por qué un monolito modular</h3>
+<ul>
+<li><strong>La carga es pequeña.</strong> Con 50 camiones enviando una posición cada 5 a 10 segundos son unas 5 a 10 escrituras por segundo. Un servidor con PostgreSQL lo maneja.</li>
+<li><strong>Los requisitos van a cambiar</strong> tras el levantamiento y el piloto. Cambiar algo dentro de una aplicación es más barato que coordinar varios servicios.</li>
+<li><strong>El municipio tendrá que mantenerlo.</strong> Menos piezas significan menos fallas y menos costo de operación.</li>
+<li><strong>No cierra ninguna puerta.</strong> Los módulos solo se hablan por su interfaz pública o por eventos, así que uno puede extraerse después sin reescribirlo. El candidato más probable es la recepción de posiciones, si el sistema crece a cientos de camiones.</li>
+</ul>
+
+<h3>Tecnologías</h3>
+<table>
+<thead><tr><th>Capa</th><th>Tecnología</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td>Lenguaje y marco</td><td>Python {{python_version}} · Django {{django_version}} (versión con soporte a largo plazo)</td><td>Aplicación, ORM, migraciones, panel de administración.</td></tr>
+<tr><td>API</td><td>Django REST Framework {{drf_version}}</td><td>Endpoints, serialización, permisos y límites de peticiones.</td></tr>
+<tr><td>Esquema de la API</td><td>drf-spectacular {{spectacular_version}}</td><td>Genera y valida el esquema OpenAPI. De ahí saldrán los tipos de la interfaz.</td></tr>
+<tr><td>Base de datos</td><td>PostgreSQL 16</td><td>Datos del sistema. En desarrollo corre en Docker.</td></tr>
+<tr><td>Servidor de aplicación</td><td>gunicorn</td><td>Producción, con varios procesos.</td></tr>
+<tr><td>Interfaz</td><td>React {{web_react}} · TypeScript {{web_typescript}} · Vite {{web_vite}}</td><td>Aplicación web progresiva: mapa público, guía ambiental, vista del operador y tablero.</td></tr>
+<tr><td>Interfaz: datos y rutas</td><td>TanStack Query {{web_query}} · React Router {{web_router}}</td><td>Consultas con refresco automático y rutas con guardias por rol.</td></tr>
+<tr><td>Interfaz: mapa</td><td>Leaflet {{web_leaflet}} con teselas de OpenStreetMap</td><td>Ubicación del camión y de la zona.</td></tr>
+<tr><td>Interfaz: PWA y tipos</td><td>vite-plugin-pwa {{web_pwa}} · openapi-typescript {{web_openapi}}</td><td>Manifiesto, service worker y tipos generados desde el esquema de la API.</td></tr>
+<tr><td>Documentos y video</td><td>LaTeX (tectonic), HyperFrames, ElevenLabs</td><td>Propuesta, presentaciones y video con sonido.</td></tr>
+</tbody>
+</table>
+</section>

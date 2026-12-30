@@ -1,0 +1,31 @@
+<section>
+<h2 id="resumen">1. Resumen del proyecto</h2>
+<p>Plataforma web para que cualquier persona consulte por dónde circula el camión recolector, si ya pasó por su colonia y cuándo se estima que llegará. Además incluye una guía para separar los residuos y consejos ambientales. El objetivo es que la ciudadanía saque su basura en el momento adecuado, que haya menos bolsas en la vía pública y que el municipio cuente con datos para mejorar el servicio.</p>
+
+<div class="cards">
+  <div class="card"><div class="num">{{n_modules}}</div><div class="lbl">módulos del backend</div></div>
+  <div class="card"><div class="num">{{n_tables}}</div><div class="lbl">tablas del proyecto</div></div>
+  <div class="card"><div class="num">{{n_ops}}</div><div class="lbl">operaciones de la API</div></div>
+  <div class="card"><div class="num">7</div><div class="lbl">mockups de pantallas</div></div>
+</div>
+
+<h3>Quién la usa</h3>
+<table>
+<thead><tr><th>Usuario</th><th>Qué hace</th><th>Cómo accede</th></tr></thead>
+<tbody>
+<tr><td><strong>Ciudadanía</strong></td><td>Busca su colonia, ve el estado del camión y la hora estimada, y consulta la guía de separación y los tips.</td><td>Navegador, sin registro ni instalación.</td></tr>
+<tr><td><strong>Operador</strong></td><td>Inicia, pausa y finaliza su recorrido, reporta incidencias y comparte la ubicación del camión.</td><td>Teléfono Android del municipio fijo en la cabina, con sesión.</td></tr>
+<tr><td><strong>Administración</strong></td><td>Gestiona unidades, rutas, zonas, horarios, usuarios y contenido, y vigila los recorridos del día.</td><td>Computadora, con sesión de administrador.</td></tr>
+</tbody>
+</table>
+
+<h3>Principios del diseño</h3>
+<ul>
+<li><strong>Nunca mostrar una posición vieja como vigente.</strong> Si el camión deja de reportar, el sistema lo indica y enseña la hora de la última señal.</li>
+<li><strong>La hora de llegada es una estimación,</strong> no una promesa de horario.</li>
+<li><strong>Privacidad por diseño.</strong> La ubicación se asocia a la unidad y al recorrido. La API pública nunca expone datos del operador.</li>
+<li><strong>Simple de operar.</strong> Un solo despliegue, una base de datos y dependencias mínimas, porque el municipio tendrá que mantenerlo.</li>
+</ul>
+
+<div class="callout"><p><strong>Cómo leer este documento.</strong> Las secciones 3 a 6 explican cómo está construido el sistema. Las secciones 7 y 8 (modelo de datos y API) se generan desde el código y siempre reflejan lo que existe. La sección 2 dice qué está hecho y qué falta, y la 14 qué se ha verificado.</p></div>
+</section>

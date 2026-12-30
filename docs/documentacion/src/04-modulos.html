@@ -1,0 +1,111 @@
+<section>
+<h2 id="modulos">4. Módulos del backend</h2>
+<p>Cada módulo es una app de Django en <code>apps/api/modules/</code> con su propio <code>README.md</code>.</p>
+<table>
+<thead><tr><th>Módulo</th><th>Responsabilidad</th><th>Tablas</th><th>Depende de</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td><code>access</code><br>Acceso</td><td>Operadores y administradores, sesión con token que vence y se guarda como huella, cambio de contraseña, contraseñas temporales, bloqueo de cuentas y permisos por rol.</td><td><code>users</code>, <code>auth_tokens</code></td><td>Ninguno</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>fleet</code><br>Flota</td><td>Unidades, rutas, trazado de cada ruta, zonas, orden de las zonas en cada ruta, horarios y asignaciones.</td><td><code>units</code>, <code>routes</code>, <code>zones</code>, <code>route_zones</code>, <code>schedules</code>, <code>assignments</code></td><td>Acceso</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>trips</code><br>Recorridos</td><td>Ciclo de vida del recorrido (iniciar, pausar, reanudar, finalizar) e incidencias.</td><td><code>trips</code>, <code>incidents</code></td><td>Flota, Acceso</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>tracking</code><br>Seguimiento</td><td>Recibe posiciones, guarda la última de cada unidad, detecta la zona alcanzada y calcula el estado y la estimación que ve el ciudadano.</td><td><code>positions</code>, <code>last_positions</code>, <code>trip_progress</code></td><td>Recorridos, Flota, Acceso</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>content</code><br>Contenido ambiental</td><td>Guía de separación, tips, tip del día y puntos de acopio, editables desde el panel.</td><td><code>content_categories</code>, <code>content_tips</code>, <code>drop_off_points</code></td><td>Ninguno</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td><code>routing</code><br>Cálculo de rutas</td><td>Calcula el trazado de una ruta por las calles a partir de sus zonas. Opcional y con costo adicional.</td><td>Ninguna propia</td><td>Flota</td><td><span class="st st-todo">No incluido</span></td></tr>
+<tr><td><code>notifications</code><br>Avisos</td><td>Notificaciones web push por colonia, sin registro.</td><td><code>push_subscriptions</code>, <code>pending_notifications</code> (previstas)</td><td>Escucha eventos</td><td><span class="st st-todo">Fase 2</span></td></tr>
+<tr><td><code>reports</code><br>Reportes</td><td>Historial, puntualidad y cobertura. Solo lectura.</td><td>Ninguna propia</td><td>Recorridos, Seguimiento</td><td><span class="st st-todo">Fase 2</span></td></tr>
+</tbody>
+</table>
+
+<svg class="diagram" viewBox="0 0 900 235" role="img" aria-label="Dependencias entre módulos">
+<defs>
+  <marker id="dep" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1B5E3F"/></marker>
+  <marker id="depg" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a968f"/></marker>
+</defs>
+<g font-size="13" font-weight="600" text-anchor="middle" fill="#1d2b24">
+  <rect x="20" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="90" y="98">Acceso</text>
+  <rect x="200" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="270" y="98">Flota</text>
+  <rect x="380" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="450" y="98">Recorridos</text>
+  <rect x="560" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="630" y="98">Seguimiento</text>
+  <rect x="740" y="70" width="140" height="46" rx="8" fill="#EEF6F1" stroke="#1B5E3F"/><text x="810" y="98">Contenido</text>
+  <rect x="560" y="8" width="140" height="40" rx="8" fill="#fff" stroke="#8a968f" stroke-dasharray="5 4"/><text x="630" y="33" fill="#5d6b64">Avisos (Fase 2)</text>
+  <rect x="380" y="8" width="140" height="40" rx="8" fill="#fff" stroke="#8a968f" stroke-dasharray="5 4"/><text x="450" y="33" fill="#5d6b64">Reportes (Fase 2)</text>
+</g>
+<g stroke="#1B5E3F" stroke-width="1.8" fill="none" marker-end="url(#dep)">
+  <path d="M200 93 L160 93"/><path d="M380 93 L340 93"/><path d="M560 93 L520 93"/>
+  <path d="M450 116 C450 160 90 160 90 116"/>
+  <path d="M630 116 C630 195 270 195 270 116"/>
+  <path d="M600 116 C600 238 90 238 90 116"/>
+</g>
+<g stroke="#8a968f" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#depg)">
+  <path d="M630 48 L630 70"/><path d="M450 48 L450 70"/><path d="M520 40 C560 60 560 60 580 70"/>
+</g>
+<text x="665" y="165" font-size="11" fill="#5d6b64">Avisos escucha eventos de Seguimiento.</text>
+<text x="665" y="181" font-size="11" fill="#5d6b64">Reportes solo lee (líneas punteadas).</text>
+</svg>
+<p class="muted">La flecha va del módulo que depende al módulo del que depende. No hay dependencias circulares.</p>
+
+<h3 id="modulo-routing">Módulo opcional: cálculo automático de rutas</h3>
+<p>El proyecto incluye el <strong>trazado manual</strong>: un administrador dibuja la línea sobre el mapa o la importa como GeoJSON (sección 5). El <strong>cálculo automático</strong> de ese trazado a partir de las zonas es un módulo aparte, <code>routing</code>, que <strong>no está construido</strong>. Esto es solo su diseño.</p>
+<ul>
+<li><strong>Forma.</strong> Una interfaz <code>RoutingProvider</code> con un adaptador por proveedor (OSRM propio, OpenRouteService u otro). Cambiar de proveedor no toca el resto del sistema.</li>
+<li><strong>Cuándo se usa.</strong> Solo cuando un administrador pulsa &laquo;calcular&raquo; en el editor. El resultado se guarda como un trazado normal, que se puede corregir a mano. Las visitas de la ciudadanía no lo consultan.</li>
+<li><strong>Costo.</strong> Crece con las veces que se editan rutas, no con las visitas. Con un proveedor de pago o con un servidor propio hay un costo de uso o de operación que se cobra aparte.</li>
+<li><strong>Condiciones de los proveedores.</strong> Algunos limitan guardar o mostrar los resultados, y los servidores de demostración públicos no son para producción. Hay que revisar las condiciones y los precios vigentes antes de elegir y de cotizar; no se han verificado.</li>
+</ul>
+<h3>Estructura de un módulo</h3>
+<pre><code>modules/&lt;módulo&gt;/
+  models.py        tablas (ORM de Django)
+  services.py      casos de uso que escriben o cambian estado
+  selectors.py     consultas de lectura
+  serializers.py   validación y forma de la entrada y la salida
+  views.py         endpoints HTTP
+  urls.py          rutas
+  public.py        lo único que otros módulos pueden importar
+  domain/          reglas puras, sin Django ni base de datos
+  admin.py         panel de administración
+  management/      tareas en segundo plano
+  migrations/      las genera Django</code></pre>
+<div class="callout"><p><strong>Vocabulario.</strong> En Django, <code>views.py</code> contiene los <em>endpoints</em> de la API (lo que otros marcos llaman controladores). Las <em>pantallas</em> que ve la persona son las vistas de React, en <code>apps/web</code> (sección 10). Son cosas distintas.</p></div>
+
+<h3>Reglas entre módulos</h3>
+<ol>
+<li>Otros módulos importan solo desde <code>public.py</code>. Los tipos puros de <code>domain/</code> (enumeraciones y clases de datos sin Django) también pueden importarse.</li>
+<li>Se permiten claves foráneas hacia modelos de otro módulo, para mantener la integridad de los datos. No se consultan ni se modifican sus tablas directamente: se pide por su servicio o selector.</li>
+<li>El endpoint no tiene lógica de negocio: valida con el serializador y llama al servicio.</li>
+<li>Las reglas importantes viven en <code>domain/</code> como funciones puras, para poder probarlas sin base de datos.</li>
+<li>Las escrituras van en <code>services.py</code> y las lecturas en <code>selectors.py</code>. El ORM de Django ya cumple el papel de repositorio, por eso no se agrega otra capa encima.</li>
+</ol>
+
+<h3>Patrones usados</h3>
+<table>
+<thead><tr><th>Patrón</th><th>Dónde</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td>Máquina de estados</td><td><code>trips/domain/trip_state.py</code></td><td>El recorrido solo avanza por transiciones válidas.</td></tr>
+<tr><td>Estado derivado</td><td><code>tracking/domain/citizen_status.py</code></td><td>Función pura que calcula qué ve el vecino.</td></tr>
+<tr><td>Strategy</td><td><code>tracking/domain/eta.py</code></td><td>Cambiar el método de estimación sin tocar el resto.</td></tr>
+<tr><td>Observer (eventos internos)</td><td><code>shared/events.py</code></td><td>Desacoplar módulos: quien publica no conoce a quien escucha.</td></tr>
+<tr><td>Servicios y selectores</td><td><code>services.py</code>, <code>selectors.py</code></td><td>Separar escrituras de lecturas.</td></tr>
+</tbody>
+</table>
+<p>No se usan event sourcing, CQRS completo ni DDD completo: son demasiado para el tamaño del sistema.</p>
+
+<h3>Estructura del repositorio</h3>
+<pre><code>trackerTrash/
+  apps/
+    api/                    backend (Django)
+      config/               proyecto Django: settings, urls, wsgi y asgi
+      modules/              módulos del negocio (sección 4)
+      shared/               errores y bus de eventos
+      dev_tools/            datos de demostración y simulador (solo desarrollo)
+      jobs/                 documentación de las tareas programadas
+      requirements.txt      dependencias fijas
+    web/                    interfaz web (React + Vite): PWA de ciudadanía, operador y tablero
+  database/                 esquema limpio y su historial (sección 13)
+  docs/
+    documentacion/          esta documentación (index.html) y su generador
+    mockups/                pantallas de ejemplo en HTML y sus capturas
+    *.tex, *.pdf            propuesta y presentaciones
+  packages/contracts/       tipos de la API generados desde OpenAPI
+  video/                    video de funcionamiento (proyecto HyperFrames y MP4)
+  docker-compose.yml        PostgreSQL de desarrollo
+  .env.example              plantilla de variables de entorno</code></pre>
+</section>
