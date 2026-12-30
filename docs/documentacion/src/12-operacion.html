@@ -54,6 +54,7 @@ npm run dev        # http://localhost:5173</code></pre>
 <tr><td><code>VITE_API_TARGET</code></td><td><code>http://127.0.0.1:8000</code></td><td>A dónde reenvía el proxy de desarrollo.</td></tr>
 </tbody>
 </table>
+<p><strong>Compresión.</strong> Conviene que el servidor web comprima (gzip o brotli) los archivos de <code>dist/</code> y las respuestas de <code>/api/</code>; con señal débil importa. La API no comprime por sí sola.</p>
 <p><strong>En producción</strong> el servidor web debe servir <code>dist/</code> y reenviar a <code>gunicorn</code> las rutas <code>/api/</code>, <code>/admin/</code> y <code>/static/</code>, desde el mismo dominio y con HTTPS. Cualquier otra ruta devuelve <code>index.html</code>, porque la navegación la resuelve la aplicación. El archivo <code>sw.js</code> no debe guardarse en caché para que las actualizaciones lleguen. Este reparto no se probó en un servidor real.</p>
 
 <h3 id="op-cuentas">Gestión de cuentas</h3>

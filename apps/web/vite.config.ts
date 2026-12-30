@@ -33,6 +33,16 @@ export default defineConfig({
         // Solo se guarda la interfaz. Los datos de la API nunca se sirven desde la caché:
         // una posición vieja no debe presentarse como vigente.
         globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        // El mapa, el operador y el tablero se guardan al usarlos, no en la primera visita: quien tiene datos
+        // limitados no debe descargarlos de entrada.
+        globIgnores: ["**/config-*", "**/TripControlView-*", "**/ActiveTripsView-*", "**/RoutesView-*", "**/RouteEditorView-*", "**/LeafletMap-*", "**/useRoutes-*", "**/geo-*"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) => sameOrigin && url.pathname.startsWith("/assets/"),
+            handler: "CacheFirst",
+            options: { cacheName: "assets-diferidos", expiration: { maxEntries: 40 } },
+          },
+        ],
         navigateFallbackDenylist: [/^\/api\//, /^\/admin\//, /^\/static\//],
         cleanupOutdatedCaches: true,
       },

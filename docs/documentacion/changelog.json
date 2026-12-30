@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-30",
+    "title": "Uso con señal débil",
+    "items": [
+      "Modo ligero sin mapa: estado, estimación y horario, sin cargar el mapa ni consultar camiones ni trazado. Se activa con un enlace o solo si el navegador informa de ahorro de datos o red 2G.",
+      "El último estado recibido se guarda en el dispositivo y se muestra como dato viejo, sin estimación, cuando no hay conexión.",
+      "Corrección: tras una consulta fallida, la pantalla seguía mostrando el estado y la estimación anteriores como vigentes.",
+      "Las peticiones tienen un tiempo máximo de espera (20 s; 12 s el estado de la zona).",
+      "La primera visita descarga solo la interfaz básica; el mapa, el operador y el tablero se guardan al usarlos. Si el mapa no se puede descargar, se avisa en lugar de romper la pantalla.",
+      "No cubre zonas sin señal de celular. Opciones de SMS y WhatsApp analizadas como decisión abierta (sección 15), no construidas.",
+      "Verificado con red simulada en un navegador de pruebas; sin pruebas en zonas rurales ni en un teléfono real."
+    ]
+  },
+  {
     "version": "0.4.2",
     "date": "2026-12-29",
     "title": "Camión con movimiento fluido",

@@ -145,7 +145,7 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
 </head>
 <body>
 <nav class="sidebar" aria-label="Índice">
-  <div class="brand"><span class="brand-mark">♻</span> Camión Recolector<small>Documentación v0.4.2</small></div>
+  <div class="brand"><span class="brand-mark">♻</span> Camión Recolector<small>Documentación v0.5.0</small></div>
   <a class="toc-h2" href="#resumen">1. Resumen del proyecto</a>
 <a class="toc-h2" href="#alcance">2. Alcance y estado</a>
 <a class="toc-h2" href="#arquitectura">3. Arquitectura</a>
@@ -170,8 +170,8 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
   <h1>Plataforma web para el seguimiento del camión de basura</h1>
   <p class="lead">Referencia técnica y funcional de todo lo que incluye el proyecto: arquitectura, reglas de negocio, base de datos, API, operación y entregables.</p>
   <dl class="meta">
-    <div><dt>Versión</dt><dd>0.4.2</dd></div>
-    <div><dt>Generado</dt><dd>2026-12-29</dd></div>
+    <div><dt>Versión</dt><dd>0.5.0</dd></div>
+    <div><dt>Generado</dt><dd>2026-12-30</dd></div>
     <div><dt>Backend</dt><dd>Python 3.12 · Django 5.2.20</dd></div>
     <div><dt>Base de datos</dt><dd>PostgreSQL 16</dd></div>
   </dl>
@@ -232,6 +232,8 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
 <tr><td>Tipos de TypeScript generados desde el esquema de la API</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td><code>npm run gen:api</code>.</td></tr>
 <tr><td>Trazado de la ruta: dibujado o importado por un administrador y visible en el mapa público</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado en un navegador de pruebas. Los trazados de las capturas son ilustrativos. Ver secciones 5, 10 y 14.</td></tr>
 <tr><td>Cálculo automático de rutas (módulo opcional <code>routing</code>)</td><td>Opcional</td><td><span class="st st-todo">No incluido</span></td><td>Solo diseñado, no construido. Módulo aparte, con costo adicional. Ver sección 4.</td></tr>
+<tr><td>Uso con señal débil o intermitente: modo ligero sin mapa, último dato guardado en el dispositivo y corte de peticiones colgadas</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado en un navegador de pruebas con la red simulada. No se probó en zonas rurales reales. Ver secciones 10 y 14.</td></tr>
+<tr><td>Avisos por SMS o WhatsApp para zonas sin datos</td><td>Opcional</td><td><span class="st st-todo">No incluido</span></td><td>Solo analizado. Ver sección 15.</td></tr>
 <tr><td>Pruebas automatizadas</td><td>MVP</td><td><span class="st st-todo">Pendiente</span></td><td>Hoy la verificación fue manual. Ver sección 14.</td></tr>
 <tr><td>Despliegue en un servidor</td><td>MVP</td><td><span class="st st-todo">Pendiente</span></td><td>Probado el arranque con <code>gunicorn</code> en modo producción en local.</td></tr>
 <tr><td>Avisos web push por colonia, sin registro</td><td>Fase 2</td><td><span class="st st-todo">Pendiente</span></td><td>Los eventos ya se publican; falta el módulo que los escucha.</td></tr>
@@ -1412,6 +1414,17 @@ curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
 <figure><img src="img/ui-trazado-editor.png" alt="Editor del trazado de la ruta Centro-Norte con 9 puntos" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Editor del trazado (el trazado de la captura es ilustrativo)</figcaption></figure>
 <h3 id="ui-animacion">Movimiento del camión en el mapa</h3>
 <p>La interfaz consulta la posición cada 10 s. Para que el camión no salte, el ícono se desliza en línea recta desde donde se muestra hasta la posición nueva durante esos mismos 10 s (<code>shared/map/LeafletMap.tsx</code>). Por eso lo que se ve va unos 10 s detrás de la posición real. Se evita deslizar y se coloca el ícono directo cuando el salto supera 1,5 km, cuando la unidad está sin señal o cuando el sistema pide reducir el movimiento (<code>prefers-reduced-motion</code>). El deslizamiento es en línea recta entre posiciones, no sigue las calles ni el trazado de la ruta. Aplica al mapa público y al del tablero.</p>
+<h3 id="ui-senal">Señal débil o intermitente</h3>
+<p>Pensado para comunidades donde la señal de datos va y viene. No resuelve las zonas sin ninguna señal de celular: ahí ni el teléfono del operador puede enviar su posición.</p>
+<ul>
+<li><strong>Modo ligero.</strong> Muestra el estado, la estimación y el horario sin cargar el mapa, y no consulta camiones ni trazado. Se activa con el enlace &laquo;Ahorrar datos (sin mapa)&raquo; y la elección se recuerda en el dispositivo. También se activa solo cuando el navegador informa de ahorro de datos o de una red 2G (<code>navigator.connection</code>, disponible en Chrome para Android pero no en todos los navegadores). Lo que la persona elige gana sobre la detección automática.</li>
+<li><strong>Último dato guardado.</strong> Cada estado recibido se guarda en el dispositivo (<code>localStorage</code>, solo el de hoy). Si una consulta falla, se muestra como dato viejo: la hora en que se recibió, el estado de entonces, el horario de la ruta y la aclaración de que no se sabe dónde está el camión. La estimación no se muestra. Cuando vuelve la señal, la pantalla se actualiza sola.</li>
+<li><strong>Dato conservado tras un fallo.</strong> Cuando una consulta de refresco falla, la librería de datos conserva el valor anterior. La interfaz ya no lo presenta como vigente (antes lo hacía).</li>
+<li><strong>Tiempo máximo de espera.</strong> Las peticiones se cortan a los 20 s (12 s las del estado de la zona) y cuentan como falta de conexión, para no dejar la pantalla cargando sin fin con una señal que está conectada pero no transmite.</li>
+<li><strong>Primera visita ligera.</strong> El service worker guarda solo la interfaz básica de la ciudadanía. El mapa, el operador y el tablero se guardan la primera vez que se usan.</li>
+</ul>
+<p>Peso medido en la compilación: la interfaz básica son unos 115 KB comprimidos con gzip (373 KB sin comprimir); el mapa agrega unos 51 KB comprimidos más las imágenes de mapa, que no se midieron. Las respuestas de la API son de 54 a 418 bytes, así que una consulta cada 10 s del modo ligero es poco tráfico. Esas cifras suponen que el servidor web comprime las respuestas, lo cual se configura al desplegar (sección 12).</p>
+<figure><img src="img/ui-sin-conexion.png" alt="Pantalla sin conexión con el último dato guardado" style="max-width:320px"><figcaption>Sin conexión: se muestra el último dato guardado, marcado como viejo y sin estimación</figcaption></figure>
 <h3 id="ui-estilo">Estilo visual</h3>
 <p>Paleta de cuatro colores definida como variables CSS en <code>apps/web/src/styles/index.css</code>: malva <code>#744450</code> (encabezados, botones principales, estado activo, línea de la ruta), rosa <code>#A5656F</code> (bordes de botones secundarios y puntos de inicio del trazado), rosa claro <code>#DEB1B0</code> (bordes de avisos) y crema <code>#F7EEE5</code> (fondos suaves). Se usan además un tono más claro de crema para el fondo de página, un tinte intermedio para las líneas divisorias y un tinte por tipo de residuo en la guía. El rojo y el ámbar se conservan solo para errores y advertencias. El texto blanco sobre malva tiene un contraste de unos 7,8:1, calculado a partir de los valores de color; no se midió con una herramienta de accesibilidad.</p>
 <p>Los íconos de la barra, los botones y el mapa son texto o dibujos propios (el camión del mapa es un SVG), sin emoji decorativos. Se conservan los emoji que vienen como contenido editable de la guía de separación y de los tips.</p>
@@ -1513,6 +1526,7 @@ npm run dev        # http://localhost:5173</code></pre>
 <tr><td><code>VITE_API_TARGET</code></td><td><code>http://127.0.0.1:8000</code></td><td>A dónde reenvía el proxy de desarrollo.</td></tr>
 </tbody>
 </table>
+<p><strong>Compresión.</strong> Conviene que el servidor web comprima (gzip o brotli) los archivos de <code>dist/</code> y las respuestas de <code>/api/</code>; con señal débil importa. La API no comprime por sí sola.</p>
 <p><strong>En producción</strong> el servidor web debe servir <code>dist/</code> y reenviar a <code>gunicorn</code> las rutas <code>/api/</code>, <code>/admin/</code> y <code>/static/</code>, desde el mismo dominio y con HTTPS. Cualquier otra ruta devuelve <code>index.html</code>, porque la navegación la resuelve la aplicación. El archivo <code>sw.js</code> no debe guardarse en caché para que las actualizaciones lleguen. Este reparto no se probó en un servidor real.</p>
 
 <h3 id="op-cuentas">Gestión de cuentas</h3>
@@ -1673,6 +1687,14 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
 
 <p>Las pruebas de la interfaz las ejecutó un guion con Chrome sin interfaz gráfica y <code>puppeteer-core</code>, contra la API y una base PostgreSQL reales. <strong>Ese guion no forma parte del repositorio</strong> (tampoco es una suite automatizada): se usó para verificar y se descartó. Al probar se encontró y corrigió un defecto: el mapa del tablero no se acercaba al camión cuando se recreaba, y quedaba mostrando todo el país.</p>
 
+<h3>Señal débil</h3>
+<ul>
+<li>En un navegador de pruebas, con el modo ligero: no hay mapa y no se piden camiones, trazado, imágenes de mapa ni el archivo del mapa. Se ve el estado de la zona.</li>
+<li>Con las peticiones a la API bloqueadas: aparece el último dato guardado como &laquo;Sin conexión&raquo;, sin estimación. Con una petición que nunca responde: la pantalla pasa de &laquo;Buscando datos nuevos&raquo; a &laquo;Sin conexión&raquo; en unos 25 s.</li>
+<li>El modo normal muestra el mapa, el botón cambia a modo ligero y la elección se recuerda al recargar. Sin errores en consola.</li>
+<li>Se detectó y corrigió un defecto: tras una consulta fallida la pantalla seguía mostrando el estado y la estimación anteriores como si fueran actuales.</li>
+<li>No se probó en un teléfono ni en una red real de baja velocidad (solo bloqueo y cortes simulados), ni la detección automática por <code>navigator.connection</code>, que el navegador de pruebas no informa. Tampoco se probó el service worker en producción ni el navegador sin el mapa guardado.</li>
+</ul>
 <h3>Movimiento del camión</h3>
 <ul>
 <li>En el navegador de pruebas, con un recorrido simulado (una posición cada 5 s) y el mapa fijo, se leyó la posición del ícono cada segundo durante 26 s: tomó 20 posiciones distintas y cambió en 19 de 25 intervalos, sin errores en consola. Es una comprobación de que el ícono se mueve de forma continua, no una medida de la suavidad percibida.</li>
@@ -1755,6 +1777,7 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
 <tr><td>Mapa de fondo</td><td>OpenStreetMap o proveedor de pago</td><td>Volumen de visitas y condiciones de uso.</td></tr>
 <tr><td>Proveedor de cálculo de rutas</td><td>OSRM propio, OpenRouteService u otro</td><td>Solo si el municipio contrata el módulo opcional. Costo, límites y condiciones de uso por verificar.</td></tr>
 <tr><td>Fluidez del camión en el mapa</td><td>Animar entre posiciones, consultar más seguido o tiempo real (SSE)</td><td>Ya se desliza el ícono entre posiciones (retraso de unos 10 s, en línea recta). Falta decidir si basta o si se pasa a consultas más seguidas o a SSE, que exige ASGI. Se decide con el piloto.</td></tr>
+<tr><td>Llegar a quien no tiene datos</td><td>Solo la interfaz ligera; SMS; bot de WhatsApp; llamada de voz; horario impreso o contacto local</td><td>Cuántas comunidades tienen señal intermitente y cuántas ninguna, y qué teléfonos usan. Con SMS o WhatsApp hay un costo por mensaje con un proveedor, y los avisos exigen guardar números de teléfono. No se revisaron tarifas ni cobertura. Donde no hay señal, solo sirve el horario fijo.</td></tr>
 <tr><td>Servidor de correo (SMTP)</td><td>Existe o no</td><td>Define si los administradores pueden recuperar su contraseña por enlace.</td></tr>
 <tr><td>Segundo factor para administradores</td><td>Sí (TOTP) o no</td><td>Antes de abrir el sistema a todo el municipio.</td></tr>
 <tr><td>Política de contenido (CSP)</td><td>Qué orígenes se permiten</td><td>Se define al desplegar. Debe permitir las teselas del mapa.</td></tr>
@@ -1771,6 +1794,16 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
 <section>
 <h2 id="cambios">16. Registro de cambios</h2>
 <p>Las más recientes primero. Se edita en <code>docs/documentacion/changelog.json</code>. El historial de la base de datos está aparte, en <code>database/CHANGELOG.md</code>.</p>
+<div class="release"><h3>Versión 0.5.0 <span class="muted">· 2026-12-30</span></h3>
+<p><strong>Uso con señal débil</strong></p><ul>
+<li>Modo ligero sin mapa: estado, estimación y horario, sin cargar el mapa ni consultar camiones ni trazado. Se activa con un enlace o solo si el navegador informa de ahorro de datos o red 2G.</li>
+<li>El último estado recibido se guarda en el dispositivo y se muestra como dato viejo, sin estimación, cuando no hay conexión.</li>
+<li>Corrección: tras una consulta fallida, la pantalla seguía mostrando el estado y la estimación anteriores como vigentes.</li>
+<li>Las peticiones tienen un tiempo máximo de espera (20 s; 12 s el estado de la zona).</li>
+<li>La primera visita descarga solo la interfaz básica; el mapa, el operador y el tablero se guardan al usarlos. Si el mapa no se puede descargar, se avisa en lugar de romper la pantalla.</li>
+<li>No cubre zonas sin señal de celular. Opciones de SMS y WhatsApp analizadas como decisión abierta (sección 15), no construidas.</li>
+<li>Verificado con red simulada en un navegador de pruebas; sin pruebas en zonas rurales ni en un teléfono real.</li>
+</ul></div>
 <div class="release"><h3>Versión 0.4.2 <span class="muted">· 2026-12-29</span></h3>
 <p><strong>Camión con movimiento fluido</strong></p><ul>
 <li>El ícono del camión se desliza hasta su posición nueva en 10 s en lugar de saltar cada vez que llega una consulta. Aplica al mapa público y al del tablero. Sin cambios en la API ni en la base de datos.</li>

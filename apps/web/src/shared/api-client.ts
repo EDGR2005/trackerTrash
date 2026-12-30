@@ -28,7 +28,11 @@ interface Options {
   /** Enviar el token de sesión. Falso en las consultas públicas. */
   auth?: boolean;
   signal?: AbortSignal;
+  /** Tiempo máximo de espera. Con señal intermitente una petición puede quedar colgada sin fallar. */
+  timeoutMs?: number;
 }
+
+const DEFAULT_TIMEOUT_MS = 20_000;
 
 const FALLBACK: Record<number, string> = {
   400: "Los datos enviados no son válidos.",
@@ -57,27 +61,37 @@ function parseError(status: number, data: unknown): ApiError {
 }
 
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
-  const { method = "GET", body, auth = true, signal } = options;
+  const { method = "GET", body, auth = true, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
   const headers: Record<string, string> = { Accept: "application/json" };
   const session = auth ? getSession() : null;
   if (session) headers.Authorization = `Token ${session.token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = window.setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+  const forward = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  signal?.addEventListener("abort", forward);
+
   let response: Response;
+  let data: unknown;
   try {
     response = await fetch(`/api${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
+      signal: controller.signal,
     });
+    if (response.status === 204) return undefined as T;
+    data = await response.json().catch(() => null);
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (error instanceof DOMException && error.name === "AbortError" && !timedOut) throw error;
     throw new NetworkError();
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener("abort", forward);
   }
-
-  if (response.status === 204) return undefined as T;
-  const data: unknown = await response.json().catch(() => null);
   if (response.ok) return data as T;
 
   const error = parseError(response.status, data);

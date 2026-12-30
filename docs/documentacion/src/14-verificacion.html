@@ -44,6 +44,14 @@
 
 <p>Las pruebas de la interfaz las ejecutó un guion con Chrome sin interfaz gráfica y <code>puppeteer-core</code>, contra la API y una base PostgreSQL reales. <strong>Ese guion no forma parte del repositorio</strong> (tampoco es una suite automatizada): se usó para verificar y se descartó. Al probar se encontró y corrigió un defecto: el mapa del tablero no se acercaba al camión cuando se recreaba, y quedaba mostrando todo el país.</p>
 
+<h3>Señal débil</h3>
+<ul>
+<li>En un navegador de pruebas, con el modo ligero: no hay mapa y no se piden camiones, trazado, imágenes de mapa ni el archivo del mapa. Se ve el estado de la zona.</li>
+<li>Con las peticiones a la API bloqueadas: aparece el último dato guardado como &laquo;Sin conexión&raquo;, sin estimación. Con una petición que nunca responde: la pantalla pasa de &laquo;Buscando datos nuevos&raquo; a &laquo;Sin conexión&raquo; en unos 25 s.</li>
+<li>El modo normal muestra el mapa, el botón cambia a modo ligero y la elección se recuerda al recargar. Sin errores en consola.</li>
+<li>Se detectó y corrigió un defecto: tras una consulta fallida la pantalla seguía mostrando el estado y la estimación anteriores como si fueran actuales.</li>
+<li>No se probó en un teléfono ni en una red real de baja velocidad (solo bloqueo y cortes simulados), ni la detección automática por <code>navigator.connection</code>, que el navegador de pruebas no informa. Tampoco se probó el service worker en producción ni el navegador sin el mapa guardado.</li>
+</ul>
 <h3>Movimiento del camión</h3>
 <ul>
 <li>En el navegador de pruebas, con un recorrido simulado (una posición cada 5 s) y el mapa fijo, se leyó la posición del ícono cada segundo durante 26 s: tomó 20 posiciones distintas y cambió en 19 de 25 intervalos, sin errores en consola. Es una comprobación de que el ícono se mueve de forma continua, no una medida de la suavidad percibida.</li>

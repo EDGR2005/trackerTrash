@@ -43,6 +43,7 @@
 <tr><td>Mapa de fondo</td><td>OpenStreetMap o proveedor de pago</td><td>Volumen de visitas y condiciones de uso.</td></tr>
 <tr><td>Proveedor de cálculo de rutas</td><td>OSRM propio, OpenRouteService u otro</td><td>Solo si el municipio contrata el módulo opcional. Costo, límites y condiciones de uso por verificar.</td></tr>
 <tr><td>Fluidez del camión en el mapa</td><td>Animar entre posiciones, consultar más seguido o tiempo real (SSE)</td><td>Ya se desliza el ícono entre posiciones (retraso de unos 10 s, en línea recta). Falta decidir si basta o si se pasa a consultas más seguidas o a SSE, que exige ASGI. Se decide con el piloto.</td></tr>
+<tr><td>Llegar a quien no tiene datos</td><td>Solo la interfaz ligera; SMS; bot de WhatsApp; llamada de voz; horario impreso o contacto local</td><td>Cuántas comunidades tienen señal intermitente y cuántas ninguna, y qué teléfonos usan. Con SMS o WhatsApp hay un costo por mensaje con un proveedor, y los avisos exigen guardar números de teléfono. No se revisaron tarifas ni cobertura. Donde no hay señal, solo sirve el horario fijo.</td></tr>
 <tr><td>Servidor de correo (SMTP)</td><td>Existe o no</td><td>Define si los administradores pueden recuperar su contraseña por enlace.</td></tr>
 <tr><td>Segundo factor para administradores</td><td>Sí (TOTP) o no</td><td>Antes de abrir el sistema a todo el municipio.</td></tr>
 <tr><td>Política de contenido (CSP)</td><td>Qué orígenes se permiten</td><td>Se define al desplegar. Debe permitir las teselas del mapa.</td></tr>
