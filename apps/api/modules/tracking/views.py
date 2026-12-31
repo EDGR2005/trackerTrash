@@ -4,7 +4,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from modules.access.public import IsAdminRole, IsOperator
+from modules.access.public import IsManagerOrAdmin, IsOperator
 from modules.fleet import public as fleet
 from modules.trips.public import get_trip
 from shared.errors import AppError
@@ -73,7 +73,7 @@ class TripProgressView(APIView):
 
 
 class AdminActiveTripsView(APIView):
-    permission_classes = [IsAdminRole]
+    permission_classes = [IsManagerOrAdmin]
 
     @extend_schema(responses=AdminActiveTripsSerializer, tags=["Administración"],
                    summary="Recorridos de hoy con avance y señal")

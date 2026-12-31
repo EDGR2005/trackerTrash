@@ -4,6 +4,7 @@ import { TRIP_STATUS } from "@/shared/labels";
 import { LazyMap } from "@/shared/map/LazyMap";
 import type { MapMarker } from "@/shared/map/LeafletMap";
 import { useActiveUnits } from "@/shared/queries/units";
+import { useSession } from "@/shared/session";
 import { Badge, Card } from "@/shared/ui";
 import { QueryState } from "@/shared/ui/QueryState";
 import { useDocumentTitle } from "@/shared/useDocumentTitle";
@@ -21,6 +22,7 @@ function Kpi({ value, label, warn = false }: { value: number; label: string; war
 
 export function ActiveTripsView() {
   useDocumentTitle("Tablero");
+  const session = useSession();
   const trips = useAdminTrips();
   const units = useActiveUnits();
   const now = useNow();
@@ -55,7 +57,8 @@ export function ActiveTripsView() {
             <div className="dashboard">
               <Card className="table-card">
                 {rows.length === 0 ? (
-                  <p className="muted">Hoy no hay asignaciones. Créalas en el panel de administración.</p>
+                  <p className="muted">Hoy no hay asignaciones.{" "}
+                    {session?.role === "manager" ? "Créalas en el panel de Django." : "Las crea un gestor."}</p>
                 ) : (
                   <div className="table-wrap">
                     <table>

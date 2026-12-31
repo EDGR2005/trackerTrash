@@ -42,8 +42,8 @@ class Command(BaseCommand):
             raise CommandError("seed_demo solo corre con DJANGO_DEBUG=true")
 
         admin, admin_pw = self._user("admin", User.Role.ADMIN, "Admin", "Municipio")
+        manager, manager_pw = self._user("gestor1", User.Role.MANAGER, "Marta", "Gómez")
         operator, operator_pw = self._user("operador1", User.Role.OPERATOR, "Pedro", "Ramírez")
-
         unit, _ = Unit.objects.get_or_create(label="Unidad 03")
         Unit.objects.get_or_create(label="Unidad 01")
         route, _ = Route.objects.get_or_create(name="Centro-Norte")
@@ -71,7 +71,7 @@ class Command(BaseCommand):
             DropOffPoint.objects.get_or_create(name=name, defaults={"address": address, "accepts": accepts})
 
         self.stdout.write(self.style.SUCCESS("Datos de demostración listos."))
-        for user, password in ((admin, admin_pw), (operator, operator_pw)):
+        for user, password in ((admin, admin_pw), (manager, manager_pw), (operator, operator_pw)):
             if password:
                 self.stdout.write(f"  {user.role:9} usuario: {user.username:10} contraseña: {password}")
             else:

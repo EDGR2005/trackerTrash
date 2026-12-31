@@ -5,13 +5,15 @@ from django.db import models
 
 class User(AbstractUser):
     """
-    Cuenta de operador o administrador. La ciudadanía no tiene cuentas.
-
-    Hay dos niveles: el operador solo usa la API; el administrador entra al panel de Django con todos los permisos.
+    Cuenta del personal. La ciudadanía no tiene cuentas.
+    Tres roles: el operador solo usa la API desde el camión; el gestor define rutas, zonas, horarios y contenido;
+    el administrador da de alta y baja las cuentas de gestores y operadores. Ninguno es superusuario de Django:
+    el panel reparte los permisos según el rol (ver `admin_roles.py`).
     """
 
     class Role(models.TextChoices):
         OPERATOR = "operator", "Operador"
+        MANAGER = "manager", "Gestor"
         ADMIN = "admin", "Administrador"
 
     role = models.CharField("rol", max_length=16, choices=Role.choices, default=Role.OPERATOR)
@@ -32,12 +34,9 @@ class User(AbstractUser):
 
     def save(self, *args, **kwargs):
         if self.is_superuser:
-            self.role = self.Role.ADMIN
-        if self.role == self.Role.ADMIN:
-            self.is_staff = True  # entra al panel de administración
-            self.is_superuser = True  # y lo ve completo: no hay un nivel intermedio
-        else:
-            self.is_staff = False  # los operadores no entran al panel
+            self.role = self.Role.ADMIN  # `createsuperuser` crea un administrador, no un superusuario
+        self.is_staff = self.role in (self.Role.ADMIN, self.Role.MANAGER)  # solo ellos entran al panel
+        self.is_superuser = False
         super().save(*args, **kwargs)
 
     @property

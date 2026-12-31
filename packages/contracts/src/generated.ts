@@ -548,11 +548,12 @@ export interface components {
             signal: components["schemas"]["SignalEnum"];
         };
         /**
-         * @description * `operator` - operator
-         *     * `admin` - admin
+         * @description * `operator` - Operador
+         *     * `manager` - Gestor
+         *     * `admin` - Administrador
          * @enum {string}
          */
-        RoleEnum: "operator" | "admin";
+        RoleEnum: "operator" | "manager" | "admin";
         RouteDetail: {
             id: number;
             name: string;

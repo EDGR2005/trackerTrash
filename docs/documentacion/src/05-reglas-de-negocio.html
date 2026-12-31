@@ -75,13 +75,30 @@
 <h3 id="reglas-ultima">Última posición</h3>
 <p>El mapa público lee de la tabla <code>last_positions</code>, con una fila por unidad que se actualiza en cada envío. Son decenas de filas y la consulta es instantánea. Se eligió una tabla y no la memoria del proceso porque en producción la API corre en varios procesos (<code>gunicorn</code>), y cada uno tendría su propia copia y mostraría posiciones distintas. Las respuestas públicas llevan <code>Cache-Control: public, max-age=5</code> para no repetir la consulta por cada visita.</p>
 
+<h3 id="reglas-roles">Roles y permisos</h3>
+<table>
+<thead><tr><th>Acción</th><th>Administrador</th><th>Gestor</th><th>Operador</th></tr></thead>
+<tbody>
+<tr><td>Crear y desactivar cuentas de gestores y operadores</td><td>Sí</td><td>No</td><td>No</td></tr>
+<tr><td>Restablecer contraseñas y desbloquear cuentas de gestores y operadores</td><td>Sí</td><td>No</td><td>No</td></tr>
+<tr><td>Rutas, trazados, zonas, horarios, unidades, asignaciones y contenido ambiental</td><td>No</td><td>Sí</td><td>No</td></tr>
+<tr><td>Ver el tablero de recorridos activos</td><td>Sí, solo lectura</td><td>Sí</td><td>No</td></tr>
+<tr><td>Iniciar, pausar y finalizar su recorrido</td><td>No</td><td>No</td><td>Sí</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Ningún rol es superusuario de Django. El panel (<code>/admin/</code>) muestra a cada rol solo sus modelos; los permisos salen del rol, no de grupos ni de casillas por usuario (<code>modules/access/admin_roles.py</code>). El operador no entra al panel.</li>
+<li>Las cuentas de administrador se crean y se recuperan solo desde la consola del servidor (<code>manage.py create_admin</code> y <code>manage.py reset_password</code>). El formulario del panel no ofrece ese rol, no permite cambiarlo y no deja editar a otro administrador.</li>
+<li>El panel no borra cuentas: se desactivan, para conservar sus recorridos.</li>
+<li>Las asignaciones del día las crea el gestor; el administrador no ve ese modelo.</li>
+</ul>
 <h3 id="reglas-cuentas">Cuentas y contraseñas</h3>
 <ol>
-<li><strong>Alta.</strong> Solo la crea un administrador desde el panel. No hay registro abierto. La cuenta nace con el cambio de contraseña pendiente.</li>
+<li><strong>Alta.</strong> Solo la crea un administrador desde el panel (gestores y operadores) o desde la consola (administradores). No hay registro abierto. La cuenta nace con el cambio de contraseña pendiente.</li>
 <li><strong>Primer acceso.</strong> La persona inicia sesión, recibe un token y la respuesta trae <code>must_change_password: true</code>. Mientras esté pendiente, solo funcionan el cambio de contraseña y cerrar sesión; el resto responde <code>403</code> con <code>code: password_change_required</code>.</li>
 <li><strong>Cambio.</strong> Pide la contraseña actual y una nueva que cumpla la política y sea distinta. Cierra todas las sesiones y entrega una nueva, ya sin el cambio pendiente.</li>
 <li><strong>Bloqueo.</strong> 5 fallos seguidos bloquean la cuenta 15 minutos (<code>429</code>, <code>code: locked</code>). Un acceso correcto, un cambio de contraseña, un restablecimiento o un desbloqueo reinician el contador. Una contraseña actual equivocada al cambiarla también cuenta como fallo.</li>
-<li><strong>Recuperación.</strong> Operador: un administrador restablece su contraseña desde el panel, que genera una temporal, cierra sus sesiones y levanta el bloqueo; la persona debe cambiarla al entrar. Administrador: otro administrador lo restablece, o se usa la línea de comandos del servidor. El enlace por correo queda pendiente hasta tener SMTP.</li>
+<li><strong>Recuperación.</strong> Gestor u operador: un administrador restablece su contraseña desde el panel, que genera una temporal, cierra sus sesiones y levanta el bloqueo; la persona debe cambiarla al entrar. Administrador: solo por la consola del servidor (<code>manage.py reset_password</code>). El enlace por correo queda pendiente hasta tener SMTP.</li>
 <li><strong>Baja.</strong> Se desactiva la cuenta en lugar de borrarla, porque sus recorridos deben conservarse. Una cuenta desactivada no puede iniciar sesión y sus sesiones abiertas dejan de servir.</li>
 </ol>
 
@@ -91,7 +108,7 @@
 <li>Se acepta un <code>LineString</code>, un <code>Feature</code> o <code>FeatureCollection</code> con una sola línea, o una lista de pares <code>[lng, lat]</code>. Un valor nulo borra el trazado.</li>
 <li>Mínimo 2 puntos y máximo 3000. Se redondea a 6 decimales y se quitan los puntos repetidos seguidos.</li>
 <li>La validación está en la aplicación (<code>modules/fleet/domain/route_path.py</code>), no como restricción de la base de datos.</li>
-<li>Solo un administrador lo edita. Lo lee cualquiera por <code>GET /api/public/routes/{id}/path</code>, con <code>Cache-Control: public, max-age=300</code>: un cambio puede tardar hasta 5 minutos en verse en el mapa público.</li>
+<li>Solo un gestor lo edita. Lo lee cualquiera por <code>GET /api/public/routes/{id}/path</code>, con <code>Cache-Control: public, max-age=300</code>: un cambio puede tardar hasta 5 minutos en verse en el mapa público.</li>
 <li>El estado de la zona solo indica <code>route_id</code> y <code>route_name</code>; el trazado va en su propio endpoint para no repetirlo en cada consulta de 10 segundos.</li>
 </ul>
 <h3 id="reglas-tip">Tip del día</h3>

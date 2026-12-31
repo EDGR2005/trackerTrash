@@ -2,23 +2,27 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { logout } from "@/features/auth/api/auth";
 import { useSession } from "@/shared/session";
 
-export function StaffLayout({ title, showAdminLink = false }: { title: string; showAdminLink?: boolean }) {
+const TITLE = { operator: "Operador", manager: "Gestión", admin: "Administración" } as const;
+
+export function StaffLayout() {
   const session = useSession();
+  const role = session?.role;
   return (
     <div className="shell">
       <header className="topbar">
-        <span className="brand">{title}</span>
+        <span className="brand">{role ? TITLE[role] : ""}</span>
         <span className="topbar-spacer" />
         <span className="topbar-note">{session?.display_name}</span>
       </header>
       <nav className="staff-nav" aria-label="Cuenta">
-        {showAdminLink && (
+        {role !== "operator" && <NavLink to="/tablero" end>Tablero</NavLink>}
+        {role === "manager" && (
           <>
-            <NavLink to="/tablero" end>Tablero</NavLink>
             <NavLink to="/tablero/rutas">Rutas y trazados</NavLink>
-            <a href="/admin/">Panel de administración</a>
+            <a href="/admin/">Panel de Django (zonas, horarios, contenido)</a>
           </>
         )}
+        {role === "admin" && <a href="/admin/">Cuentas (panel de Django)</a>}
         <Link to="/contrasena">Cambiar contraseña</Link>
         <button type="button" className="link-button" onClick={() => void logout()}>Salir</button>
       </nav>
@@ -28,6 +32,3 @@ export function StaffLayout({ title, showAdminLink = false }: { title: string; s
     </div>
   );
 }
-
-export const OperatorLayout = () => <StaffLayout title="Operador" />;
-export const AdminLayout = () => <StaffLayout title="Tablero" showAdminLink />;

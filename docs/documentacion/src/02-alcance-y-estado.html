@@ -10,8 +10,9 @@
 <tr><td>Video de funcionamiento</td><td>Entregable</td><td><span class="st st-done">Hecho</span></td><td>44 s, con música y efectos.</td></tr>
 <tr><td>Backend: modelos, migraciones y reglas de negocio</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>5 módulos, {{n_tables}} tablas.</td></tr>
 <tr><td>API REST</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>{{n_ops}} operaciones. Esquema OpenAPI validado.</td></tr>
-<tr><td>Panel de administración (Django admin)</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Altas y edición de flota, usuarios y contenido.</td></tr>
+<tr><td>Panel de administración (Django admin)</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Altas y edición de flota, contenido (gestor) y cuentas (administrador), cada rol con su parte del panel.</td></tr>
 <tr><td>Esquema de base de datos con trazabilidad</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Carpeta <code>database/</code>.</td></tr>
+<tr><td>Tres roles: administrador (cuentas), gestor (rutas, flota y contenido) y operador (su recorrido), con permisos distintos en la API, el panel de Django y la interfaz</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado con 72 comprobaciones de permisos y 17 en el navegador. Ver secciones 5, 9 y 14.</td></tr>
 <tr><td>Cuentas y contraseñas: cambio, contraseña temporal con cambio obligatorio, restablecimiento por un administrador, bloqueo por cuenta y sesión guardada como huella</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado a mano. Ver secciones 9 y 14.</td></tr>
 <tr><td>Recuperación de contraseña por correo (administradores)</td><td>MVP</td><td><span class="st st-todo">Pendiente</span></td><td>Depende de tener un servidor de correo (SMTP).</td></tr>
 <tr><td>Conservación del historial de posiciones</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Comando <code>purge_old_positions</code>. El plazo lo define el municipio.</td></tr>

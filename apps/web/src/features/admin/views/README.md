@@ -14,3 +14,5 @@ Las altas y ediciones de unidades, rutas, zonas, usuarios y contenido se hacen e
 
 - `RoutesView` (`/tablero/rutas`): lista de rutas con su longitud y si tienen trazado.
 - `RouteEditorView` (`/tablero/rutas/:routeId`): editor del trazado. Clic agrega un punto, arrastrar lo mueve, clic lo selecciona y un botón lo elimina. Importa y descarga GeoJSON. Solo administradores.
+
+`ActiveTripsView` lo ven gestor y administrador (este último en solo lectura). `RoutesView` y `RouteEditorView` son solo del gestor: el guardia está en `app/router.tsx`.

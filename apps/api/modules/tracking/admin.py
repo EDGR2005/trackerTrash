@@ -1,11 +1,13 @@
 from django.contrib import admin
+from modules.access.public import RoleScopedAdmin
 
 from .models import LastPosition, Position, TripProgress
 
 
-class ReadOnlyAdmin(admin.ModelAdmin):
+class ReadOnlyAdmin(RoleScopedAdmin, admin.ModelAdmin):
     """Estas tablas las llena el sistema; en el panel solo se consultan."""
 
+    change_roles = ()
     def has_add_permission(self, request):
         return False
 

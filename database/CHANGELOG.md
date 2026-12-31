@@ -3,6 +3,11 @@
 Cada entrada corresponde a un cambio de estructura. Las más recientes van arriba.
 Formato de versión: la del esquema, independiente de la versión de la aplicación.
 
+## Sin cambio de esquema, 2026-12-30: tres roles
+**Motivo.** Se agrega el rol de gestor (`manager`) y se quita el superusuario a los administradores.
+**Migraciones.** `access.0004_manager_role` (solo cambia las opciones del campo `users.role`, sin cambio en la base) y `access.0005_apply_three_roles` (datos).
+**Efecto en los datos.** Todas las cuentas quedan con `is_superuser` falso. Administradores y gestores quedan con `is_staff`; los operadores, sin acceso al panel.
+**Esquema.** Sin cambios: `schema.sql` y `schema.sha256` siguen igual y `export_schema.sh --check` termina en OK. La versión del esquema se mantiene en 0.3.0.
 ## Esquema 0.3.0, 2026-12-17: trazado de las rutas
 
 **Motivo.** Dibujar en el mapa público el camino por las calles que sigue el camión, además de los puntos de las zonas.

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from .models import User
+
 
 class LoginRequestSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
@@ -8,7 +10,7 @@ class LoginRequestSerializer(serializers.Serializer):
 
 class SessionSerializer(serializers.Serializer):
     token = serializers.CharField(help_text="Se muestra una sola vez; no se puede volver a consultar")
-    role = serializers.ChoiceField(choices=["operator", "admin"])
+    role = serializers.ChoiceField(choices=User.Role.choices)
     display_name = serializers.CharField()
     expires_at = serializers.DateTimeField()
     must_change_password = serializers.BooleanField(

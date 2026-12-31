@@ -1,6 +1,6 @@
 # Vistas de acceso
 
-Audiencia: personal del municipio (operador y administrador).
+Audiencia: personal del municipio (operador, gestor y administrador).
 
 | Vista | Ruta | Mockup | Qué muestra |
 |---|---|---|---|

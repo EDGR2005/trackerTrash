@@ -62,6 +62,11 @@ elif not DEBUG and (SECRET_KEY in _PLACEHOLDER_KEYS or len(SECRET_KEY) < 32):
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 
+# Orígenes desde los que se aceptan formularios. En desarrollo, el servidor de Vite (puerto 5173) reenvía /admin/
+# a la API, y el navegador manda ese origen; sin esto Django rechaza el inicio de sesión del panel con un 403.
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS += ["http://localhost:5173", "http://127.0.0.1:5173"]
 # Aplicaciones
 INSTALLED_APPS = [
     "django.contrib.admin",

@@ -1,4 +1,4 @@
-import { createBrowserRouter, Link } from "react-router-dom";
+import { createBrowserRouter, Link, Outlet } from "react-router-dom";
 import { RequireRole, RequireSession } from "@/features/auth/components/guards";
 import { ChangePasswordView } from "@/features/auth/views/ChangePasswordView";
 import { LoginView } from "@/features/auth/views/LoginView";
@@ -6,7 +6,7 @@ import { DropOffPointsView } from "@/features/eco-guide/views/DropOffPointsView"
 import { SeparationGuideView } from "@/features/eco-guide/views/SeparationGuideView";
 import { TipsView } from "@/features/eco-guide/views/TipsView";
 import { MapView } from "@/features/public-map/views/MapView";
-import { AdminLayout, OperatorLayout } from "./layouts/StaffLayout";
+import { StaffLayout } from "./layouts/StaffLayout";
 import { PublicLayout } from "./layouts/PublicLayout";
 
 function NotFound() {
@@ -35,7 +35,7 @@ export const router = createBrowserRouter([
   { path: "contrasena", element: <RequireSession><ChangePasswordView /></RequireSession> },
   {
     path: "operador",
-    element: <RequireRole role="operator"><OperatorLayout /></RequireRole>,
+    element: <RequireRole roles={["operator"]}><StaffLayout /></RequireRole>,
     children: [
       {
         index: true,
@@ -45,19 +45,25 @@ export const router = createBrowserRouter([
   },
   {
     path: "tablero",
-    element: <RequireRole role="admin"><AdminLayout /></RequireRole>,
+    element: <RequireRole roles={["manager", "admin"]}><StaffLayout /></RequireRole>,
     children: [
       {
         index: true,
         lazy: async () => ({ Component: (await import("@/features/admin/views/ActiveTripsView")).ActiveTripsView }),
       },
       {
-        path: "rutas",
-        lazy: async () => ({ Component: (await import("@/features/admin/views/RoutesView")).RoutesView }),
-      },
-      {
-        path: "rutas/:routeId",
-        lazy: async () => ({ Component: (await import("@/features/admin/views/RouteEditorView")).RouteEditorView }),
+        // Las rutas y su trazado son del gestor; el administrador solo ve el tablero.
+        element: <RequireRole roles={["manager"]}><Outlet /></RequireRole>,
+        children: [
+          {
+            path: "rutas",
+            lazy: async () => ({ Component: (await import("@/features/admin/views/RoutesView")).RoutesView }),
+          },
+          {
+            path: "rutas/:routeId",
+            lazy: async () => ({ Component: (await import("@/features/admin/views/RouteEditorView")).RouteEditorView }),
+          },
+        ],
       },
     ],
   },

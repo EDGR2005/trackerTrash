@@ -1,6 +1,6 @@
 <section>
 <h2 id="interfaz">10. Interfaz web y pantallas</h2>
-<p>Aplicación web progresiva (PWA) en React y TypeScript, construida con Vite. Es una sola aplicación para tres audiencias: ciudadanía, operador y administración. Está construida y se verificó en un navegador de pruebas (sección 14); <strong>todavía no se ha probado en teléfonos reales</strong>.</p>
+<p>Aplicación web progresiva (PWA) en React y TypeScript, construida con Vite. Es una sola aplicación para tres audiencias: ciudadanía, operador, gestión y administración. Está construida y se verificó en un navegador de pruebas (sección 14); <strong>todavía no se ha probado en teléfonos reales</strong>.</p>
 
 <h3 id="ui-capturas">Capturas reales</h3>
 <p>Tomadas de la aplicación funcionando contra la API, con datos de demostración. Los nombres y las horas son ilustrativos.</p>
@@ -9,7 +9,7 @@
 <figure><img src="img/ui-operador.png" alt="Pantalla del operador con el recorrido activo"><figcaption>Operador: avance, estado del GPS y controles del recorrido</figcaption></figure>
 <figure><img src="img/ui-separar.png" alt="Guía para separar la basura"><figcaption>Ciudadanía: guía de separación</figcaption></figure>
 </div>
-<figure><img src="img/ui-tablero.png" alt="Tablero de administración con indicadores, tabla de recorridos y mapa" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Administración: indicadores, recorridos de hoy y mapa de las unidades activas</figcaption></figure>
+<figure><img src="img/ui-tablero.png" alt="Tablero de recorridos con indicadores, tabla y mapa, visto por un gestor" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Administración: indicadores, recorridos de hoy y mapa de las unidades activas</figcaption></figure>
 
 <h3 id="ui-rutas">Rutas y vistas</h3>
 <table>
@@ -22,13 +22,13 @@
 <tr><td><code>/entrar</code></td><td><code>LoginView</code></td><td><code>auth</code></td><td><code>POST /auth/login</code></td></tr>
 <tr><td><code>/contrasena</code></td><td><code>ChangePasswordView</code></td><td><code>auth</code></td><td><code>POST /auth/change-password</code>, <code>/auth/logout</code></td></tr>
 <tr><td><code>/operador</code></td><td><code>TripControlView</code></td><td><code>operator</code></td><td><code>GET /operator/assignment</code>, <code>POST /operator/trips/*</code>, <code>GET /operator/trips/{id}/progress</code></td></tr>
-<tr><td><code>/tablero</code></td><td><code>ActiveTripsView</code></td><td><code>admin</code></td><td><code>GET /admin/trips/active</code>, <code>/public/units/active</code></td></tr>
-<tr><td><code>/tablero/rutas</code></td><td><code>RoutesView</code></td><td><code>admin</code></td><td><code>GET /admin/routes</code></td></tr>
-<tr><td><code>/tablero/rutas/:routeId</code></td><td><code>RouteEditorView</code></td><td><code>admin</code></td><td><code>GET /admin/routes/{id}</code>, <code>PUT /admin/routes/{id}/path</code></td></tr>
-<tr><td><code>/admin/</code></td><td>Panel de Django</td><td>(servidor, no React)</td><td>Altas y edición de flota, usuarios y contenido</td></tr>
+<tr><td><code>/tablero</code></td><td><code>ActiveTripsView</code></td><td><code>admin</code> (gestor y administrador; el administrador en solo lectura)</td><td><code>GET /admin/trips/active</code>, <code>/public/units/active</code></td></tr>
+<tr><td><code>/tablero/rutas</code></td><td><code>RoutesView</code></td><td><code>admin</code> (solo gestor)</td><td><code>GET /admin/routes</code></td></tr>
+<tr><td><code>/tablero/rutas/:routeId</code></td><td><code>RouteEditorView</code></td><td><code>admin</code> (solo gestor)</td><td><code>GET /admin/routes/{id}</code>, <code>PUT /admin/routes/{id}/path</code></td></tr>
+<tr><td><code>/admin/</code></td><td>Panel de Django</td><td>(servidor, no React)</td><td>Gestor: flota, zonas, horarios, asignaciones y contenido. Administrador: cuentas</td></tr>
 </tbody>
 </table>
-<p>El tablero de la interfaz vive en <code>/tablero</code> porque <code>/admin/</code> pertenece al panel de Django. Quien inicia sesión llega a su pantalla según su rol. Si la cuenta tiene el cambio de contraseña pendiente, cualquier ruta lleva a <code>/contrasena</code> hasta cambiarla. Las pantallas del operador y del tablero se descargan solo cuando se necesitan.</p>
+<p>El tablero de la interfaz vive en <code>/tablero</code> porque <code>/admin/</code> pertenece al panel de Django. Quien inicia sesión llega a su pantalla según su rol: el operador a <code>/operador</code>, el gestor y el administrador a <code>/tablero</code>. Cada rol ve en el menú solo lo suyo (el gestor, Rutas y trazados y el panel de Django; el administrador, el enlace a las cuentas) y, si escribe a mano una ruta que no le toca, vuelve a su pantalla. El panel de Django tiene su propio inicio de sesión. Si la cuenta tiene el cambio de contraseña pendiente, cualquier ruta lleva a <code>/contrasena</code> hasta cambiarla. Las pantallas del operador y del tablero se descargan solo cuando se necesitan.</p>
 
 <h3 id="ui-estructura">Dónde van las vistas</h3>
 <p>Las pantallas viven dentro de su funcionalidad, en <code>views/</code>. Una vista corresponde a una ruta.</p>
@@ -81,11 +81,11 @@
 </ul>
 <div class="callout warn"><p><strong>Contexto seguro.</strong> La ubicación, la pantalla encendida y el service worker solo funcionan con HTTPS (o en <code>localhost</code>). En producción es obligatorio.</p></div>
 
-<h3 id="ui-tablero">Tablero de administración</h3>
-<p>Cuatro indicadores (recorridos activos, transmitiendo, sin señal, incidencias de hoy), la tabla de asignaciones de hoy con avance, última señal y estado, y un mapa con las unidades activas. Un enlace lleva al panel de Django para altas y ediciones.</p>
+<h3 id="ui-tablero">Tablero de recorridos</h3>
+<p>Cuatro indicadores (recorridos activos, transmitiendo, sin señal, incidencias de hoy), la tabla de asignaciones de hoy con avance, última señal y estado, y un mapa con las unidades activas. Lo ven gestores y administradores. El gestor tiene además un enlace al panel de Django y el administrador, al de las cuentas.</p>
 
 <h3 id="ui-trazados">Trazado de la ruta</h3>
-<p>En <code>/tablero/rutas</code> el administrador ve cada ruta con su longitud y si tiene trazado. En el editor, un clic en el mapa agrega un punto al final, un punto se arrastra para moverlo y un clic sobre él lo selecciona para borrarlo con el botón &laquo;Eliminar el punto seleccionado&raquo; (no se usa el doble clic porque acerca el mapa y falla en pantallas táctiles). Las zonas de la ruta aparecen numeradas como guía. También se puede importar un GeoJSON (archivo o texto pegado), descargarlo, y se avisa si se intenta salir con cambios sin guardar. En el mapa público la línea se dibuja punteada.</p>
+<p>En <code>/tablero/rutas</code> el gestor ve cada ruta con su longitud y si tiene trazado. En el editor, un clic en el mapa agrega un punto al final, un punto se arrastra para moverlo y un clic sobre él lo selecciona para borrarlo con el botón &laquo;Eliminar el punto seleccionado&raquo; (no se usa el doble clic porque acerca el mapa y falla en pantallas táctiles). Las zonas de la ruta aparecen numeradas como guía. También se puede importar un GeoJSON (archivo o texto pegado), descargarlo, y se avisa si se intenta salir con cambios sin guardar. En el mapa público la línea se dibuja punteada.</p>
 <figure><img src="img/ui-trazado-editor.png" alt="Editor del trazado de la ruta Centro-Norte con 9 puntos" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Editor del trazado (el trazado de la captura es ilustrativo)</figcaption></figure>
 <h3 id="ui-animacion">Movimiento del camión en el mapa</h3>
 <p>La interfaz consulta la posición cada 10 s. Para que el camión no salte, el ícono se desliza en línea recta desde donde se muestra hasta la posición nueva durante esos mismos 10 s (<code>shared/map/LeafletMap.tsx</code>). Por eso lo que se ve va unos 10 s detrás de la posición real. Se evita deslizar y se coloca el ícono directo cuando el salto supera 1,5 km, cuando la unidad está sin señal o cuando el sistema pide reducir el movimiento (<code>prefers-reduced-motion</code>). El deslizamiento es en línea recta entre posiciones, no sigue las calles ni el trazado de la ruta. Aplica al mapa público y al del tablero.</p>

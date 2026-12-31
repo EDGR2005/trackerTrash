@@ -58,7 +58,7 @@ npm run dev        # http://localhost:5173</code></pre>
 <p><strong>En producción</strong> el servidor web debe servir <code>dist/</code> y reenviar a <code>gunicorn</code> las rutas <code>/api/</code>, <code>/admin/</code> y <code>/static/</code>, desde el mismo dominio y con HTTPS. Cualquier otra ruta devuelve <code>index.html</code>, porque la navegación la resuelve la aplicación. El archivo <code>sw.js</code> no debe guardarse en caché para que las actualizaciones lleguen. Este reparto no se probó en un servidor real.</p>
 
 <h3 id="op-cuentas">Gestión de cuentas</h3>
-<p>Todo se hace desde el panel de Django (<code>/admin/</code>) con una cuenta de administrador.</p>
+<p>Las cuentas de gestores y operadores las gestiona un administrador desde el panel de Django (<code>/admin/</code>, enlace «Cuentas» de la interfaz). El panel pide su propio inicio de sesión, con el mismo usuario y contraseña. Las de administrador solo se crean y se recuperan desde la consola del servidor.</p>
 <table>
 <thead><tr><th>Tarea</th><th>Cómo</th></tr></thead>
 <tbody>
@@ -66,15 +66,16 @@ npm run dev        # http://localhost:5173</code></pre>
 <tr><td>Restablecer una contraseña</td><td>En la lista de usuarios, selecciona la cuenta y la acción &laquo;Restablecer contraseña (temporal)&raquo;. El panel muestra la contraseña una sola vez; no se guarda en claro. Cierra las sesiones de la persona y levanta el bloqueo.</td></tr>
 <tr><td>Desbloquear una cuenta</td><td>La acción &laquo;Desbloquear cuentas&raquo;, o vaciar el campo &laquo;Bloqueada hasta&raquo; en su ficha.</td></tr>
 <tr><td>Dar de baja</td><td>Desmarca &laquo;Activo&raquo; en su ficha. No se borra, porque sus recorridos deben conservarse.</td></tr>
-<tr><td>Crear un administrador</td><td>Rol &laquo;Administrador&raquo; (queda con acceso completo al panel), o <code>manage.py createsuperuser</code> desde el servidor.</td></tr>
-<tr><td>Administrador que olvidó su contraseña</td><td>Otro administrador la restablece, o <code>manage.py changepassword &lt;usuario&gt;</code>, el comando estándar de Django (no se probó en este proyecto).</td></tr>
+<tr><td>Crear un administrador</td><td>Solo por la consola del servidor: <code>manage.py create_admin &lt;usuario&gt;</code>. Imprime una contraseña temporal una sola vez y la cuenta debe cambiarla al entrar. El panel no ofrece ese rol.</td></tr>
+<tr><td>Administrador que olvidó su contraseña</td><td>Por la consola del servidor: <code>manage.py reset_password &lt;usuario&gt;</code>. Genera una temporal, cierra sus sesiones y levanta el bloqueo.</td></tr>
 </tbody>
 </table>
+<p>En desarrollo, <code>seed_demo</code> crea <code>admin</code>, <code>gestor1</code> y <code>operador1</code> (imprime la contraseña una sola vez al crearlas).</p>
 <p>Las cuentas de <code>seed_demo</code> no obligan a cambiar la contraseña, para poder probar la API directamente. Es solo para desarrollo.</p>
 
 <h3 id="op-trazado">Dibujar el trazado de una ruta</h3>
 <ol>
-<li>Entrar como administrador y abrir <code>/tablero/rutas</code>, y luego la ruta.</li>
+<li>Entrar como gestor y abrir <code>/tablero/rutas</code>, y luego la ruta.</li>
 <li>Hacer clic en el mapa siguiendo las calles, o importar un GeoJSON hecho en otra herramienta (por ejemplo geojson.io o QGIS) con una sola línea.</li>
 <li>Pulsar &laquo;Guardar trazado&raquo;. La ciudadanía lo ve en unos minutos (caché de 5 minutos).</li>
 </ol>
@@ -84,6 +85,7 @@ npm run dev        # http://localhost:5173</code></pre>
 <tbody>
 <tr><td><code>DJANGO_DEBUG</code></td><td>No</td><td><code>false</code></td><td><code>true</code> solo en desarrollo: habilita las herramientas de desarrollo, la documentación de la API y una base SQLite si falta <code>DATABASE_URL</code>.</td></tr>
 <tr><td><code>DJANGO_SECRET_KEY</code></td><td>En producción</td><td></td><td>Al menos 32 caracteres y distinta del valor de ejemplo.</td></tr>
+<tr><td><code>DJANGO_CSRF_TRUSTED_ORIGINS</code></td><td>Si el dominio público difiere del que ve Django</td><td>(vacío; en desarrollo se aceptan <code>http://localhost:5173</code> y <code>http://127.0.0.1:5173</code>)</td><td>Orígenes con esquema, separados por comas, desde los que se aceptan formularios, como el inicio de sesión del panel de Django. Sin el origen correcto el panel responde 403.</td></tr>
 <tr><td><code>DJANGO_ALLOWED_HOSTS</code></td><td>En producción</td><td><code>localhost,127.0.0.1</code></td><td>Dominios que atiende la aplicación, separados por comas.</td></tr>
 <tr><td><code>DJANGO_BEHIND_PROXY</code></td><td>No</td><td><code>false</code></td><td>Confiar en <code>X-Forwarded-Proto</code> del proxy que termina TLS.</td></tr>
 <tr><td><code>DJANGO_SSL_REDIRECT</code></td><td>No</td><td><code>true</code> en producción</td><td>Redirigir HTTP a HTTPS.</td></tr>
@@ -108,7 +110,8 @@ npm run dev        # http://localhost:5173</code></pre>
 <tbody>
 <tr><td><code>manage.py migrate</code></td><td>Aplica las migraciones.</td></tr>
 <tr><td><code>manage.py makemigrations --check</code></td><td>Falla si un modelo cambió sin migración.</td></tr>
-<tr><td><code>manage.py createsuperuser</code></td><td>Crea un administrador.</td></tr>
+<tr><td><code>manage.py create_admin &lt;usuario&gt;</code></td><td>Crea un administrador con contraseña temporal. <code>createsuperuser</code> también crea un administrador (no un superusuario).</td></tr>
+<tr><td><code>manage.py reset_password &lt;usuario&gt;</code></td><td>Restablece la contraseña de cualquier cuenta, incluidas las de administrador.</td></tr>
 <tr><td><code>manage.py purge_old_positions --days N [--dry-run]</code></td><td>Borra el historial de posiciones más viejo que N días.</td></tr>
 <tr><td><code>manage.py spectacular --file esquema.yml --validate</code></td><td>Genera y valida el esquema OpenAPI.</td></tr>
 <tr><td><code>manage.py check --deploy</code></td><td>Revisa la configuración de producción.</td></tr>

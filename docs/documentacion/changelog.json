@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-30",
+    "title": "Tres roles: administrador, gestor y operador",
+    "items": [
+      "Nuevo rol de gestor. El administrador pasa a dar de alta y de baja cuentas de gestores y operadores, restablecer contraseñas y desbloquear cuentas, y ve el tablero de recorridos en solo lectura. El gestor define rutas, trazados, zonas, horarios, unidades, asignaciones y contenido, y ve el tablero. El operador no cambia.",
+      "Ningún rol es superusuario de Django. El panel muestra a cada rol solo sus modelos (<code>RoleScopedAdmin</code>), sin grupos ni permisos por usuario. Las cuentas ya no se borran desde el panel.",
+      "Las cuentas de administrador se crean y se recuperan solo desde la consola: <code>manage.py create_admin</code> y <code>manage.py reset_password</code>. El panel no ofrece ese rol, no deja cambiarlo y no deja editar a otro administrador. <code>createsuperuser</code> crea un administrador, no un superusuario.",
+      "API: los endpoints de rutas y trazado exigen gestor; el tablero de recorridos lo ven gestor y administrador. El inicio de sesión devuelve el rol <code>manager</code> (tipos regenerados).",
+      "Interfaz: cada rol llega a su pantalla y ve solo su menú. Si escribe a mano una ruta que no le toca, vuelve a la suya. Los textos hablan de «panel de Django» y de «cuentas».",
+      "Migraciones <code>access.0004_manager_role</code> y <code>access.0005_apply_three_roles</code> (datos). No cambian la estructura de la base de datos.",
+      "Datos de demostración: nueva cuenta <code>gestor1</code>.",
+      "Verificado con 72 comprobaciones del servidor y 17 en un navegador de pruebas, sin pruebas en teléfonos ni con un uso real por varias personas."
+    ]
+  },
+  {
+    "version": "0.5.1",
+    "date": "2026-12-30",
+    "title": "Corrección: inicio de sesión del panel de Django",
+    "items": [
+      "El inicio de sesión del panel de Django abierto desde la interfaz (puerto 5173) respondía 403 por la verificación CSRF. En desarrollo ahora se aceptan los orígenes <code>http://localhost:5173</code> y <code>http://127.0.0.1:5173</code>; en producción se configura con <code>DJANGO_CSRF_TRUSTED_ORIGINS</code>."
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-30",
     "title": "Uso con señal débil",

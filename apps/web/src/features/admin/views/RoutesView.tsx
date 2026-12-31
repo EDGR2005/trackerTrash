@@ -15,7 +15,7 @@ export function RoutesView() {
       <h1>Rutas y trazados</h1>
       <p className="muted">
         El trazado es el camino por las calles que sigue el camión. Se muestra a la ciudadanía en el mapa. Las zonas y los horarios
-        se editan en el panel de administración.
+        se editan en el panel de Django.
       </p>
       <QueryState query={routes}>
         {(list) => (

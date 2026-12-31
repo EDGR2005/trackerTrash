@@ -44,6 +44,14 @@
 
 <p>Las pruebas de la interfaz las ejecutó un guion con Chrome sin interfaz gráfica y <code>puppeteer-core</code>, contra la API y una base PostgreSQL reales. <strong>Ese guion no forma parte del repositorio</strong> (tampoco es una suite automatizada): se usó para verificar y se descartó. Al probar se encontró y corrigió un defecto: el mapa del tablero no se acercaba al camión cuando se recreaba, y quedaba mostrando todo el país.</p>
 
+<h3>Tres roles</h3>
+<ul>
+<li>72 comprobaciones del servidor con el cliente de pruebas de Django contra la base de desarrollo: permisos de la API por rol (tablero: administrador y gestor sí, operador no; rutas, trazado y asignaciones del operador: solo el rol que corresponde), qué páginas del panel de Django abre cada rol, que el índice del administrador muestra solo cuentas y el del gestor no muestra usuarios, y las reglas de cuentas (no se crean ni editan administradores desde el panel, el administrador no puede cambiar su propio rol, no se borra nada, el restablecimiento ignora a los administradores, <code>createsuperuser</code> no crea superusuarios).</li>
+<li>17 comprobaciones en un navegador de pruebas con los tres roles: a dónde llega cada uno, qué ve en el menú, que no entra a pantallas ajenas (se le devuelve a la suya), y que el inicio de sesión del panel de Django funciona desde <code>localhost:5173</code> y deja a cada rol con su parte del panel. Sin errores en consola.</li>
+<li><code>create_admin</code> y <code>reset_password</code> se probaron una vez cada uno, incluido el rechazo de un nombre repetido.</li>
+<li>No se probó con datos de varios gestores trabajando a la vez, ni qué pasa con un administrador único que pierde su contraseña y la consola no está disponible.</li>
+<li>Las pruebas y los guiones no forman parte del repositorio. Los datos de las capturas son de demostración.</li>
+</ul>
 <h3>Señal débil</h3>
 <ul>
 <li>En un navegador de pruebas, con el modo ligero: no hay mapa y no se piden camiones, trazado, imágenes de mapa ni el archivo del mapa. Se ve el estado de la zona.</li>

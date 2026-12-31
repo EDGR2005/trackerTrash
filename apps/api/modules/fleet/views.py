@@ -3,7 +3,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from modules.access.public import IsAdminRole
+from modules.access.public import IsManager
 from shared.errors import AppError
 
 from . import selectors, services
@@ -47,7 +47,7 @@ class RoutePathView(APIView):
 
 
 class AdminRoutesView(APIView):
-    permission_classes = [IsAdminRole]
+    permission_classes = [IsManager]
 
     @extend_schema(responses=RouteSummarySerializer(many=True), tags=["Administración"],
                    summary="Rutas y si tienen trazado")
@@ -56,7 +56,7 @@ class AdminRoutesView(APIView):
 
 
 class AdminRouteDetailView(APIView):
-    permission_classes = [IsAdminRole]
+    permission_classes = [IsManager]
 
     @extend_schema(responses=RouteDetailSerializer, tags=["Administración"],
                    summary="Una ruta con sus zonas y su trazado")
@@ -68,7 +68,7 @@ class AdminRouteDetailView(APIView):
 
 
 class AdminRoutePathView(APIView):
-    permission_classes = [IsAdminRole]
+    permission_classes = [IsManager]
 
     @extend_schema(request=RoutePathRequestSerializer, responses=RouteDetailSerializer, tags=["Administración"],
                    summary="Guardar o borrar el trazado de una ruta")
