@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Session } from "@contracts";
 
 /**
- * Sesión de la persona (operador o administrador). La ciudadanía no inicia sesión.
+ * Sesión de la persona (operador, gestor o administrador). La ciudadanía no inicia sesión.
  *
  * El token vive en localStorage para que el teléfono del operador no pierda la sesión al recargar.
  * Compromiso conocido: el almacenamiento del navegador queda expuesto a un fallo XSS. Se mitiga con la vigencia

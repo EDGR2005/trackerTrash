@@ -166,7 +166,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "API de seguimiento del camión de basura",
-    "DESCRIPTION": "Consulta pública del servicio, control de recorridos por el operador y tablero de administración.",
+    "DESCRIPTION": "Consulta pública del servicio, control de recorridos por el operador, tablero de recorridos y gestión de rutas para gestores y administradores.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,

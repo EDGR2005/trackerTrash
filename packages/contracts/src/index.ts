@@ -46,7 +46,7 @@ export type RouteZonePoint = S["RouteZonePoint"];
 /** GeoJSON LineString: puntos [longitud, latitud], en ese orden. */
 export type LineString = S["LineString"];
 
-// Administración
+// Gestión y administración
 export type AdminActiveTrips = S["AdminActiveTrips"];
 export type AdminTripRow = S["AdminTripRow"];
 

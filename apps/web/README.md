@@ -5,9 +5,9 @@ React, TypeScript y Vite. Una sola aplicación para tres audiencias:
 | Audiencia | Rutas | Dispositivo principal |
 |---|---|---|
 | Ciudadanía | `/`, `/separar`, `/tips`, `/acopio` | Celular |
-| Personal (ambos roles) | `/entrar`, `/contrasena` | Celular o computadora |
+| Personal (los tres roles) | `/entrar`, `/contrasena` | Celular o computadora |
 | Operador | `/operador` | Celular fijo en el camión |
-| Administración | `/tablero` (el panel de Django vive en `/admin/`) | Computadora |
+| Gestión y administración | `/tablero` (el gestor, además, `/tablero/rutas`; el panel de Django vive en `/admin/`) | Computadora |
 
 ## Comandos
 

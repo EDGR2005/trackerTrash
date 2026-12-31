@@ -315,9 +315,9 @@ def _rows_table(rows, headers=("Campo", "Tipo", "Obligatorio", "Descripción")) 
 ACCESS_BY_TAG = {
     "Público": ("Sin sesión", "public"),
     "Operador": ("Sesión de operador", "operator"),
-    "Administración": ("Sesión de administrador", "admin"),
+    "Gestión": ("Sesión de gestor (el tablero también admite administrador)", "admin"),
 }
-TAG_ORDER = ["Acceso", "Público", "Operador", "Administración"]
+TAG_ORDER = ["Acceso", "Público", "Operador", "Gestión"]
 STATUS_TEXT = {"200": "Correcto", "201": "Creado", "202": "Aceptado", "204": "Sin contenido"}
 
 

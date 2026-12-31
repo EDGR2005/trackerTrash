@@ -145,7 +145,7 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
 </head>
 <body>
 <nav class="sidebar" aria-label="Índice">
-  <div class="brand"><span class="brand-mark">♻</span> Camión Recolector<small>Documentación v0.6.0</small></div>
+  <div class="brand"><span class="brand-mark">♻</span> Camión Recolector<small>Documentación v0.6.1</small></div>
   <a class="toc-h2" href="#resumen">1. Resumen del proyecto</a>
 <a class="toc-h2" href="#alcance">2. Alcance y estado</a>
 <a class="toc-h2" href="#arquitectura">3. Arquitectura</a>
@@ -170,8 +170,8 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
   <h1>Plataforma web para el seguimiento del camión de basura</h1>
   <p class="lead">Referencia técnica y funcional de todo lo que incluye el proyecto: arquitectura, reglas de negocio, base de datos, API, operación y entregables.</p>
   <dl class="meta">
-    <div><dt>Versión</dt><dd>0.6.0</dd></div>
-    <div><dt>Generado</dt><dd>2026-12-30</dd></div>
+    <div><dt>Versión</dt><dd>0.6.1</dd></div>
+    <div><dt>Generado</dt><dd>2026-12-31</dd></div>
     <div><dt>Backend</dt><dd>Python 3.12 · Django 5.2.20</dd></div>
     <div><dt>Base de datos</dt><dd>PostgreSQL 16</dd></div>
   </dl>
@@ -232,7 +232,7 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
 <tr><td>Envío de posiciones desde el teléfono (pantalla encendida y cola sin conexión)</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado con GPS simulado y pérdida de conexión, no con un teléfono real.</td></tr>
 <tr><td>Interfaz y API en el mismo origen (sin CORS)</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>En desarrollo lo hace un proxy; en producción, el servidor web.</td></tr>
 <tr><td>Tipos de TypeScript generados desde el esquema de la API</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td><code>npm run gen:api</code>.</td></tr>
-<tr><td>Trazado de la ruta: dibujado o importado por un administrador y visible en el mapa público</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado en un navegador de pruebas. Los trazados de las capturas son ilustrativos. Ver secciones 5, 10 y 14.</td></tr>
+<tr><td>Trazado de la ruta: dibujado o importado por un gestor y visible en el mapa público</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado en un navegador de pruebas. Los trazados de las capturas son ilustrativos. Ver secciones 5, 10 y 14.</td></tr>
 <tr><td>Cálculo automático de rutas (módulo opcional <code>routing</code>)</td><td>Opcional</td><td><span class="st st-todo">No incluido</span></td><td>Solo diseñado, no construido. Módulo aparte, con costo adicional. Ver sección 4.</td></tr>
 <tr><td>Uso con señal débil o intermitente: modo ligero sin mapa, último dato guardado en el dispositivo y corte de peticiones colgadas</td><td>MVP</td><td><span class="st st-done">Hecho</span></td><td>Verificado en un navegador de pruebas con la red simulada. No se probó en zonas rurales reales. Ver secciones 10 y 14.</td></tr>
 <tr><td>Avisos por SMS o WhatsApp para zonas sin datos</td><td>Opcional</td><td><span class="st st-todo">No incluido</span></td><td>Solo analizado. Ver sección 15.</td></tr>
@@ -263,7 +263,7 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
   <text x="130" y="165" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">navegador, sin registro</text>
 
   <rect x="20" y="260" width="220" height="60" rx="10" fill="#EEF6F1" stroke="#1B5E3F"/>
-  <text x="130" y="285" text-anchor="middle" fill="#1d2b24">Administración</text>
+  <text x="130" y="285" text-anchor="middle" fill="#1d2b24">Gestión y administración</text>
   <text x="130" y="305" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">computadora, con sesión</text>
 
   <rect x="300" y="60" width="200" height="90" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
@@ -271,8 +271,8 @@ figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
   <text x="400" y="116" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">React + Vite</text>
 
   <rect x="300" y="260" width="200" height="60" rx="10" fill="#fff" stroke="#1B5E3F" stroke-width="1.6"/>
-  <text x="400" y="286" text-anchor="middle" fill="#1d2b24">Panel de administración</text>
-  <text x="400" y="304" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">incluido en Django</text>
+  <text x="400" y="286" text-anchor="middle" fill="#1d2b24">Panel de Django</text>
+  <text x="400" y="304" text-anchor="middle" font-weight="400" font-size="11.5" fill="#5d6b64">cuentas y operación, por rol</text>
 
   <rect x="580" y="30" width="300" height="290" rx="12" fill="#fff" stroke="#1B5E3F" stroke-width="2"/>
   <text x="730" y="56" text-anchor="middle" fill="#1B5E3F" font-size="14">API Django (monolito modular)</text>
@@ -1260,23 +1260,23 @@ curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
 <h5>Respuesta 200 <span class="muted">Correcto</span></h5>
 <table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>date</code></td><td>string (date)</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>status</code></td><td>scheduled | active | paused | finished | cancelled</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>route_name</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>unit_label</code></td><td>string</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>started_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr><tr><td><code>finished_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td>Solo lectura.</td></tr></tbody></table>
 </div>
-<h3 id="api-administraci-n">Administración</h3>
+<h3 id="api-gesti-n">Gestión</h3>
 <div class="endpoint" id="op-get-api-admin-routes">
 <div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/admin/routes</code></div>
-<p><strong>Rutas y si tienen trazado</strong> <span class="badge">Sesión de administrador</span></p>
+<p><strong>Rutas y si tienen trazado</strong> <span class="badge">Sesión de gestor (el tablero también admite administrador)</span></p>
 <h5>Respuesta 200 <span class="muted">Correcto</span></h5>
 <p class='muted'>La respuesta es una lista. Cada elemento tiene estos campos:</p><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>is_active</code></td><td>boolean</td><td>sí</td><td></td></tr><tr><td><code>zones_count</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>path_points</code></td><td>integer</td><td>sí</td><td>0 si no tiene trazado</td></tr><tr><td><code>path_length_m</code></td><td>integer</td><td>sí</td><td>Longitud del trazado en metros</td></tr></tbody></table>
 </div>
 <div class="endpoint" id="op-get-api-admin-routes-route-id">
 <div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/admin/routes/{route_id}</code></div>
-<p><strong>Una ruta con sus zonas y su trazado</strong> <span class="badge">Sesión de administrador</span></p>
+<p><strong>Una ruta con sus zonas y su trazado</strong> <span class="badge">Sesión de gestor (el tablero también admite administrador)</span></p>
 <h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>route_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
 <h5>Respuesta 200 <span class="muted">Correcto</span></h5>
 <table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>zones</code></td><td>lista de object</td><td>sí</td><td></td></tr><tr><td><code>zones[].order</code></td><td>integer</td><td>sí</td><td>Posición de la zona en la ruta, desde 0</td></tr><tr><td><code>zones[].zone_id</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>zones[].name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>zones[].lat</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>zones[].lng</code></td><td>number (double), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>path</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>path.type</code></td><td>LineString</td><td>sí</td><td></td></tr><tr><td><code>path.coordinates</code></td><td>lista de lista de number (double)</td><td>sí</td><td>Puntos [longitud, latitud], en el orden de GeoJSON</td></tr><tr><td><code>path_points</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>path_length_m</code></td><td>integer</td><td>sí</td><td></td></tr></tbody></table>
 </div>
 <div class="endpoint" id="op-put-api-admin-routes-route-id-path">
 <div class="endpoint-head"><span class="verb verb-put">PUT</span> <code>/api/admin/routes/{route_id}/path</code></div>
-<p><strong>Guardar o borrar el trazado de una ruta</strong> <span class="badge">Sesión de administrador</span></p>
+<p><strong>Guardar o borrar el trazado de una ruta</strong> <span class="badge">Sesión de gestor (el tablero también admite administrador)</span></p>
 <h5>Parámetros</h5><table class='compact'><thead><tr><th>Nombre</th><th>Dónde y tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>route_id</code></td><td>path: integer</td><td>sí</td><td></td></tr></tbody></table>
 <h5>Cuerpo de la petición</h5><table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>path</code></td><td>object, puede ser nulo</td><td>sí</td><td>LineString, Feature o FeatureCollection con una línea, o una lista de [longitud, latitud]. Nulo borra el trazado.</td></tr></tbody></table>
 <h5>Respuesta 200 <span class="muted">Correcto</span></h5>
@@ -1284,7 +1284,7 @@ curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
 </div>
 <div class="endpoint" id="op-get-api-admin-trips-active">
 <div class="endpoint-head"><span class="verb verb-get">GET</span> <code>/api/admin/trips/active</code></div>
-<p><strong>Recorridos de hoy con avance y señal</strong> <span class="badge">Sesión de administrador</span></p>
+<p><strong>Recorridos de hoy con avance y señal</strong> <span class="badge">Sesión de gestor (el tablero también admite administrador)</span></p>
 <h5>Respuesta 200 <span class="muted">Correcto</span></h5>
 <table class='compact'><thead><tr><th>Campo</th><th>Tipo</th><th>Obligatorio</th><th>Descripción</th></tr></thead><tbody><tr><td><code>summary</code></td><td>object</td><td>sí</td><td></td></tr><tr><td><code>summary.active_trips</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>summary.transmitting</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>summary.no_signal</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>summary.incidents_today</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>trips</code></td><td>lista de object</td><td>sí</td><td></td></tr><tr><td><code>trips[].unit_label</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>trips[].route_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>trips[].operator_name</code></td><td>string</td><td>sí</td><td></td></tr><tr><td><code>trips[].status</code></td><td>scheduled | active | paused | finished | cancelled | unassigned_trip</td><td>sí</td><td></td></tr><tr><td><code>trips[].progress_done</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>trips[].progress_total</code></td><td>integer</td><td>sí</td><td></td></tr><tr><td><code>trips[].last_signal_at</code></td><td>string (date-time), puede ser nulo</td><td>sí</td><td></td></tr><tr><td><code>trips[].signal</code></td><td>object, puede ser nulo</td><td>sí</td><td></td></tr></tbody></table>
 </div>
@@ -1305,7 +1305,7 @@ curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
 <tr><td>Sesión de la API</td><td>Token aleatorio de 256 bits que se entrega una sola vez. <strong>En la base de datos solo se guarda su huella SHA-256</strong>: quien lea la base no puede usarlo. Vence a las 12 horas. Iniciar sesión cierra las anteriores y borra las vencidas.</td><td><span class="st st-done">Hecho</span></td></tr>
 <tr><td>Cambio de contraseña</td><td><code>POST /api/auth/change-password</code>: pide la contraseña actual y aplica la política. Cierra todas las sesiones y entrega una nueva. Una contraseña actual equivocada cuenta como intento fallido.</td><td><span class="st st-done">Hecho</span></td></tr>
 <tr><td>Contraseña temporal</td><td>Toda cuenta nueva, y toda cuenta restablecida, debe cambiar su contraseña antes de usar la API (<code>403 password_change_required</code>). Las temporales son aleatorias de 12 caracteres, cumplen la política y se muestran una sola vez.</td><td><span class="st st-done">Hecho</span></td></tr>
-<tr><td>Restablecimiento por un administrador</td><td>Acción del panel, solo sobre gestores y operadores: genera la contraseña temporal, cierra las sesiones de la persona y levanta el bloqueo. Queda en el historial del panel, sin la contraseña. No se puede aplicar a uno mismo.</td><td><span class="st st-done">Hecho</span></td></tr>
+<tr><td>Restablecimiento por un administrador</td><td>Acción del panel, solo sobre gestores y operadores: genera la contraseña temporal, cierra las sesiones de la persona y levanta el bloqueo. Queda en el historial del panel, sin la contraseña. Ignora las cuentas de administrador, incluida la propia.</td><td><span class="st st-done">Hecho</span></td></tr>
 <tr><td>Bloqueo por cuenta</td><td>5 fallos seguidos bloquean la cuenta 15 minutos, incluso si después se escribe la contraseña correcta. Un acierto reinicia el contador. Aplica a la API y a <code>/admin/login/</code>. Un administrador puede desbloquear desde el panel.</td><td><span class="st st-done">Hecho</span></td></tr>
 <tr><td>Mensajes que no revelan cuentas</td><td>Mismo mensaje para usuario inexistente y contraseña errónea. Se hace el mismo trabajo de hash en ambos casos.</td><td><span class="st st-done">Hecho</span></td></tr>
 <tr><td>Límite de peticiones</td><td>120/min sin sesión, 600/min con sesión, 30/min en el inicio y el cambio de contraseña. Es un límite por IP y por proceso de <code>gunicorn</code>; el bloqueo por cuenta cubre lo que este límite no.</td><td><span class="st st-done">Hecho</span></td></tr>
@@ -1353,7 +1353,7 @@ curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
 <figure><img src="img/ui-operador.png" alt="Pantalla del operador con el recorrido activo"><figcaption>Operador: avance, estado del GPS y controles del recorrido</figcaption></figure>
 <figure><img src="img/ui-separar.png" alt="Guía para separar la basura"><figcaption>Ciudadanía: guía de separación</figcaption></figure>
 </div>
-<figure><img src="img/ui-tablero.png" alt="Tablero de recorridos con indicadores, tabla y mapa, visto por un gestor" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Administración: indicadores, recorridos de hoy y mapa de las unidades activas</figcaption></figure>
+<figure><img src="img/ui-tablero.png" alt="Tablero de recorridos con indicadores, tabla y mapa, visto por un gestor" style="width:100%;border:1px solid #dbe5df;border-radius:8px"><figcaption>Tablero visto por un gestor: indicadores, recorridos de hoy y mapa de las unidades activas</figcaption></figure>
 
 <h3 id="ui-rutas">Rutas y vistas</h3>
 <table>
@@ -1477,7 +1477,7 @@ curl http://127.0.0.1:8000/api/public/zones/4/status</code></pre>
 <tr><td>Propuesta del proyecto</td><td><a href="../propuesta_seguimiento_camion_basura.pdf"><code>docs/propuesta_seguimiento_camion_basura.pdf</code></a><br><code>docs/propuesta_seguimiento_camion_basura.tex</code></td><td>Documento formal en LaTeX: problema, objetivos, funcionamiento, funcionalidades, arquitectura sugerida, MVP, plan, recursos, guía ambiental, equipo de rastreo, seguridad e indicadores del piloto.</td></tr>
 <tr><td>Presentación técnica</td><td><a href="../presentacion_propuesta.pdf"><code>docs/presentacion_propuesta.pdf</code></a><br><code>docs/presentacion_propuesta.tex</code></td><td>Para un público técnico, con los mockups incluidos.</td></tr>
 <tr><td>Presentación para el cliente</td><td><a href="../presentacion_cliente.pdf"><code>docs/presentacion_cliente.pdf</code></a><br><code>docs/presentacion_cliente.tex</code></td><td>Sin lenguaje técnico: el problema, la idea, cómo lo vería cada persona, beneficios, piloto y lo que se necesita del municipio.</td></tr>
-<tr><td>Mockups</td><td><code>docs/mockups/*.html</code><br><code>docs/mockups/capturas/*.png</code></td><td>Siete pantallas: ciudadanía (escritorio y celular), operador, administración y tres de educación ambiental.</td></tr>
+<tr><td>Mockups</td><td><code>docs/mockups/*.html</code><br><code>docs/mockups/capturas/*.png</code></td><td>Siete pantallas: ciudadanía (escritorio y celular), operador, tablero del personal y tres de educación ambiental. Son del diseño inicial: usan la paleta verde y mencionan un panel de administración único, sin los tres roles. La interfaz real está descrita en la sección 10.</td></tr>
 <tr><td>Video de funcionamiento</td><td><a href="../../video/video_antes_despues.mp4"><code>video/video_antes_despues.mp4</code></a><br><code>video/antes-despues/</code></td><td>44 segundos, 1920×1080, historia &laquo;antes y después&raquo; con música y efectos de sonido (ElevenLabs). El proyecto HyperFrames está en la carpeta.</td></tr>
 <tr><td>Interfaz web</td><td><code>apps/web/</code></td><td>Aplicación web progresiva en React: mapa público, guía ambiental, vista del operador y tablero. Ver sección 10.</td></tr>
 <tr><td>Backend y API</td><td><code>apps/api/</code></td><td>Django con cinco módulos y 22 operaciones. Ver secciones 4 a 8.</td></tr>
@@ -1681,21 +1681,21 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
 <tr><td>Falta de señal</td><td>Diez minutos después, las zonas sin alcanzar pasan a &laquo;sin señal&raquo;, la ya pasada sigue como &laquo;ya pasó&raquo; y el mapa marca la posición como no vigente.</td><td>Correcto</td></tr>
 <tr><td>Validación de posiciones</td><td>Se rechazan posiciones del futuro y muy viejas; un valor fuera de rango da <code>400</code>; un lote vacío da <code>400</code>; reenviar el mismo lote no duplica filas.</td><td>Correcto</td></tr>
 <tr><td>Transiciones</td><td>Pausar un recorrido ya pausado, finalizar uno finalizado, o iniciar uno finalizado, dan <code>409</code>. Enviar posiciones en pausa da <code>409</code>.</td><td>Correcto</td></tr>
-<tr><td>Permisos</td><td>Sin sesión: <code>401</code>. Un operador no entra al tablero (<code>403</code>); un administrador no opera (<code>403</code>); un operador no toca el recorrido de otro (<code>403</code>); sin asignación: <code>404</code>.</td><td>Correcto</td></tr>
+<tr><td>Permisos</td><td>Sin sesión: <code>401</code>. Un operador no entra al tablero (<code>403</code>); un administrador o un gestor no operan un recorrido (<code>403</code>); un operador no toca el recorrido de otro (<code>403</code>); sin asignación: <code>404</code>.</td><td>Correcto</td></tr>
 <tr><td>Límite de peticiones</td><td>35 intentos seguidos de inicio de sesión desde una IP: 30 responden <code>401</code> y los 5 siguientes <code>429</code>.</td><td>Correcto</td></tr>
 <tr><td>Sesión: huella del token</td><td>El token en claro no está en la base de datos; solo hay una fila con su huella SHA-256.</td><td>Correcto</td></tr>
 <tr><td>Sesión: vencimiento y baja</td><td>Una sesión de hace 13 horas responde <code>401</code> y se borra. Una cuenta desactivada con sesión abierta responde <code>401</code> y no puede iniciar sesión. Iniciar sesión borra las sesiones vencidas de otros usuarios. Cabeceras mal formadas y esquemas distintos de <code>Token</code> responden <code>401</code>.</td><td>Correcto</td></tr>
 <tr><td>Cambio de contraseña obligatorio</td><td>Una cuenta nueva recibe <code>403 password_change_required</code> en las rutas de operador. Cambiar la contraseña la libera, entrega un token nuevo y deja inservible el anterior.</td><td>Correcto</td></tr>
 <tr><td>Cambio de contraseña: errores</td><td>Contraseña actual incorrecta, nueva igual a la actual, nueva corta, nueva muy común o solo numérica: todas dan <code>400</code> con el motivo. Sin sesión: <code>401</code>. La contraseña vieja deja de servir.</td><td>Correcto</td></tr>
 <tr><td>Bloqueo por cuenta</td><td>5 fallos bloquean 15 minutos y la contraseña correcta sigue rechazada (<code>429 locked</code>). Pasado el tiempo, el acceso funciona y el contador vuelve a cero. Tres fallos, un acierto y tres fallos no bloquean. Un usuario inexistente sigue dando el <code>401</code> genérico.</td><td>Correcto</td></tr>
-<tr><td>Panel de administración</td><td>El administrador entra y ve todas las secciones; el operador no entra. El alta de usuarios funciona y rechaza contraseñas débiles; la cuenta nueva debe cambiar su contraseña y un operador nuevo no es del equipo del panel. La acción de restablecer muestra la contraseña temporal una vez, cierra sesiones, limpia fallos, deja registro sin la contraseña y no se puede aplicar a uno mismo. La acción de desbloquear funciona. 5 fallos en <code>/admin/login/</code> bloquean la cuenta.</td><td>Correcto</td></tr>
+<tr><td>Panel de administración</td><td>Comprobado con los dos roles anteriores (administrador y operador), antes de existir el gestor: el alta de usuarios rechaza contraseñas débiles, la cuenta nueva debe cambiar su contraseña, la acción de restablecer muestra la contraseña temporal una vez, cierra sesiones, limpia fallos y deja registro sin la contraseña, la acción de desbloquear funciona y 5 fallos en <code>/admin/login/</code> bloquean la cuenta. Con los tres roles, qué ve cada uno se comprobó aparte (ver &laquo;Tres roles&raquo;); no se repitió la comprobación del bloqueo ni de la contraseña temporal tras ese cambio, salvo que el restablecimiento ya no actúa sobre administradores.</td><td>Correcto</td></tr>
 <tr><td>Configuración</td><td>En producción, la aplicación no arranca sin <code>DJANGO_SECRET_KEY</code>, con una clave de ejemplo, ni sin <code>DATABASE_URL</code>.</td><td>Correcto</td></tr>
 <tr><td>Producción en local</td><td><code>gunicorn</code> con 3 procesos: redirige a HTTPS sin la cabecera del proxy, responde con ella, oculta el esquema y la documentación y envía las cabeceras de seguridad.</td><td>Correcto</td></tr>
 <tr><td>Interfaz: ciudadanía</td><td>Buscar una colonia y ver &laquo;Aún no inicia&raquo; con el horario de la ruta y el aviso de que la hora es una estimación. La colonia se recuerda al recargar. Con el camión en marcha: &laquo;Próximo&raquo;, &laquo;~ 6 min&raquo; y el camión en el mapa. Tras finalizar: &laquo;Ya pasó&raquo;.</td><td>Correcto</td></tr>
-<tr><td>Interfaz: guardias de ruta</td><td>Sin sesión, <code>/operador</code>, <code>/tablero</code> y <code>/contrasena</code> llevan a <code>/entrar</code>. Un operador no entra al tablero y un administrador no entra a la pantalla de operador.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: guardias de ruta</td><td>Sin sesión, <code>/operador</code>, <code>/tablero</code> y <code>/contrasena</code> llevan a <code>/entrar</code>. Un operador no entra al tablero, y un gestor o un administrador no entran a la pantalla de operador. Con los tres roles: el administrador no entra a las rutas ni al editor, y el operador no entra a ninguna de las dos.</td><td>Correcto</td></tr>
 <tr><td>Interfaz: operador</td><td>Contraseña incorrecta; ver su ruta y turno; iniciar el recorrido; el GPS simulado envía y las posiciones llegan a la base; al llegar a la zona 3 el avance pasa a &laquo;3 de 6&raquo; con la siguiente zona; pausar y reanudar; reportar una incidencia; finalizar con confirmación. La base de datos refleja cada acción.</td><td>Correcto</td></tr>
 <tr><td>Interfaz: pérdida de conexión</td><td>Con el navegador sin conexión, las posiciones se acumulan en la cola y la pantalla lo dice; no llega nada al servidor. Al volver la conexión se envían todas y la cola queda en cero.</td><td>Correcto</td></tr>
-<tr><td>Interfaz: administración</td><td>El tablero muestra los indicadores, la fila del recorrido con operador, avance y estado, y el camión en el mapa con zoom cercano.</td><td>Correcto</td></tr>
+<tr><td>Interfaz: tablero</td><td>Comprobado con la cuenta de administrador, antes de existir el gestor: el tablero muestra los indicadores, la fila del recorrido con operador, avance y estado, y el camión en el mapa con zoom cercano.</td><td>Correcto</td></tr>
 <tr><td>Interfaz: cuentas</td><td>Una cuenta nueva solo llega a la pantalla de cambio de contraseña. Se rechazan la contraseña numérica y las dos que no coinciden, con el motivo. La válida entra a la aplicación. Salir cierra la sesión y la temporal ya no sirve. Cinco fallos bloquean la cuenta y la pantalla lo explica.</td><td>Correcto</td></tr>
 <tr><td>Interfaz: guía ambiental</td><td>Las cuatro categorías con sus ejemplos, el tip del día con filtro por tema, los puntos de acopio, las pestañas y la página para rutas inexistentes.</td><td>Correcto</td></tr>
 <tr><td>Interfaz: PWA (versión de producción)</td><td>El manifiesto, sus tres íconos y el ícono adaptable existen. El service worker se registra y activa. La caché guarda la interfaz y ninguna ruta de la API, tampoco después de consultarla. Sin conexión abre la interfaz y los datos muestran &laquo;No hay conexión&raquo; en lugar de datos viejos.</td><td>Correcto</td></tr>
@@ -1739,7 +1739,7 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
 </ul>
 <h3>Trazado de la ruta</h3>
 <ul>
-<li>API: 46 comprobaciones del formato, los límites y los permisos (administrador sí; operador y ciudadanía no escriben).</li>
+<li>API: 46 comprobaciones del formato y los límites del trazado, hechas cuando lo editaba el administrador. Quién puede editarlo hoy (solo el gestor) se comprobó aparte, en &laquo;Tres roles&raquo;.</li>
 <li>Interfaz, en un navegador de pruebas: lista de rutas, agregar y deshacer puntos, seleccionar y eliminar, arrastrar, importar un GeoJSON inválido (muestra el error) y uno válido, guardar (la base guarda 4 coordenadas), recargar, línea en el mapa público y operador sin acceso a esas pantallas. Sin errores en consola.</li>
 <li>Con el trazado borrado, la API ya no lo devuelve, pero el navegador puede seguir dibujando el anterior hasta 5 minutos por el caché.</li>
 <li>No se probó en un teléfono ni con pantallas táctiles reales, ni con trazados de miles de puntos en equipos modestos. Como el resto de las comprobaciones de la interfaz, el guion no forma parte del repositorio.</li>
@@ -1827,6 +1827,14 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3</code></pre>
 <section>
 <h2 id="cambios">16. Registro de cambios</h2>
 <p>Las más recientes primero. Se edita en <code>docs/documentacion/changelog.json</code>. El historial de la base de datos está aparte, en <code>database/CHANGELOG.md</code>.</p>
+<div class="release"><h3>Versión 0.6.1 <span class="muted">· 2026-12-31</span></h3>
+<p><strong>Textos al día con los tres roles</strong></p><ul>
+<li>Se quitaron las menciones a dos roles y a un solo administrador que sigue haciéndolo todo: README del proyecto y de los módulos, mensajes de la interfaz, descripción de la API, diagrama de arquitectura, verificación y decisiones.</li>
+<li>En la API, los endpoints de rutas y del tablero pasan a la etiqueta «Gestión» (sesión de gestor; el tablero también admite administrador).</li>
+<li>Propuesta y presentaciones: la tabla de funcionalidades separa Gestión y Administración y la seguridad menciona tres roles. PDF regenerados. Los mockups HTML y el video no se tocaron: son del diseño inicial, con la paleta verde y un panel único.</li>
+<li><code>docs/arquitectura.md</code> ya era una referencia histórica; su aviso ahora dice también que habla de dos roles.</li>
+<li>Las pruebas de verificación anteriores al gestor se marcaron como tales, sin darlas por repetidas.</li>
+</ul></div>
 <div class="release"><h3>Versión 0.6.0 <span class="muted">· 2026-12-30</span></h3>
 <p><strong>Tres roles: administrador, gestor y operador</strong></p><ul>
 <li>Nuevo rol de gestor. El administrador pasa a dar de alta y de baja cuentas de gestores y operadores, restablecer contraseñas y desbloquear cuentas, y ve el tablero de recorridos en solo lectura. El gestor define rutas, trazados, zonas, horarios, unidades, asignaciones y contenido, y ve el tablero. El operador no cambia.</li>

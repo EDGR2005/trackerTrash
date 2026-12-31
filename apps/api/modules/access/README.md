@@ -1,14 +1,14 @@
 # Módulo Acceso
 
-Usuarios operador y administrador, y el inicio de sesión. La ciudadanía no tiene cuentas.
+Cuentas del personal (administrador, gestor y operador) y el inicio de sesión. La ciudadanía no tiene cuentas.
 
 ## Responsabilidades
 
 - Iniciar y cerrar sesión; el token se guarda solo como huella y vence a las 12 horas
 - Cambio de contraseña y contraseñas temporales con cambio obligatorio
 - Bloqueo temporal de cuentas tras 5 intentos fallidos (API y `/admin/login/`)
-- Restablecer contraseñas y desbloquear cuentas desde el panel de Django
-- Autorizar por rol (operador, administrador)
+- Restablecer contraseñas y desbloquear cuentas desde el panel de Django (administrador) o la consola
+- Autorizar por rol (administrador, gestor, operador), en la API y en el panel de Django
 
 ## Depende de
 

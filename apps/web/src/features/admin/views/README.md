@@ -1,6 +1,6 @@
 # Vistas de administración
 
-Audiencia: administración, en computadora.
+Audiencia: gestores y administradores, en computadora.
 
 | Vista | Ruta | Mockup | Qué muestra |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Audiencia: administración, en computadora.
 
 Cada vista es un componente por archivo. La vista arma la pantalla; los datos vienen de `../hooks/` y las piezas de `../components/`.
 
-Las altas y ediciones de unidades, rutas, zonas, usuarios y contenido se hacen en el panel de Django (`/admin/`), no aquí.
+Las altas y ediciones de unidades, rutas, zonas, horarios, asignaciones y contenido (gestor) y de cuentas (administrador) se hacen en el panel de Django (`/admin/`), no aquí.
 
 ## Rutas y trazados
 

@@ -28,6 +28,7 @@ cp -n ../../.env.example ../../.env           # -n: no pisa un .env que ya tenga
 ```
 
 Panel en `/admin/`, documentación de la API en `/api/docs/` (solo en desarrollo).
+Roles: administrador (cuentas), gestor (rutas, flota y contenido) y operador (su recorrido). `seed_demo` crea `admin`, `gestor1` y `operador1`. Las cuentas de administrador se crean con `manage.py create_admin <usuario>`.
 
 Interfaz web, en otra terminal:
 

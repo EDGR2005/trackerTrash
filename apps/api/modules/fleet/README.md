@@ -43,6 +43,6 @@ fleet/
 `routes.path` guarda el trazado como GeoJSON `LineString` (`[lng, lat]`), opcional. La validación está en `domain/route_path.py` (2 a 3000 puntos, 6 decimales, sin puntos repetidos seguidos); `services.set_route_path` lo guarda.
 
 - `GET /api/public/routes/{id}/path`: público, con caché de 5 minutos.
-- `GET /api/admin/routes`, `GET /api/admin/routes/{id}`, `PUT /api/admin/routes/{id}/path`: solo administradores. El cuerpo es `{"path": ...}`; `null` borra el trazado.
+- `GET /api/admin/routes`, `GET /api/admin/routes/{id}`, `PUT /api/admin/routes/{id}/path`: solo gestores. El cuerpo es `{"path": ...}`; `null` borra el trazado.
 
 El cálculo automático del trazado no está incluido: sería un módulo opcional aparte (`routing`), descrito en la documentación.

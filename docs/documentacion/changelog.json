@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.6.1",
+    "date": "2026-12-31",
+    "title": "Textos al día con los tres roles",
+    "items": [
+      "Se quitaron las menciones a dos roles y a un solo administrador que sigue haciéndolo todo: README del proyecto y de los módulos, mensajes de la interfaz, descripción de la API, diagrama de arquitectura, verificación y decisiones.",
+      "En la API, los endpoints de rutas y del tablero pasan a la etiqueta «Gestión» (sesión de gestor; el tablero también admite administrador).",
+      "Propuesta y presentaciones: la tabla de funcionalidades separa Gestión y Administración y la seguridad menciona tres roles. PDF regenerados. Los mockups HTML y el video no se tocaron: son del diseño inicial, con la paleta verde y un panel único.",
+      "<code>docs/arquitectura.md</code> ya era una referencia histórica; su aviso ahora dice también que habla de dos roles.",
+      "Las pruebas de verificación anteriores al gestor se marcaron como tales, sin darlas por repetidas."
+    ]
+  },
+  {
     "version": "0.6.0",
     "date": "2026-12-30",
     "title": "Tres roles: administrador, gestor y operador",

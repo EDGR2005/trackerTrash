@@ -1,7 +1,7 @@
 > **Documento reemplazado.** La documentación vigente del proyecto está en
 > [`docs/documentacion/index.html`](documentacion/index.html), que se genera desde el código.
 > Este archivo se conserva solo como referencia histórica y puede estar desactualizado
-> (por ejemplo, menciona TypeScript en el backend; hoy es Python con Django).
+> (por ejemplo, menciona TypeScript en el backend, que hoy es Python con Django; habla de dos roles, que hoy son tres: administrador, gestor y operador; y propone pantallas y endpoints de administración que no se construyeron así).
 
 # Arquitectura de la plataforma
 

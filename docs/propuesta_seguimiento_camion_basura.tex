@@ -144,7 +144,8 @@ La estimación de llegada será aproximada, no una promesa de horario. En una pr
 \thead{Módulo} & \thead{Funcionalidades propuestas} & \thead{Prioridad}\\
 Consulta ciudadana & Mapa, ubicación de unidades, búsqueda por colonia/calle, estado del recorrido, última actualización y horario estimado. & MVP\\
 Operador & Inicio de sesión, selección de ruta, iniciar/pausar/finalizar recorrido y reporte de incidencias. & MVP\\
-Administración & Alta de unidades, rutas, zonas, horarios, usuarios y asignación de recorridos. & MVP\\
+Gestión & Alta de unidades, rutas y su trazado en el mapa, zonas, horarios, contenido ambiental y asignación de recorridos. & MVP\\
+Administración & Alta y baja de las cuentas de gestores y operadores, y consulta del tablero de recorridos. & MVP\\
 Notificaciones & Avisos cuando el camión esté próximo o cuando exista un cambio relevante en el servicio. & Fase 2\\
 Reportes & Historial de recorridos, puntualidad, cobertura e incidencias por zona. & Fase 2\\
 Educación ambiental & Guía de separación de residuos, tips ambientales y puntos de acopio, consultables desde la misma página. & MVP\\
@@ -226,7 +227,7 @@ El seguimiento se hará con un teléfono Android propiedad del municipio asignad
 \end{itemize}
 
 \section{Seguridad, privacidad y confiabilidad}
-El sistema debe utilizar conexiones HTTPS, contraseñas protegidas, roles de acceso y registros de actividad administrativa. La ubicación se asociará a la unidad y al recorrido, evitando publicar datos personales del operador. El mapa público mostrará únicamente información necesaria para la ciudadanía.
+El sistema debe utilizar conexiones HTTPS, contraseñas protegidas, tres roles de acceso (administrador, gestor y operador) y registros de actividad administrativa. La ubicación se asociará a la unidad y al recorrido, evitando publicar datos personales del operador. El mapa público mostrará únicamente información necesaria para la ciudadanía.
 
 También se deberá informar claramente cuándo una unidad no está transmitiendo, mostrar la hora de la última señal y evitar mostrar como vigente una posición desactualizada. La ubicación GPS puede tener errores y la estimación de llegada puede cambiar por tráfico, desvíos o incidencias.
 

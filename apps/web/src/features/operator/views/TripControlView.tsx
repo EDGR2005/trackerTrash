@@ -57,7 +57,7 @@ export function TripControlView() {
     return (
       <div className="page page-narrow">
         <Notice tone={noRoute ? "warn" : "error"}>
-          {noRoute ? "No tienes una ruta asignada para hoy. Avisa a tu administrador." : assignment.error.message}
+          {noRoute ? "No tienes una ruta asignada para hoy. Avisa a tu gestor." : assignment.error.message}
         </Notice>
         {!noRoute && <Button variant="secondary" onClick={() => void assignment.refetch()}>Reintentar</Button>}
       </div>

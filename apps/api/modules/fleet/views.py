@@ -49,7 +49,7 @@ class RoutePathView(APIView):
 class AdminRoutesView(APIView):
     permission_classes = [IsManager]
 
-    @extend_schema(responses=RouteSummarySerializer(many=True), tags=["Administración"],
+    @extend_schema(responses=RouteSummarySerializer(many=True), tags=["Gestión"],
                    summary="Rutas y si tienen trazado")
     def get(self, request):
         return Response(RouteSummarySerializer(selectors.routes_overview(), many=True).data)
@@ -58,7 +58,7 @@ class AdminRoutesView(APIView):
 class AdminRouteDetailView(APIView):
     permission_classes = [IsManager]
 
-    @extend_schema(responses=RouteDetailSerializer, tags=["Administración"],
+    @extend_schema(responses=RouteDetailSerializer, tags=["Gestión"],
                    summary="Una ruta con sus zonas y su trazado")
     def get(self, request, route_id: int):
         detail = selectors.route_detail(route_id)
@@ -70,7 +70,7 @@ class AdminRouteDetailView(APIView):
 class AdminRoutePathView(APIView):
     permission_classes = [IsManager]
 
-    @extend_schema(request=RoutePathRequestSerializer, responses=RouteDetailSerializer, tags=["Administración"],
+    @extend_schema(request=RoutePathRequestSerializer, responses=RouteDetailSerializer, tags=["Gestión"],
                    summary="Guardar o borrar el trazado de una ruta")
     def put(self, request, route_id: int):
         data = RoutePathRequestSerializer(data=request.data)

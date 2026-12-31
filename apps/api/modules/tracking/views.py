@@ -75,7 +75,7 @@ class TripProgressView(APIView):
 class AdminActiveTripsView(APIView):
     permission_classes = [IsManagerOrAdmin]
 
-    @extend_schema(responses=AdminActiveTripsSerializer, tags=["Administración"],
+    @extend_schema(responses=AdminActiveTripsSerializer, tags=["Gestión"],
                    summary="Recorridos de hoy con avance y señal")
     def get(self, request):
         return Response(AdminActiveTripsSerializer(selectors.admin_active_trips()).data)
